@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<!--
+  GFICP Grid — 九宫格模糊输入解析模板
+  {{KEY}} 占位符清单（4 个输出区块对应）：
+
+  [区块 1：输入诊断与模糊量化]
+  5W1H：Who=产品团队(默认) What=用户系统 When=未指定(默认本期) Where=Web(默认) Why=高效(歧义) How=未指定
+锚点1(优选)：账号/权限体系设计
+领域路由：产品设计 · 模糊维度：一词多义/隐含前提    → 诊断文本（错误修正 + 模糊评分 + 维度标签）
+
+  [区块 2：九宫格网格]
+  2026-07-14 20:30        → 生成时间
+  帮我做个高效的用户系统         → 用户原始输入（摘要显示）
+  模糊度 7.2 / 高歧义       → 模糊等级 + 维度标签
+  {{GRID_SIZE}}         → 9 或 12
+  立场·查询 立场·设计 立场·权衡  → 行标签
+  焦点·要素 焦点·流程 焦点·关系  → 列标签
+  列出用户系统的核心构成要素清单~对比单体与微服务的演进风险 (~) → 格子内容
+       → A1 格的显式标记
+
+  [区块 3：兜底自答]
+  🛡️ 兜底自答   → 兜底标题
+  主矩阵已覆盖账号/权限/流程/演进四维，盲区与地基探测无明显偏差，覆盖率高。    → 兜底成品文本
+
+  [区块 4：使用与决策建议]
+  📋 使用与决策建议      → 区块标题
+  <table><tr><th>目标场景</th><th>推荐路径</th><th>预期效果</th></tr><tr><td>从零搭建</td><td>B1/B2/B3</td><td>完整账号权限体系</td></tr><tr><td>改造存量</td><td>C2/C3</td><td>平滑演进不中断</td></tr></table>      → 四阶段推荐表格 HTML
+
+  [区块 5：潜在混沌模糊错误清单及修正建议]
+  ⚠️ 潜在混沌模糊错误清单及修正建议       → 区块标题
+  <div class="risk-item"><span class="risk-type">① 一词多义：「高效」</span><br>触发信号：未限定高效的度量轴。若实际指「响应速度快」则 B2 流程方案成立；若指「资源/成本低」则 B1 账号模型需偏向轻量缓存。<br><span class="risk-fix">修正建议：若实际意图为资源省，则重锚定至「轻量架构」维度，改选 C1 自研/采购评估格。</span></div><div class="risk-item"><span class="risk-type">② 隐含前提：「用户系统」范围</span><br>触发信号：未说明是仅账号体系还是含权限/审计。矩阵默认含权限(B3)，若你只需纯登录则 B3 多余。<br><span class="risk-fix">修正建议：若只需账号登录，则剔除 B3/C3，聚焦 B1/B2 两格即可。</span></div><div class="risk-item"><span class="risk-type">③ 默认假设方向性偏差：「从零」vs「改造存量」</span><br>触发信号：未提存量系统。矩阵偏从零设计(B 系列)，若你已有 LDAP/OAuth 则方向错位。<br><span class="risk-fix">修正建议：若为改造存量，则改选 C2/C3 演进权衡格，跳过 B 系列新建方案。</span></div>        → 误读风险清单文本（陷阱→触发信号→修正建议）
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GFICP 九宫格 — 模糊输入解析</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #c9d1d9; padding: 24px; max-width: 960px; margin: 0 auto; }
+  h1 { color: #e6edf3; font-size: 20px; border-bottom: 2px solid #58a6ff; padding-bottom: 8px; margin-bottom: 12px; }
+  .meta { color: #8b949e; font-size: 13px; margin-bottom: 16px; }
+  .meta strong { color: #e6edf3; }
+  .fuzzy-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; margin-bottom: 16px; }
+  .fuzzy-light { background: #0c2d1c; color: #3fb950; border: 1px solid #3fb950; }
+  .fuzzy-moderate { background: #2d1c0c; color: #d29922; border: 1px solid #d29922; }
+  .fuzzy-heavy { background: #2d0c0c; color: #f85149; border: 1px solid #f85149; }
+
+  .grid { display: grid; gap: 6px; margin-bottom: 16px; }
+  .grid-9 { grid-template-columns: 80px 1fr 1fr 1fr; }
+  .grid-12 { grid-template-columns: 80px 1fr 1fr 1fr 1fr; }
+
+  .grid-header { background: #1c2333; color: #8b949e; font-size: 12px; font-weight: 600; padding: 8px 10px; border-radius: 4px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .grid-row-label { background: #1c2333; color: #8b949e; font-size: 12px; font-weight: 600; padding: 8px 10px; border-radius: 4px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .grid-cell { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 10px; cursor: pointer; transition: border-color 0.15s; position: relative; }
+  .grid-cell:hover { border-color: #58a6ff; }
+  .grid-cell.selected { border-color: #58a6ff; box-shadow: 0 0 0 1px #58a6ff; }
+
+  .cell-label { font-size: 11px; color: #58a6ff; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .cell-content { font-size: 13px; line-height: 1.5; color: #c9d1d9; }
+  .cell-content p { margin-bottom: 6px; }
+  .cell-content p:last-child { margin-bottom: 0; }
+
+  .default-badge { display: none; }
+
+  .fallback-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid #30363d; }
+  .fallback-section h3 { color: #d29922; font-size: 13px; margin-bottom: 8px; }
+  .fallback-box { background: #1c2128; border: 1px dashed #d29922; border-radius: 6px; padding: 12px; font-size: 13px; line-height: 1.5; color: #c9d1d9; }
+
+  .raw-input { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 10px 14px; font-size: 13px; color: #8b949e; margin-bottom: 16px; }
+  .raw-input strong { color: #c9d1d9; }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .grid-header, .grid-row-label { display: none; }
+  }
+
+  .copy-hint { font-size: 10px; color: #484f58; text-align: right; margin-top: 16px; }
+
+  /* 区块 1：诊断区 */
+  .diagnosis-section { margin-bottom: 16px; }
+  .diagnosis-section h3 { color: #e6edf3; font-size: 14px; margin-bottom: 8px; }
+  .diagnosis-box { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 12px 14px; font-size: 13px; color: #c9d1d9; line-height: 1.6; white-space: pre-wrap; font-family: 'Menlo', 'Consolas', monospace; }
+
+  /* 区块 4：使用建议区 */
+  .guide-section { margin-top: 16px; padding-top: 12px; border-top: 1px solid #30363d; }
+  .guide-section h3 { color: #e6edf3; font-size: 14px; margin-bottom: 8px; }
+  .guide-box { background: #1c2128; border: 1px solid #30363d; border-radius: 6px; padding: 12px; font-size: 12px; color: #c9d1d9; line-height: 1.5; }
+  .guide-box table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .guide-box th, .guide-box td { border: 1px solid #30363d; padding: 8px 10px; text-align: left; }
+  .guide-box th { background: #1c2333; color: #8b949e; font-weight: 600; }
+  .guide-box td { background: #161b22; color: #c9d1d9; }
+
+  /* 区块 5：潜在混沌模糊错误清单 */
+  .risk-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid #30363d; }
+  .risk-section h3 { color: #f85149; font-size: 13px; margin-bottom: 8px; }
+  .risk-box { background: #2d1417; border: 1px dashed #f85149; border-radius: 6px; padding: 12px; font-size: 13px; line-height: 1.6; color: #c9d1d9; }
+  .risk-box .risk-item { margin-bottom: 10px; }
+  .risk-box .risk-item:last-child { margin-bottom: 0; }
+  .risk-box .risk-type { color: #f85149; font-weight: 600; }
+  .risk-box .risk-fix { color: #d29922; }
+</style>
+</head>
+<body>
+<h1>九宫格模糊输入解析</h1>
+<div class="meta"><strong>输入</strong>：<span title="帮我做个高效的用户系统">帮我做个高效的用户系统</span> · 2026-07-14 20:30</div>
+<span class="fuzzy-badge fuzzy-heavy">模糊度 7.2 / 高歧义</span>
+
+<!-- 区块 1：输入诊断与模糊量化 -->
+<div class="diagnosis-section">
+  <h3>🔍 输入诊断与模糊量化</h3>
+  <div class="diagnosis-box">5W1H：Who=产品团队(默认) What=用户系统 When=未指定(默认本期) Where=Web(默认) Why=高效(歧义) How=未指定
+锚点1(优选)：账号/权限体系设计
+领域路由：产品设计 · 模糊维度：一词多义/隐含前提</div>
+</div>
+
+<div class="grid grid-9" id="gficp-grid">
+  <!-- 空列+列头 -->
+  <div></div>
+  <div class="grid-header">焦点·要素</div>
+  <div class="grid-header">焦点·流程</div>
+  <div class="grid-header">焦点·关系</div>
+  <!--col_4--><div class="grid-header col-4" style="display:none;"></div>
+
+  <!-- 行A -->
+  <div class="grid-row-label">立场·查询</div>
+  <div class="grid-cell selected" onclick="copyCell('C_A1')">
+    <div class="cell-label">A1</div>
+    <div class="cell-content" id="C_A1">列出用户系统的核心构成要素清单</div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_A2')">
+    <div class="cell-label">A2</div>
+    <div class="cell-content" id="C_A2">梳理用户注册到登录的标准流程</div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_A3')">
+    <div class="cell-label">A3</div>
+    <div class="cell-content" id="C_A3">分析用户系统与外部系统的接口关系</div>
+  </div>
+  <!--col4--><div class="grid-cell col-4" style="display:none;" onclick="copyCell('C_A4')">
+    <div class="cell-label">A4</div>
+    <div class="cell-content" id="C_A4"></div>
+  </div>
+
+  <!-- 行B -->
+  <div class="grid-row-label">立场·设计</div>
+  <div class="grid-cell" onclick="copyCell('C_B1')">
+    <div class="cell-label">B1</div>
+    <div class="cell-content" id="C_B1">设计高可扩展的账号模型方案</div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_B2')">
+    <div class="cell-label">B2</div>
+    <div class="cell-content" id="C_B2">设计注册登录的无摩擦流程方案</div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_B3')">
+    <div class="cell-label">B3</div>
+    <div class="cell-content" id="C_B3">设计基于角色的权限分配方案</div>
+  </div>
+  <!--col4--><div class="grid-cell col-4" style="display:none;" onclick="copyCell('C_B4')">
+    <div class="cell-label">B4</div>
+    <div class="cell-content" id="C_B4"></div>
+  </div>
+
+  <!-- 行C -->
+  <div class="grid-row-label">立场·权衡</div>
+  <div class="grid-cell" onclick="copyCell('C_C1')">
+    <div class="cell-label">C1</div>
+    <div class="cell-content" id="C_C1">评估自研与采购方案的性价比</div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_C2')">
+    <div class="cell-label">C2</div>
+    <div class="cell-content" id="C_C2">权衡安全性与易用性的取舍</div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_C3')">
+    <div class="cell-label">C3</div>
+    <div class="cell-content" id="C_C3">对比单体与微服务的演进风险</div>
+  </div>
+  <!--col4--><div class="grid-cell col-4" style="display:none;" onclick="copyCell('C_C4')">
+    <div class="cell-label">C4</div>
+    <div class="cell-content" id="C_C4"></div>
+  </div>
+
+  <!-- 行D（仅12格时显示）-->
+  <div class="grid-row-label col-4" style="display:none;"></div>
+  <div class="grid-cell col-4" style="display:none;" onclick="copyCell('C_D1')">
+    <div class="cell-label">D1</div>
+    <div class="cell-content" id="C_D1"></div>
+  </div>
+  <div class="grid-cell col-4" style="display:none;" onclick="copyCell('C_D2')">
+    <div class="cell-label">D2</div>
+    <div class="cell-content" id="C_D2"></div>
+  </div>
+  <div class="grid-cell col-4" style="display:none;" onclick="copyCell('C_D3')">
+    <div class="cell-label">D3</div>
+    <div class="cell-content" id="C_D3"></div>
+  </div>
+  <div class="grid-cell col-4" style="display:none;" onclick="copyCell('C_D4')">
+    <div class="cell-label">D4</div>
+    <div class="cell-content" id="C_D4"></div>
+  </div>
+</div>
+
+<!-- 区块 3：使用与决策建议 -->
+<div class="guide-section">
+  <h3>📋 使用与决策建议</h3>
+  <div class="guide-box"><table><tr><th>目标场景</th><th>推荐路径</th><th>预期效果</th></tr><tr><td>从零搭建</td><td>B1/B2/B3</td><td>完整账号权限体系</td></tr><tr><td>改造存量</td><td>C2/C3</td><td>平滑演进不中断</td></tr></table></div>
+</div>
+
+<!-- 区块 4：兜底自答 -->
+<div class="fallback-section">
+  <h3>🛡️ 兜底自答</h3>
+  <div class="fallback-box">主矩阵已覆盖账号/权限/流程/演进四维，盲区与地基探测无明显偏差，覆盖率高。</div>
+</div>
+
+<!-- 区块 5：潜在混沌模糊错误清单及修正建议 -->
+<div class="risk-section">
+  <h3>⚠️ 潜在混沌模糊错误清单及修正建议</h3>
+  <div class="risk-box"><div class="risk-item"><span class="risk-type">① 一词多义：「高效」</span><br>触发信号：未限定高效的度量轴。若实际指「响应速度快」则 B2 流程方案成立；若指「资源/成本低」则 B1 账号模型需偏向轻量缓存。<br><span class="risk-fix">修正建议：若实际意图为资源省，则重锚定至「轻量架构」维度，改选 C1 自研/采购评估格。</span></div><div class="risk-item"><span class="risk-type">② 隐含前提：「用户系统」范围</span><br>触发信号：未说明是仅账号体系还是含权限/审计。矩阵默认含权限(B3)，若你只需纯登录则 B3 多余。<br><span class="risk-fix">修正建议：若只需账号登录，则剔除 B3/C3，聚焦 B1/B2 两格即可。</span></div><div class="risk-item"><span class="risk-type">③ 默认假设方向性偏差：「从零」vs「改造存量」</span><br>触发信号：未提存量系统。矩阵偏从零设计(B 系列)，若你已有 LDAP/OAuth 则方向错位。<br><span class="risk-fix">修正建议：若为改造存量，则改选 C2/C3 演进权衡格，跳过 B 系列新建方案。</span></div></div>
+</div>
+
+<div class="copy-hint">点击格子可复制内容</div>
+
+<script>
+// 点击复制
+function copyCell(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var text = el.innerText || el.textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(function(){});
+  }
+  document.querySelectorAll('.grid-cell').forEach(function(c){c.classList.remove('selected');});
+  el.closest('.grid-cell').classList.add('selected');
+}
+
+// 页面加载时自动提取【标题】→移到标头（仅提取开头第一个【】对）
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.grid-cell').forEach(function(cell){
+    var labelEl = cell.querySelector('.cell-label');
+    var contentEl = cell.querySelector('.cell-content');
+    if (!labelEl || !contentEl) return;
+    var text = contentEl.innerHTML || contentEl.textContent || '';
+    // 仅匹配内容最开头的【...】——防止内容内部多余的【】导致错乱
+    var m = text.match(/^(&#12304;|【)([^&#】]+?)(&#12305;|】)/);
+    if (m) {
+      labelEl.textContent = labelEl.textContent + ' 【' + m[2] + '】';
+      contentEl.innerHTML = contentEl.innerHTML.replace(m[0], '');
+    }
+  });
+});
+</script>
+</body>
+</html>

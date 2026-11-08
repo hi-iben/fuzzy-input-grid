@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GFICP 九宫格 — 模糊输入解析</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #c9d1d9; padding: 24px; max-width: 960px; margin: 0 auto; }
+  h1 { color: #e6edf3; font-size: 18px; border-bottom: 2px solid #58a6ff; padding-bottom: 8px; margin-bottom: 12px; }
+  .meta { color: #8b949e; font-size: 12px; margin-bottom: 16px; }
+  .meta strong { color: #e6edf3; }
+  .fuzzy-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; margin-bottom: 16px; }
+  .fuzzy-moderate { background: #2d1c0c; color: #d29922; border: 1px solid #d29922; }
+
+  .grid { display: grid; gap: 6px; margin-bottom: 16px; }
+  .grid-9 { grid-template-columns: 80px 1fr 1fr 1fr; }
+
+  .grid-header { background: #1c2333; color: #8b949e; font-size: 11px; font-weight: 600; padding: 8px 10px; border-radius: 4px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .grid-row-label { background: #1c2333; color: #8b949e; font-size: 11px; font-weight: 600; padding: 8px 10px; border-radius: 4px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .grid-cell { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 10px; cursor: pointer; transition: border-color 0.15s; position: relative; }
+  .grid-cell:hover { border-color: #58a6ff; }
+  .grid-cell.selected { border-color: #58a6ff; box-shadow: 0 0 0 1px #58a6ff; }
+
+  .cell-label { font-size: 10px; color: #58a6ff; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .cell-content { font-size: 12px; line-height: 1.5; color: #c9d1d9; }
+  .cell-content p { margin-bottom: 6px; }
+  .cell-content p:last-child { margin-bottom: 0; }
+
+  .diagnosis-section { margin-bottom: 16px; }
+  .diagnosis-section h3 { color: #e6edf3; font-size: 14px; margin-bottom: 8px; }
+  .diagnosis-box { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 12px 14px; font-size: 13px; color: #c9d1d9; line-height: 1.6; white-space: pre-wrap; font-family: 'Menlo', 'Consolas', monospace; }
+
+  .guide-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid #30363d; }
+  .guide-section h3 { color: #e6edf3; font-size: 14px; margin-bottom: 8px; }
+  .guide-box { background: #1c2128; border: 1px solid #30363d; border-radius: 6px; padding: 12px; font-size: 12px; color: #c9d1d9; line-height: 1.5; }
+  .guide-box table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .guide-box th, .guide-box td { border: 1px solid #30363d; padding: 8px 10px; text-align: left; }
+  .guide-box th { background: #1c2333; color: #8b949e; font-weight: 600; }
+  .guide-box td { background: #161b22; color: #c9d1d9; }
+
+  .fallback-section { margin-top: 16px; padding-top: 12px; border-top: 1px solid #30363d; }
+  .fallback-section h3 { color: #d29922; font-size: 13px; margin-bottom: 8px; }
+  .fallback-box { background: #1c2128; border: 1px dashed #d29922; border-radius: 6px; padding: 12px; font-size: 12px; line-height: 1.5; color: #c9d1d9; }
+
+  .copy-hint { font-size: 10px; color: #484f58; text-align: right; margin-top: 16px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .grid-header, .grid-row-label { display: none; } }
+</style>
+</head>
+<body>
+
+<h1>九宫格模糊输入解析</h1>
+<div class="meta"><strong>输入</strong>：<span title="全面系统的调研，软件工程中有哪些单Agent协作实例化项目的'通用方法论'，个人自用、win10系统当前平台WorkBuddy">全面系统的调研，软件工程中有哪些单Agent协作实例化项目的'通用方法论'，个人自用、win10系统当前平台WorkBuddy</span> · 2026-07-06 17:30</div>
+<span class="fuzzy-badge fuzzy-moderate">中度模糊 · 软件工程调研 · X(立场)×Y(焦点) · 9格</span>
+
+<!-- 区块 1：输入诊断与发散基底 -->
+<div class="diagnosis-section">
+  <h3>🔍 输入诊断与发散基底</h3>
+  <div class="diagnosis-box">
+<strong>5W1H要素补全清单：</strong>
+  Who: 已存在 → 个人自用
+  What: 已存在 → 全面系统的调研
+  When: 完全缺失 → [待确认] 默认近期完成
+  Where: 已存在 → Win10系统 + WorkBuddy平台
+  Why: 可推断 → 个人学习与应用，提升Agent协作实操能力
+  How: 完全缺失 → [待确认] 默认以可读文档形式输出
+
+<strong>多锚点预解析：</strong>
+  锚点1（默认优选项）：调研方法论框架——用户需要一份系统的方法论调研报告
+  锚点2（备选）：工程模板导向——用户需要在WorkBuddy上直接可用的Agent协作模板
+  锚点3（备选）：现成工具选型——用户需要用现有工具而非从零调研
+
+<strong>任务领域路由：</strong>
+识别为「软件工程调研」领域。结合"个人自用""Win10""WorkBuddy平台"特征，匹配坐标轴范式：事实查询与方案设计的交叉。
+
+<strong>模糊量化与规模决策：</strong>
+- 目标明确度(5)：有核心动作"调研"，"单Agent协作"较聚焦但"通用方法论"抽象
+- 信息完整度(6)：缺失When/How两要素
+- 语境依赖度(5)：需预设软件工程+Agent协作背景知识
+- 歧义层级(5)："通用方法论"有框架性/流程性/评估体系3种解读
+- 抽象程度(5)：中间层概念
+加权平均分5.2 → 9格(3×3)
+
+<strong>维度提取（4D池选2轴）：</strong>
+  横轴（X立场）：事实查询 → 方案设计 → 风险排查
+  纵轴（Y焦点）：构成要素 → 运作流程 → 外部关系</div>
+</div>
+
+<!-- 区块 2：九宫格成品指令矩阵 -->
+<div class="grid grid-9" id="gficp-grid">
+  <div></div>
+  <div class="grid-header">构成要素</div>
+  <div class="grid-header">运作流程</div>
+  <div class="grid-header">外部关系</div>
+
+  <!-- 行A：事实查询 -->
+  <div class="grid-row-label">事实查询</div>
+  <div class="grid-cell selected" onclick="copyCell('C_A1')">
+    <div class="cell-label">A1 [方法论框架清单]</div>
+    <div class="cell-content" id="C_A1"><p>列出软件工程中单Agent协作实例化项目所依赖的核心方法论框架，每种框架给出：名称、核心思想、代表性项目（至少1个）、适用场景。覆盖以下维度：任务分解策略、Agent自主决策范围、人机交互频率、失败恢复机制。输出为一份可直接对照参考的清单。</p></div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_A2')">
+    <div class="cell-label">A2 [协作流程全景图]</div>
+    <div class="cell-content" id="C_A2"><p>梳理单Agent协作实例化项目的典型运作流程——从用户输入触发到最终交付的完整链路。输出一张流程全景图，标注每个环节的通用方法论支撑（如意图解析、上下文构建、方案生成、结果验证），并对比不同项目在流程上的异同。</p></div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_A3')">
+    <div class="cell-label">A3 [生态依赖图谱]</div>
+    <div class="cell-content" id="C_A3"><p>调研单Agent协作实例化项目对外部系统的依赖关系——LLM供应商API、向量数据库、代码仓库、CI/CD管道、监控系统等。按耦合程度分类，输出一份依赖图谱，并评估每种依赖在Win10+WorkBuddy环境下的替代方案或本地化可行性。</p></div>
+  </div>
+
+  <!-- 行B：方案设计 -->
+  <div class="grid-row-label">方案设计</div>
+  <div class="grid-cell" onclick="copyCell('C_B1')">
+    <div class="cell-label">B1 [架构模式方案]</div>
+    <div class="cell-content" id="C_B1"><p>设计一个适用于Win10+WorkBuddy平台的单Agent协作架构方案，核心解决：Agent如何理解用户模糊输入、如何调用本地工具/API、如何呈现结果。输出包含架构图、组件职责说明、以及至少2种可选的技术栈组合（含各自的取舍分析）。</p></div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_B2')">
+    <div class="cell-label">B2 [交互流程设计]</div>
+    <div class="cell-content" id="C_B2"><p>为WorkBuddy平台设计一个单Agent协作的交互流程——从用户输入模糊需求到Agent交付可用结果的完整会话模板。包含：输入解析→意图确认→方案生成→反馈迭代→结果交付5个阶段的Prompt模板和决策逻辑。</p></div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_B3')">
+    <div class="cell-label">B3 [集成方案设计]</div>
+    <div class="cell-content" id="C_B3"><p>设计单Agent协作与Win10系统+外部工具的集成方案。覆盖：本地Ollama部署与WorkBuddy的连接方案、剪贴板/文件系统/NPM/Pip等本地资源的调用协议、以及安全隔离与权限控制策略。输出方案设计文档。</p></div>
+  </div>
+
+  <!-- 行C：风险排查 -->
+  <div class="grid-row-label">风险排查</div>
+  <div class="grid-cell" onclick="copyCell('C_C1')">
+    <div class="cell-label">C1 [方法论失效场景]</div>
+    <div class="cell-content" id="C_C1"><p>识别单Agent协作方法论在实际落地中的常见失效模式——输入歧义导致的错误理解链、Agent过度自信输出的幻觉传播、缺乏人工校验的单点故障。每种失效给出：触发条件、影响范围、以及在Win10环境下可行的防御策略。</p></div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_C2')">
+    <div class="cell-label">C2 [流程瓶颈清单]</div>
+    <div class="cell-content" id="C_C2"><p>分析在WorkBuddy平台上实际运行单Agent协作流程时可能出现的关键瓶颈——LLM响应延迟、本地资源访问耗时、上下文窗口溢出、用户反馈循环过长。每个瓶颈给出量化评估和在Win10下的实测优化建议。</p></div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_C3')">
+    <div class="cell-label">C3 [安全边界分析]</div>
+    <div class="cell-content" id="C_C3"><p>评估单Agent协作在WorkBuddy平台上的安全风险——Agent获得本地代码执行权限、访问用户文件系统、调用外部API的潜在危害。输出风险分级表（高/中/低）和每级的缓解方案，确保个人自用场景下的数据安全。</p></div>
+  </div>
+</div>
+
+<!-- 区块 3：使用与决策建议 -->
+<div class="guide-section">
+  <h3>📋 使用与决策建议</h3>
+  <div class="guide-box">
+    <table>
+      <tr><th>目标场景 / 核心诉求</th><th>推荐选择路径</th><th>预期效果</th></tr>
+      <tr><td><strong>快速建立方法论认知框架</strong><br>刚接触单Agent协作，想了解有哪些通用方法论可用</td><td>A1 [方法论框架清单]</td><td>获得一份结构化清单，明确5+种方法论的核心差异和适用场景</td></tr>
+      <tr><td><strong>在WorkBuddy上落地一个原型</strong><br>想直接知道在现有平台上如何设计和搭建</td><td>B1 [架构模式方案]<br>B2 [交互流程设计]</td><td>获得可落地的架构方案和交互模板，直接指导开发</td></tr>
+      <tr><td><strong>评估本地部署可行性</strong><br>Win10个人环境，想知道能否不依赖云端跑通</td><td>B3 [集成方案设计]<br>A3 [生态依赖图谱]</td><td>明确哪些依赖可以在本地替代，哪些必须云端，以及对应的代价</td></tr>
+      <tr><td><strong>规避踩坑和安全隐患</strong><br>已经有一些方案，想提前识别风险和瓶颈</td><td>C1 [方法论失效场景]<br>C2 [流程瓶颈清单]<br>C3 [安全边界分析]</td><td>获得一份实操避坑指南，避免常见的设计错误和安全漏洞</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 区块 4：兜底自答 -->
+<div class="fallback-section">
+  <h3>🛡️ 兜底自答</h3>
+  <div class="fallback-box">
+    <p><strong>锚点稳定性自检：</strong>[锚点1默认补全假设偏保守——假设用户想要调研报告。但如果用户真正的意图不是调研，而是直接要可用的工程模板，则锚点1置信度降低]。</p>
+    <p><strong>邻近领域扫盲：</strong>[原始输入中的"通用方法论"属于学术研究方法论领域，而"个人自用、Win10、WorkBuddy"属于工程实践领域。两种领域对同一问题的解读框架不同——学术领域侧重分类与原理，工程领域侧重可用性与集成度。]</p>
+    <p><strong>备选锚点2：</strong>预期效果说明：直接输出一个在WorkBuddy上可运行的单Agent协作模板方案，包含基于Ollama本地模型的Agent核心代码（Python）、WorkBuddy Skill接入配置、剪贴板MCP交互示例、以及从用户输入到完成任务的完整代码走读。<br>
+    <em>预期产出：</em>一份可直接复制使用的WorkBuddy Agent协作Skill模板。</p>
+    <p><strong>备选锚点3：</strong>预期效果说明：如果用户不需要自己写代码，而是想用现有工具，推荐市场上已有的单Agent协作工具/框架选型对比（LangChain/CrewAI/AutoGen等），标注Win10+WorkBuddy兼容性，直接选一个用。<br>
+    <em>预期产出：</em>工具选型对比表+接入指南。</p>
+  </div>
+</div>
+
+<div class="copy-hint">点击格子可复制内容</div>
+
+<script>
+function copyCell(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var text = el.innerText || el.textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(function(){});
+  }
+  document.querySelectorAll('.grid-cell').forEach(function(c){c.classList.remove('selected');});
+  el.closest('.grid-cell').classList.add('selected');
+}
+</script>
+</body>
+</html>

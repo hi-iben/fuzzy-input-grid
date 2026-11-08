@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GFICP 九宫格 — 模糊输入解析</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #c9d1d9; padding: 24px; max-width: 960px; margin: 0 auto; }
+  h1 { color: #e6edf3; font-size: 18px; border-bottom: 2px solid #58a6ff; padding-bottom: 8px; margin-bottom: 12px; }
+  .meta { color: #8b949e; font-size: 12px; margin-bottom: 16px; }
+  .meta strong { color: #e6edf3; }
+  .fuzzy-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; margin-bottom: 16px; }
+  .fuzzy-moderate { background: #2d1c0c; color: #d29922; border: 1px solid #d29922; }
+
+  .grid { display: grid; gap: 6px; margin-bottom: 16px; }
+  .grid-9 { grid-template-columns: 80px 1fr 1fr 1fr; }
+
+  .grid-header { background: #1c2333; color: #8b949e; font-size: 11px; font-weight: 600; padding: 8px 10px; border-radius: 4px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .grid-row-label { background: #1c2333; color: #8b949e; font-size: 11px; font-weight: 600; padding: 8px 10px; border-radius: 4px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .grid-cell { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 10px; cursor: pointer; transition: border-color 0.15s; position: relative; }
+  .grid-cell:hover { border-color: #58a6ff; }
+  .grid-cell.selected { border-color: #58a6ff; box-shadow: 0 0 0 1px #58a6ff; }
+
+  .cell-label { font-size: 10px; color: #58a6ff; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .cell-content { font-size: 12px; line-height: 1.5; color: #c9d1d9; }
+  .cell-content p { margin-bottom: 6px; }
+  .cell-content p:last-child { margin-bottom: 0; }
+
+  .default-badge { position: absolute; top: -6px; right: -6px; background: #58a6ff; color: #0d1117; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 8px; }
+
+  .diagnosis-section { margin-bottom: 16px; }
+  .diagnosis-section h3 { color: #e6edf3; font-size: 14px; margin-bottom: 8px; }
+  .diagnosis-box { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 12px 14px; font-size: 13px; color: #c9d1d9; line-height: 1.6; white-space: pre-wrap; font-family: 'Menlo', 'Consolas', monospace; }
+
+  .fallback-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid #30363d; }
+  .fallback-section h3 { color: #d29922; font-size: 13px; margin-bottom: 8px; }
+  .fallback-box { background: #1c2128; border: 1px dashed #d29922; border-radius: 6px; padding: 12px; font-size: 12px; line-height: 1.5; color: #c9d1d9; }
+
+  .guide-section { margin-top: 16px; padding-top: 12px; border-top: 1px solid #30363d; }
+  .guide-section h3 { color: #e6edf3; font-size: 14px; margin-bottom: 8px; }
+  .guide-box { background: #1c2128; border: 1px solid #30363d; border-radius: 6px; padding: 12px; font-size: 12px; color: #c9d1d9; line-height: 1.5; }
+  .guide-box table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .guide-box th, .guide-box td { border: 1px solid #30363d; padding: 8px 10px; text-align: left; }
+  .guide-box th { background: #1c2333; color: #8b949e; font-weight: 600; }
+  .guide-box td { background: #161b22; color: #c9d1d9; }
+
+  .copy-hint { font-size: 10px; color: #484f58; text-align: right; margin-top: 16px; }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .grid-header, .grid-row-label { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<h1>九宫格模糊输入解析</h1>
+<div class="meta"><strong>输入</strong>：<span title="全面系统的调研，软件工程中有哪些Agent协作实例化项目的'通用方法论'，个人自用、win10系统">全面系统的调研，软件工程中有哪些Agent协作实例化项目的'通用方法论'，个人自用、win10系统</span> · 2026-06-30 13:04</div>
+<span class="fuzzy-badge fuzzy-moderate">中度模糊 · 调研形态 × 输出粒度 · 9格(3×3)</span>
+
+<!-- 区块 1：输入诊断与模糊量化 -->
+<div class="diagnosis-section">
+  <h3>🔍 输入诊断与模糊量化</h3>
+  <div class="diagnosis-box">错误诊断与修正：输入无拼写/语法错误。缺少明确输出格式（报告/清单/代码）和深度要求（浅层概览/深入实操）。
+
+模糊量化与规模决策：
+- 目标明确度(5)：有核心动作"调研"但"通用方法论"对象抽象
+- 信息完整度(5)：缺失输出格式、范围边界、时间要求
+- 语境依赖度(5)："软件工程+Agent协作"需要预设专业知识背景
+- 歧义层级(6)： "通用方法论"有框架性/流程性/工具链/评估体系至少3种解读
+- 抽象程度(5)： "全面系统调研"和"通用方法论"均为中间层概念
+加权平均分5.2 → 9格(3×3)
+
+维度提取：
+- 横轴：调研形态 — 【文献综述型】×【案例分析型】×【工具实操型】
+- 纵轴：输出粒度 — 【宏观框架】×【中观模式】×【微观清单】</div>
+</div>
+
+<div class="grid grid-9" id="gficp-grid">
+  <div></div>
+  <div class="grid-header">文献综述型</div>
+  <div class="grid-header">案例分析型</div>
+  <div class="grid-header">工具实操型</div>
+
+  <!-- 行A：宏观框架 -->
+  <div class="grid-row-label">宏观框架</div>
+  <div class="grid-cell selected" onclick="copyCell('C_A1')">
+    <span class="default-badge">默认</span>
+    <div class="cell-label">A1 【修改后原始输入】</div>
+    <div class="cell-content" id="C_A1"><p>为个人在[Windows 10]环境下做一次全面系统的调研，梳理软件工程领域中 Agent 协作实例化项目的[通用方法论]，输出可直接参考学习的[调研成果]。</p></div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_A2')">
+    <div class="cell-label">A2 【方法论全景图谱】</div>
+    <div class="cell-content" id="C_A2"><p>调研2000年至今软件工程Agent协作文献，识别5种以上被验证的通用方法论框架（BDI与敏捷开发融合模式、多Agent角色分配策略、任务分解-执行-验证循环、事件驱动协作、共识决策协议）。每种给出：核心原则、适用场景、已知局限。输出方法论全景对比图谱。</p></div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_A3')">
+    <div class="cell-label">A3 【开源项目案例研究】</div>
+    <div class="cell-content" id="C_A3"><p>选取3个以上开源Agent协作项目（GitHub Copilot架构、AutoGPT任务分解、SWE-Agent修复流程、CrewAI角色编排），从方法论层面横向对比。提炼可复用的通用协作模式，输出以真实案例为载体的方法论研究报告（含架构图）。</p></div>
+  </div>
+
+  <!-- 行B：中观模式 -->
+  <div class="grid-row-label">中观模式</div>
+  <div class="grid-cell" onclick="copyCell('C_B1')">
+    <div class="cell-label">B1 【协作模式分类卡片】</div>
+    <div class="cell-content" id="C_B1"><p>调研Agent协作中常见模式——规划-执行-验证循环、分层委派、事件驱动协作、共识决策、市场竞价分配。每种模式给出至少1个开源项目中的真实实现示例，并评估其在Windows 10本地开发环境中的可行性和配置注意事项。</p></div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_B2')">
+    <div class="cell-label">B2 【Agent协作模式卡片集】</div>
+    <div class="cell-content" id="C_B2"><p>深入分析LangChain / CrewAI / AutoGen等框架的核心工作流——任务分解、上下文传递、结果聚合、错误恢复。从各框架源码中提取可复用的实现模式代码片段，整理成"Agent协作模式卡片集"（每张卡：模式名称+适用场景+实现要点+Win10配置注意事项）。</p></div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_B3')">
+    <div class="cell-label">B3 【Win10最小原型搭建】</div>
+    <div class="cell-content" id="C_B3"><p>在Windows 10上使用CrewAI或AutoGen搭建一个最小Agent协作原型——2个Agent协作完成代码审查。包含：完整环境搭建步骤（含Win10特有的pip/venv/Ollama依赖处理）、配置文件、可运行演示脚本、常见问题排查清单。</p></div>
+  </div>
+
+  <!-- 行C：微观清单 -->
+  <div class="grid-row-label">微观清单</div>
+  <div class="grid-cell" onclick="copyCell('C_C1')">
+    <div class="cell-label">C1 【方法论可操作清单】</div>
+    <div class="cell-content" id="C_C1"><p>从输入规范化、任务分解粒度、Agent角色定义、上下文窗口管理、结果验证机制、迭代终止条件6个维度，列出每个维度下的具体操作要点和可量化指标。直接可作为你自己动手搭建Agent协作系统时的检查清单。</p></div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_C2')">
+    <div class="cell-label">C2 【项目全链路深度拆解】</div>
+    <div class="cell-content" id="C_C2"><p>选一个具体Agent协作项目（推荐SWE-Agent或OpenHands），拆解其从Issue到PR的完整链路中的方法论关键节点——问题理解→方案搜索→代码生成→测试验证→PR提交。每个节点标注：设计决策、可选替代方案、在Win10上做本地实验的要点。</p></div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_C3')">
+    <div class="cell-label">C3 【Win10可运行脚本】</div>
+    <div class="cell-content" id="C_C3"><p>用Python编写一个最小可运行的2-Agent协作脚本（分析Agent+执行Agent），包含：共享上下文队列、简单的任务分配与结果汇总机制。代码全面注释，直接复制运行。附带启动说明和依赖安装命令（pip install）。</p></div>
+  </div>
+</div>
+
+<!-- 区块 3：使用与决策建议 -->
+<div class="guide-section">
+  <h3>📋 使用与决策建议</h3>
+  <div class="guide-box">
+    <table>
+      <tr><th>你处于哪个阶段</th><th>推荐宫格</th><th>预期效果</th></tr>
+      <tr><td><strong>A 快速纵览全貌</strong><br>刚接触此领域，想快速建立认知框架</td><td>A2 → 方法论全景图谱<br>B1 → 协作模式分类</td><td>一周内建立系统认知，知道有哪些流派、各自核心主张和适用场景</td></tr>
+      <tr><td><strong>B 深入理解实现</strong><br>有基础，想理解工程实现细节</td><td>B2 → 模式卡片集<br>C2 → 全链路拆解</td><td>获得可直接指导工程实践的代码模式和架构参考</td></tr>
+      <tr><td><strong>C 动手实践验证</strong><br>个人开发者在Win10上，想跑通第一个原型</td><td>B3 → Win10最小原型<br>C3 → 可运行脚本</td><td>2小时内跑通第一个Agent协作流程，获得可直接复用的代码</td></tr>
+      <tr><td><strong>D 深度定制沉淀</strong><br>已有基础，要沉淀自己的方法论</td><td>C1 → 方法论操作清单<br>A3 → 案例研究报告</td><td>形成你自己的方法论知识体系，作为长期参考工具</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 区块 4：兜底自答 -->
+<div class="fallback-section">
+  <h3>🛡️ 兜底自答 — 系统预判扩展</h3>
+  <div class="fallback-box">
+    <p><strong>系统自问：</strong>以上九宫格均聚焦于"方法论调研与整理"，但如果用户真正的需求不是调研，而是"立刻需要一个能在Win10上跑起来的、可复用的方法论工具模板"，怎么办？</p>
+    <p><strong>系统自答：</strong>补充以下实操型成品——</p>
+    <p><strong>兜底成品1 - Agent协作方法论快速启动包：</strong>生成一份"Win10个人开发环境专用·Agent协作方法论快速启动包"，包含：(1) 方法论评估决策树（根据你想解决的问题类型快速匹配方法论）；(2) 跨框架（CrewAI/AutoGen/LangGraph）方法论兼容性对照表，标注Win10环境差异；(3) 每个方法论对应的最小Demo模板链接与启动命令。</p>
+    <p><strong>兜底成品2 - 直接体验脚本：</strong>如果你实际想要的是"如何在本地(Win10)快速体验Agent协作"，请用：Step1: 安装Ollama并下载qwen2.5-coder:7b；Step2: pip install crewai；Step3: 复制下面代码创建2-Agent系统（一张代码截图附后）。</p>
+  </div>
+</div>
+
+<div class="copy-hint">点击格子可复制内容</div>
+
+<script>
+function copyCell(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var text = el.innerText || el.textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(function(){});
+  }
+  document.querySelectorAll('.grid-cell').forEach(function(c){c.classList.remove('selected');});
+  el.closest('.grid-cell').classList.add('selected');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+fuzzy-input-grid
+Copyright (c) 2026 ben
+
+This repository is currently NOT distributed under any open-source license.
+All rights reserved. No permission is granted to use, copy, modify, or
+distribute this software. The absence of a LICENSE file is intentional
+(a deferred licensing decision), not an oversight.
+
+A future public release is planned; licensing terms will be declared at that
+time. See docs/decisions/ADR-001-license-posture.md for the decision record.

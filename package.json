@@ -1,0 +1,7 @@
+{
+  "name": "fuzzy-input-grid",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Grid-based fuzzy input clarification — specification, fixtures and instantiation assets (license deferred; see docs/decisions/ADR-001)."
+}

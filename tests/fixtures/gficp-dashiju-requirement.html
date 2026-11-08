@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<!--
+  GFICP Grid — 九宫格模糊输入解析模板
+  {{KEY}} 占位符清单（4 个输出区块对应）：
+
+  [区块 1：输入诊断与模糊量化]
+  ## 区块 1：输入诊断与发散基底
+
+### 5W1H 补全
+| 要素 | 补全内容 | 依据 / 默认 |
+|---|---|---|
+| What | 对大系统项目（= 抖音实例化 #2）做 PFA 实例化需求分析，建立需求基线 | 用户指令 |
+| Why | 抖音创作驱动需稳定大系统支撑；所有任务前置；前次 ext-benchmark-fix 裸调用跳过「使用框架」层，需补正 | 上下文 |
+| Who | 用户(ben) 为 PFA 人类角色（Gate 释放权铁律）；Agent(本对话) 为实例化协作者 | 框架角色注册表 |
+| When | 当前主线，P0 | 用户指令「推进」 |
+| Where | 大系统内（含 PFA/work-mgmt/创作系统）；落盘到 work-mgmt | 包含 + 独立模型 |
+| How | GFICP 结构化 → work-mgmt 落盘 → 节点①前置调研 → L1-L4 执行 | 修正后宏观框架分流 |
+
+### 锚点
+- 锚点1（默认优选）：大系统项目 PFA 实例化 — 需求分析
+- 意图离散度评估：低（单一场景语境可包容）→ 单锚点，不展开备选
+
+### 领域路由
+开发任务 / 系统架构 / PFA 实例化（2A 规范标准化域）
+
+### 模糊评分（5 维 / 10）
+目标明确度 7 / 信息完整度 5 / 语境依赖度 8 / 歧义层级 3 / 抽象程度 7 → 均分 6.0 → 九宫格（3×3）
+
+### 维度标签
+- 4D：立场=方案设计 / 焦点=构成要素→运作流程→演化趋势 / 深度=情境影响 / 视角=系统自身
+- PFA 阶段：P0（需求 / 决策立架）
+- 标签维度：开发    → 诊断文本（错误修正 + 模糊评分 + 维度标签）
+
+  [区块 2：九宫格网格]
+  2026-07-15        → 生成时间
+  启动大系统项目 = 「抖音项目实例化内驱完善宏观框架价值流（启动流程）」的 PFA 实例化需求分析（走 work-mgmt 落盘 + GFICP，不裸调用）         → 用户原始输入（摘要显示）
+  中（概念清晰、命名已定，但需求细节待展开）       → 模糊等级 + 维度标签
+  {{GRID_SIZE}}         → 9 或 12
+  构成要素 运作流程 演化趋势  → 行标签
+  方案设计 风险排查 价值权衡  → 列标签
+  列出大系统项目的核心构成组件与归属：PFA=2A 规范框架、work-mgmt=自用工具资产 #1、创作系统=2B、抖音管线=实例化 #2 载体。明确各组件在大系统内的边界，避免与 PFA 框架本体互替。~权衡框架精化投入 vs 抖音交付优先级：明确「精化框架可暂缓、使用框架不可跳」的执行边界，避免把元治理当主线阻塞交付。 (~) → 格子内容
+  （待展开）     → A1 格的显式标记
+
+  [区块 3：兜底自答]
+  兜底自答   → 兜底标题
+  主矩阵已覆盖需求分析的核心维度（构成 / 流程 / 演化 × 设计 / 风险 / 价值），高覆盖率。深度延展建议：补充「层间准入闸」的具体判定标准（L1→L2→L3→L4 各自的释放条件），作为节点①之后、L1 之前的硬门禁。    → 兜底成品文本
+
+  [区块 4：使用与决策建议]
+  使用与决策建议      → 区块标题
+  | 场景诉求 | 推荐宫格 | 预期效果 |
+|---|---|---|
+| 理清大系统由哪些组件构成 | C_A1 | 组件清单 + 边界，避免与 PFA 混淆 |
+| 排查组件衔接断点 | C_A2 | 定位接缝 / 回流断点 |
+| 排定主线优先级 | C_A3 | 区分地基与可暂缓精化 |
+| 固化实例化启动顺序 | C_B1 | 入口顺序确定，杜绝裸调用 |
+| 防再次跳过框架层 | C_B2 | 卡点核对清单 |
+| 定门禁松紧 | C_B3 | 硬约束 vs 后置项清单 |
+| 规划回流精化 | C_C1 | 对标外部方案回馈框架 |
+| 控污染 / 越权风险 | C_C2 | 抗污染铁律落地 |
+| 平衡精化与交付 | C_C3 | 明确暂缓边界 |      → 四阶段推荐表格 HTML
+
+  [区块 5：潜在混沌模糊错误清单及修正建议]
+  潜在混沌模糊错误清单及修正建议       → 区块标题
+  1. 混沌模糊错误：实例化项目 vs 框架本体 混淆
+   - 触发信号：输入同时使用「大系统项目」与「PFA」，且历史对话中曾将大系统项目误当 PFA 框架本体。
+   - 修正建议：需求分析对象 = 大系统项目（PFA 实例化 #2），PFA 仅为其框架；凡「大系统项目自改进」= 项目跑 ↺ 环（项目行为），「PFA 自改进」= 框架设计（A6.6/L4/d0ee2b76/↺），两者不互替。
+
+2. 混沌模糊错误：机制设计 vs 研究报告 artifact 混淆
+   - 触发信号：self-improving-agent-research.md 易被当作 PFA 自改进机制本身。
+   - 修正建议：该报告仅为外部对标 artifact（修正输入），非机制；report 可对标 PFA 自改进机制但不等于它。        → 误读风险清单文本（陷阱→触发信号→修正建议）
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GFICP 九宫格 — 模糊输入解析</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #c9d1d9; padding: 24px; max-width: 960px; margin: 0 auto; }
+  h1 { color: #e6edf3; font-size: 20px; border-bottom: 2px solid #58a6ff; padding-bottom: 8px; margin-bottom: 12px; }
+  .meta { color: #8b949e; font-size: 13px; margin-bottom: 16px; }
+  .meta strong { color: #e6edf3; }
+  .fuzzy-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; margin-bottom: 16px; }
+  .fuzzy-light { background: #0c2d1c; color: #3fb950; border: 1px solid #3fb950; }
+  .fuzzy-moderate { background: #2d1c0c; color: #d29922; border: 1px solid #d29922; }
+  .fuzzy-heavy { background: #2d0c0c; color: #f85149; border: 1px solid #f85149; }
+
+  .grid { display: grid; gap: 6px; margin-bottom: 16px; }
+  .grid-9 { grid-template-columns: 80px 1fr 1fr 1fr; }
+  .grid-12 { grid-template-columns: 80px 1fr 1fr 1fr 1fr; }
+
+  .grid-header { background: #1c2333; color: #8b949e; font-size: 12px; font-weight: 600; padding: 8px 10px; border-radius: 4px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .grid-row-label { background: #1c2333; color: #8b949e; font-size: 12px; font-weight: 600; padding: 8px 10px; border-radius: 4px; display: flex; align-items: center; justify-content: center; text-align: center; }
+  .grid-cell { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 10px; cursor: pointer; transition: border-color 0.15s; position: relative; }
+  .grid-cell:hover { border-color: #58a6ff; }
+  .grid-cell.selected { border-color: #58a6ff; box-shadow: 0 0 0 1px #58a6ff; }
+
+  .cell-label { font-size: 11px; color: #58a6ff; font-weight: 600; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .cell-content { font-size: 13px; line-height: 1.5; color: #c9d1d9; }
+  .cell-content p { margin-bottom: 6px; }
+  .cell-content p:last-child { margin-bottom: 0; }
+
+  .default-badge { display: none; }
+
+  .fallback-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid #30363d; }
+  .fallback-section h3 { color: #d29922; font-size: 13px; margin-bottom: 8px; }
+  .fallback-box { background: #1c2128; border: 1px dashed #d29922; border-radius: 6px; padding: 12px; font-size: 13px; line-height: 1.5; color: #c9d1d9; }
+
+  .raw-input { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 10px 14px; font-size: 13px; color: #8b949e; margin-bottom: 16px; }
+  .raw-input strong { color: #c9d1d9; }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .grid-header, .grid-row-label { display: none; }
+  }
+
+  .copy-hint { font-size: 10px; color: #484f58; text-align: right; margin-top: 16px; }
+
+  /* 区块 1：诊断区 */
+  .diagnosis-section { margin-bottom: 16px; }
+  .diagnosis-section h3 { color: #e6edf3; font-size: 14px; margin-bottom: 8px; }
+  .diagnosis-box { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 12px 14px; font-size: 13px; color: #c9d1d9; line-height: 1.6; white-space: pre-wrap; font-family: 'Menlo', 'Consolas', monospace; }
+
+  /* 区块 4：使用建议区 */
+  .guide-section { margin-top: 16px; padding-top: 12px; border-top: 1px solid #30363d; }
+  .guide-section h3 { color: #e6edf3; font-size: 14px; margin-bottom: 8px; }
+  .guide-box { background: #1c2128; border: 1px solid #30363d; border-radius: 6px; padding: 12px; font-size: 12px; color: #c9d1d9; line-height: 1.5; }
+  .guide-box table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .guide-box th, .guide-box td { border: 1px solid #30363d; padding: 8px 10px; text-align: left; }
+  .guide-box th { background: #1c2333; color: #8b949e; font-weight: 600; }
+  .guide-box td { background: #161b22; color: #c9d1d9; }
+
+  /* 区块 5：潜在混沌模糊错误清单 */
+  .risk-section { margin-top: 20px; padding-top: 16px; border-top: 1px solid #30363d; }
+  .risk-section h3 { color: #f85149; font-size: 13px; margin-bottom: 8px; }
+  .risk-box { background: #2d1417; border: 1px dashed #f85149; border-radius: 6px; padding: 12px; font-size: 13px; line-height: 1.6; color: #c9d1d9; }
+  .risk-box .risk-item { margin-bottom: 10px; }
+  .risk-box .risk-item:last-child { margin-bottom: 0; }
+  .risk-box .risk-type { color: #f85149; font-weight: 600; }
+  .risk-box .risk-fix { color: #d29922; }
+</style>
+</head>
+<body>
+<h1>九宫格模糊输入解析</h1>
+<div class="meta"><strong>输入</strong>：<span title="启动大系统项目 = 「抖音项目实例化内驱完善宏观框架价值流（启动流程）」的 PFA 实例化需求分析（走 work-mgmt 落盘 + GFICP，不裸调用）">启动大系统项目 = 「抖音项目实例化内驱完善宏观框架价值流（启动流程）」的 PFA 实例化需求分析（走 work-mgmt 落盘 + GFICP，不裸调用）</span> · 2026-07-15</div>
+<span class="fuzzy-badge fuzzy-开发任务 / 系统架构 / PFA 实例化（2A 规范标准化域）">中（概念清晰、命名已定，但需求细节待展开）</span>
+
+<!-- 区块 1：输入诊断与模糊量化 -->
+<div class="diagnosis-section">
+  <h3>🔍 输入诊断与模糊量化</h3>
+  <div class="diagnosis-box">## 区块 1：输入诊断与发散基底
+
+### 5W1H 补全
+| 要素 | 补全内容 | 依据 / 默认 |
+|---|---|---|
+| What | 对大系统项目（= 抖音实例化 #2）做 PFA 实例化需求分析，建立需求基线 | 用户指令 |
+| Why | 抖音创作驱动需稳定大系统支撑；所有任务前置；前次 ext-benchmark-fix 裸调用跳过「使用框架」层，需补正 | 上下文 |
+| Who | 用户(ben) 为 PFA 人类角色（Gate 释放权铁律）；Agent(本对话) 为实例化协作者 | 框架角色注册表 |
+| When | 当前主线，P0 | 用户指令「推进」 |
+| Where | 大系统内（含 PFA/work-mgmt/创作系统）；落盘到 work-mgmt | 包含 + 独立模型 |
+| How | GFICP 结构化 → work-mgmt 落盘 → 节点①前置调研 → L1-L4 执行 | 修正后宏观框架分流 |
+
+### 锚点
+- 锚点1（默认优选）：大系统项目 PFA 实例化 — 需求分析
+- 意图离散度评估：低（单一场景语境可包容）→ 单锚点，不展开备选
+
+### 领域路由
+开发任务 / 系统架构 / PFA 实例化（2A 规范标准化域）
+
+### 模糊评分（5 维 / 10）
+目标明确度 7 / 信息完整度 5 / 语境依赖度 8 / 歧义层级 3 / 抽象程度 7 → 均分 6.0 → 九宫格（3×3）
+
+### 维度标签
+- 4D：立场=方案设计 / 焦点=构成要素→运作流程→演化趋势 / 深度=情境影响 / 视角=系统自身
+- PFA 阶段：P0（需求 / 决策立架）
+- 标签维度：开发</div>
+</div>
+
+<div class="grid grid-9" id="gficp-grid">
+  <!-- 空列+列头 -->
+  <div></div>
+  <div class="grid-header">方案设计</div>
+  <div class="grid-header">风险排查</div>
+  <div class="grid-header">价值权衡</div>
+  <!--col_4--><div class="grid-header col-4" style="display:none;"></div>
+
+  <!-- 行A -->
+  <div class="grid-row-label">构成要素</div>
+  <div class="grid-cell selected" onclick="copyCell('C_A1')">
+    <div class="cell-label">A1</div>
+    <div class="cell-content" id="C_A1">列出大系统项目的核心构成组件与归属：PFA=2A 规范框架、work-mgmt=自用工具资产 #1、创作系统=2B、抖音管线=实例化 #2 载体。明确各组件在大系统内的边界，避免与 PFA 框架本体互替。</div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_A2')">
+    <div class="cell-label">A2</div>
+    <div class="cell-content" id="C_A2">识别组件间接缝开裂风险（S-01~S06 接口契约），定位 PFA 自改进机制（A6.6/L4/d0ee2b76/↺）与宏观框架 ↺ 回流的衔接断点，列出需治理的缝隙。</div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_A3')">
+    <div class="cell-label">A3</div>
+    <div class="cell-content" id="C_A3">评估各组件对当前抖音主线的价值权重，区分「主线地基（使用框架层：PFA 实例化 / GFICP / work-mgmt 落盘）」与「可暂缓精化（元治理 / 自对标 / 案例沉淀）」。</div>
+  </div>
+  <!--col4--><div class="grid-cell col-4" style="display:none;" onclick="copyCell('C_A4')">
+    <div class="cell-label">A4</div>
+    <div class="cell-content" id="C_A4"></div>
+  </div>
+
+  <!-- 行B -->
+  <div class="grid-row-label">运作流程</div>
+  <div class="grid-cell" onclick="copyCell('C_B1')">
+    <div class="cell-label">B1</div>
+    <div class="cell-content" id="C_B1">设计大系统实例化启动流程：需求分析 → 节点①前置调研 → L1-L4 执行 → P4 投稿 → ↺ 回流，固化入口顺序，确保每次实例化都从需求分析启动而非裸调用。</div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_B2')">
+    <div class="cell-label">B2</div>
+    <div class="cell-content" id="C_B2">排查启动流程卡点：重点核对「使用框架层」是否被跳过（前次 ext-benchmark-fix 跑 PFA 检索即缺 work-mgmt 落盘 / 未走 GFICP），形成卡点核对清单防止复发。</div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_B3')">
+    <div class="cell-label">B3</div>
+    <div class="cell-content" id="C_B3">权衡流程严谨度 vs 抖音交付速度：确定层间准入闸（L1→L2→L3→L4）中哪些为硬约束、哪些可后置，输出门禁释放条件清单。</div>
+  </div>
+  <!--col4--><div class="grid-cell col-4" style="display:none;" onclick="copyCell('C_B4')">
+    <div class="cell-label">B4</div>
+    <div class="cell-content" id="C_B4"></div>
+  </div>
+
+  <!-- 行C -->
+  <div class="grid-row-label">演化趋势</div>
+  <div class="grid-cell" onclick="copyCell('C_C1')">
+    <div class="cell-label">C1</div>
+    <div class="cell-content" id="C_C1">规划经验回流 ↺ 环如何驱动框架精化：对标 self-improving-agent 研究（外部对标 artifact），将外部成熟方案回馈 PFA / 2A，明确回流的输入与落点。</div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_C2')">
+    <div class="cell-label">C2</div>
+    <div class="cell-content" id="C_C2">探测远期产品化 / 框架污染风险：守住 PFA 抗污染铁律与 Gate 释放权不可由 Agent 代行的边界，列出越权阻断判定标准。</div>
+  </div>
+  <div class="grid-cell" onclick="copyCell('C_C3')">
+    <div class="cell-label">C3</div>
+    <div class="cell-content" id="C_C3">权衡框架精化投入 vs 抖音交付优先级：明确「精化框架可暂缓、使用框架不可跳」的执行边界，避免把元治理当主线阻塞交付。</div>
+  </div>
+  <!--col4--><div class="grid-cell col-4" style="display:none;" onclick="copyCell('C_C4')">
+    <div class="cell-label">C4</div>
+    <div class="cell-content" id="C_C4"></div>
+  </div>
+
+  <!-- 行D（仅12格时显示）-->
+  <div class="grid-row-label col-4" style="display:none;"></div>
+  <div class="grid-cell col-4" style="display:none;" onclick="copyCell('C_D1')">
+    <div class="cell-label">D1</div>
+    <div class="cell-content" id="C_D1"></div>
+  </div>
+  <div class="grid-cell col-4" style="display:none;" onclick="copyCell('C_D2')">
+    <div class="cell-label">D2</div>
+    <div class="cell-content" id="C_D2"></div>
+  </div>
+  <div class="grid-cell col-4" style="display:none;" onclick="copyCell('C_D3')">
+    <div class="cell-label">D3</div>
+    <div class="cell-content" id="C_D3"></div>
+  </div>
+  <div class="grid-cell col-4" style="display:none;" onclick="copyCell('C_D4')">
+    <div class="cell-label">D4</div>
+    <div class="cell-content" id="C_D4"></div>
+  </div>
+</div>
+
+<!-- 区块 3：使用与决策建议 -->
+<div class="guide-section">
+  <h3>使用与决策建议</h3>
+  <div class="guide-box">| 场景诉求 | 推荐宫格 | 预期效果 |
+|---|---|---|
+| 理清大系统由哪些组件构成 | C_A1 | 组件清单 + 边界，避免与 PFA 混淆 |
+| 排查组件衔接断点 | C_A2 | 定位接缝 / 回流断点 |
+| 排定主线优先级 | C_A3 | 区分地基与可暂缓精化 |
+| 固化实例化启动顺序 | C_B1 | 入口顺序确定，杜绝裸调用 |
+| 防再次跳过框架层 | C_B2 | 卡点核对清单 |
+| 定门禁松紧 | C_B3 | 硬约束 vs 后置项清单 |
+| 规划回流精化 | C_C1 | 对标外部方案回馈框架 |
+| 控污染 / 越权风险 | C_C2 | 抗污染铁律落地 |
+| 平衡精化与交付 | C_C3 | 明确暂缓边界 |</div>
+</div>
+
+<!-- 区块 4：兜底自答 -->
+<div class="fallback-section">
+  <h3>兜底自答</h3>
+  <div class="fallback-box">主矩阵已覆盖需求分析的核心维度（构成 / 流程 / 演化 × 设计 / 风险 / 价值），高覆盖率。深度延展建议：补充「层间准入闸」的具体判定标准（L1→L2→L3→L4 各自的释放条件），作为节点①之后、L1 之前的硬门禁。</div>
+</div>
+
+<!-- 区块 5：潜在混沌模糊错误清单及修正建议 -->
+<div class="risk-section">
+  <h3>潜在混沌模糊错误清单及修正建议</h3>
+  <div class="risk-box">1. 混沌模糊错误：实例化项目 vs 框架本体 混淆
+   - 触发信号：输入同时使用「大系统项目」与「PFA」，且历史对话中曾将大系统项目误当 PFA 框架本体。
+   - 修正建议：需求分析对象 = 大系统项目（PFA 实例化 #2），PFA 仅为其框架；凡「大系统项目自改进」= 项目跑 ↺ 环（项目行为），「PFA 自改进」= 框架设计（A6.6/L4/d0ee2b76/↺），两者不互替。
+
+2. 混沌模糊错误：机制设计 vs 研究报告 artifact 混淆
+   - 触发信号：self-improving-agent-research.md 易被当作 PFA 自改进机制本身。
+   - 修正建议：该报告仅为外部对标 artifact（修正输入），非机制；report 可对标 PFA 自改进机制但不等于它。</div>
+</div>
+
+<div class="copy-hint">点击格子可复制内容</div>
+
+<script>
+// 点击复制
+function copyCell(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var text = el.innerText || el.textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(function(){});
+  }
+  document.querySelectorAll('.grid-cell').forEach(function(c){c.classList.remove('selected');});
+  el.closest('.grid-cell').classList.add('selected');
+}
+
+// 页面加载时自动提取【标题】→移到标头（仅提取开头第一个【】对）
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.grid-cell').forEach(function(cell){
+    var labelEl = cell.querySelector('.cell-label');
+    var contentEl = cell.querySelector('.cell-content');
+    if (!labelEl || !contentEl) return;
+    var text = contentEl.innerHTML || contentEl.textContent || '';
+    // 仅匹配内容最开头的【...】——防止内容内部多余的【】导致错乱
+    var m = text.match(/^(&#12304;|【)([^&#】]+?)(&#12305;|】)/);
+    if (m) {
+      labelEl.textContent = labelEl.textContent + ' 【' + m[2] + '】';
+      contentEl.innerHTML = contentEl.innerHTML.replace(m[0], '');
+    }
+  });
+});
+</script>
+</body>
+</html>

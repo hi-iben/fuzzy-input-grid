@@ -1,0 +1,15 @@
+# 平台记忆目录（铁律：禁入库）
+.workbuddy/
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+# OS / 编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# 过程性资产
+wip/
+drafts/
+# 约束：不得忽略 LICENSE / NOTICE / package.json（公开切换期产物，见 3.8）
