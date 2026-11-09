@@ -1,5 +1,7 @@
 # 存在性裁决任务（对 ext-benchmark-fix 自身）多维评估
 
+> **真值源指针**：本文真值源＝`~/.workbuddy/skills/ext-benchmark-fix/` 技能案例库（Case 2/3）；本仓 `docs/research/external/` 仅存为**历程档案**，MUST NOT 作为该技能或本仓的权威口径。（P3 补注，2026-11-09）
+
 > 评估对象：上轮对 `ext-benchmark-fix\SKILL.md` 自身执行「存在性裁决：框架级是否有可比 twin？有 → 适配/参考（第一选择）」这一任务的设计与执行。
 > 评估纪律：仅观察持有，**不修改**任何 skill（评估≠修改 / R9）。
 > 评估时间：2026-07-15

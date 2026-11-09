@@ -1,26 +1,54 @@
 # fuzzy-input-grid
 
-> 一句话定位：承载模糊输入澄清协议（{{GFICP_FULL_NAME_TBD}}）规格、回归资产与多载体实例化（Skill / 微信小程序）的开发项目仓。
-> 缩写全称待 ben 裁定，此处为占位；裁定后本行与 CHANGELOG 同步更新（单一事实源）。
+> **结论前置（一句话定位）**：承载模糊输入澄清协议（{{GFICP_FULL_NAME_TBD}}）规格、回归资产与多载体实例化（Skill / 微信小程序）的 Docs-as-Code 开发项目仓；当前为私有、未授予许可、本地单仓（无远程）阶段。
+> 缩写全称待 ben 裁定，此处为占位；裁定后本行与 [CHANGELOG.md](CHANGELOG.md) 同步更新（单一事实源）。
 
 ## Status
 
-私有 / 未授予许可阶段。引擎真值源位于 `~/.workbuddy/skills/gficp-grid/`（本仓 `engine/` 初始化期持指针）。
+私有 / 未授予许可阶段。引擎真值源位于 `~/.workbuddy/skills/gficp-grid/`；本仓 [engine/](engine/) 初始化期持指针，指针说明已入库。本仓为本地单仓、**无远程**（`git remote -v` 空输出）；闭口状态见 [INSTANCE.md](INSTANCE.md) §五。
 
 ## Quick start
 
 CLI `gficp` 为预留名（子命令 `gficp render` 对位 render.py）；当前以 Docs-as-Code + fixtures 为主，无运行时依赖。
 
+## 目录树
+
+```text
+fuzzy-input-grid/
+├── INSTANCE.md              实例化蓝图（PFA）+ 闭口状态
+├── README.md / CHANGELOG.md / CONTRIBUTING.md / NOTICE / package.json
+├── docs/
+│   ├── INDEX.md             K2 资产索引（docs/ 唯一入口）
+│   ├── decisions/           ADR-001 许可姿态 + 公开切换 runbook
+│   ├── design/              引擎抽象模型 + 项目概念模型
+│   ├── research/            对标评估、工作区史、external/ 历程档案
+│   └── compliance/          小程序合规四份文档（已落位，均为 draft）
+├── engine/                  引擎真值源指针（本目录仅持指针，不含实现）
+├── tests/fixtures/          演进 HTML + dashiju 渲染对
+└── _archive/                过程性资产归档位
+```
+
 ## Asset map
 
-- `docs/design/` 引擎抽象模型 + 项目概念模型
-- `docs/research/` 对标评估与工作区史
-- `docs/compliance/` 小程序报名与提审文本清单
-- `docs/decisions/` ADR（L4 演进治理载体）
-- `tests/fixtures/` 5 个演进 HTML + dashiju 渲染对
-- `_archive/` 过程性资产归档位
+- [docs/INDEX.md](docs/INDEX.md) — `docs/` 全部资产索引（K2 唯一入口）
+- [INSTANCE.md](INSTANCE.md) — 实例化蓝图、真值源落点、待裁定项
+- [docs/design/](docs/design/) — 引擎抽象模型 + 项目概念模型
+- [docs/research/](docs/research/) — 对标评估与工作区史；`external/` 四篇为**历程档案**，真值源见各篇文首指针
+- [docs/compliance/](docs/compliance/) — 小程序合规（四份已落位，取证缺口见各篇占位）：
+  - [SUBMISSION-TEXT-CHECKLIST.md](docs/compliance/SUBMISSION-TEXT-CHECKLIST.md) — 报名与提审文本覆盖度判据真值源
+  - [filing.md](docs/compliance/filing.md) — 备案文本 · 结构模板与取证台账
+  - [privacy.md](docs/compliance/privacy.md) — 用户隐私保护指引 · 字段清单模板
+  - [ai-category.md](docs/compliance/ai-category.md) — AI 类目专属文本 · 落地模板草案
+  - [submission.md](docs/compliance/submission.md) — 提审交付文本 · 字段写法与自检清单
+- [docs/decisions/ADR-001-license-posture.md](docs/decisions/ADR-001-license-posture.md) — 许可决策与公开切换 runbook 的**仓内唯一权威源**
+- [engine/](engine/) — 引擎真值源指针（不含实现）
+- [tests/fixtures/](tests/fixtures/) — 5 个演进 HTML + dashiju 渲染对
+- [_archive/](_archive/) — 过程性资产归档位
+- [CONTRIBUTING.md](CONTRIBUTING.md) — 贡献纪律与版权归属保留条款
+
+> 目录树与链接仅指向仓内真实路径；空目录 `engine/` 由 `engine/README.md` 入库，避免指针悬空（P3 收口）。
 
 ## License
 
-当前**未授予任何开源许可**，保留全部权利（All rights reserved）；这是有意暂缓的许可决策，不是遗漏。详见 `NOTICE` 与 `docs/decisions/ADR-001-license-posture.md`。
-未来公开时许可条款将在此段声明并补 `LICENSE` 文件；本仓结构、文档与配置已按「公开预备」预留，切换无需大规模返工。切换步骤见 `docs/decisions/ADR-001-license-posture.md` §公开切换 runbook（仓内唯一权威源）。
+当前**未授予任何开源许可**，保留全部权利（All rights reserved）；这是有意暂缓的许可决策，不是遗漏。详见 [NOTICE](NOTICE) 与 [docs/decisions/ADR-001-license-posture.md](docs/decisions/ADR-001-license-posture.md)。
+未来公开时许可条款将在此段声明并补 `LICENSE` 文件；本仓结构、文档与配置已按「公开预备」预留，切换无需大规模返工。切换步骤见 [ADR-001](docs/decisions/ADR-001-license-posture.md) §公开切换 runbook（仓内唯一权威源）。

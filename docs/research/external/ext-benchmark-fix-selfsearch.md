@@ -1,5 +1,7 @@
 # ext-benchmark-fix 自身 · 框架级检索任务（狗食自检索）
 
+> **真值源指针**：本文真值源＝`~/.workbuddy/skills/ext-benchmark-fix/` 技能案例库（Case 2/3）；本仓 `docs/research/external/` 仅存为**历程档案**，MUST NOT 作为该技能或本仓的权威口径。（P3 补注，2026-11-09）
+
 > 按技能自身 `SKILL.md` 指令执行：对 `C:\Users\ben\.workbuddy\skills\ext-benchmark-fix\SKILL.md` 自身执行检索任务。
 > 纪律：框架级检索式第一尝试 + 三维度并行（不可止步①）；逆向分解仅空白无人区 fallback；评估≠修改（本报告为外部 artifact，不折回技能）。
 

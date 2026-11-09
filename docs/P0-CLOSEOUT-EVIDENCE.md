@@ -45,7 +45,7 @@ tags: [P0, 复核, 证据包, lint, 同质性扫描, 取证, 核验清单]
 | 组 | 份数 | 豁免理由 | 依据 |
 |---|---|---|---|
 | 根 README / CHANGELOG / CONTRIBUTING | 3 | 刻意不加 YAML frontmatter：GitHub 渲染会把 YAML 块显示在首屏，属交付形态取舍 | 示例文本既定口径；WARN 不影响 RC，实测确认 |
-| `docs/` 迁移存量文档 | 9 | 保持字节级原样（P0 迁移承诺 `CMP_DIFF=0`），补 frontmatter 会破坏字节一致性 | 存量豁免，不改写 |
+| `docs/` 迁移存量文档 | 9 | 正文与 frontmatter 保持原样；P3 仅给 `research/external/` 4 篇补文首真值源指针（正文零改动，逐篇校验），其余不动。P0 `CMP_DIFF=0` 为迁移时点历史结论，此后不适用于这 4 篇 | 存量豁免：不补 frontmatter、不改正文 |
 | 内容类 WARN（双编号 / RFC 2119 / 结论前置） | 5 条 / 4 份 | 存量文档书写风格，非本轮新建资产 | 不在本轮整改范围 |
 | `_archive/20260630-engine-history/` | 2 | `draft` 档自动跳过 frontmatter 校验 | 治层路径命中规则，非豁免 |
 
@@ -147,11 +147,12 @@ python ~/.workbuddy/skills/doc-md-governance/scripts/lint.py $(find . -name "*.m
 | K2 · 索引补登 | 强制卡点（③ 必备） | **已完成**：`docs/INDEX.md` 由 14 条补至 18 条；实测 `docs/` 下 18 份 md / 18 条 / 悬空 0 / 未登记 0 |
 | G1 · §3.8 引用收口 | 已完成 | 按 B：方案文档不迁仓；README / ADR-001 共 3 处引用改指仓内 ADR-001，5 步 runbook 内联；方案 §3.5 已补 3b 持指针注记 |
 | G2 · 状态改判口径 | 已采纳 | 「P0 已完成（`7fffd02`）；条件闭口（里程碑 1.1）……收口后转完全闭口」已写入 `INSTANCE.md` §五 |
-| P3 · 指针标注 / 目录树 / 全仓链接校验 | P3 | 未执行，不阻塞 |
+| P3 · 指针标注 / 目录树 / 全仓链接校验 | P3 | **已完成**：README 补目录树 + 21 条仓内链接（悬空 0）、`engine/README.md` 指针入库、external 四篇文首真值源标注；仓外初始化方案按 G1-B 不代改，仓内以 `docs/INDEX.md` 为状态源 |
 | `AGENTS.md`（SHOULD） | P3 | 未生成，不阻塞 |
 | 决策项 2 / 5 / 6 / 7 | 延后 | 全称、源清理、阶段 2、小程序归属，不阻塞 |
+| 四份 draft 取证回填 | 待前置 | 2026-11-09 已联网取证官方公开文档并部分回填 `filing.md`；**备案页面当期提示**（登录态）仍缺，其余三份缺口属部署决策 / 平台当期口径，联网不覆盖。完成判据不降低 |
 
-**③ 其他必备事项（本轮已自主处理，不新增任务）**：K2 索引补登（P2 触发的强制卡点）；`CHANGELOG.md` 登记 Added / Changed / Removed；`INSTANCE.md` §一 固化「无远程」协作边界；工作区日志按 append-only 留痕。均为既有文件的增量修订，未新建额外资产。
+**③ 其他必备事项**：P2 轮为 K2 索引补登、CHANGELOG 登记、`INSTANCE.md` 边界行与日志留痕，均为既有文件的增量修订（「未新建额外资产」仅对 P2 轮成立）；**P3 轮**另新建 `engine/README.md`，用于让空目录入库、消除 `engine/` 指针悬空，属 P3 范围内的指针资产，非过程性产物。
 
 ## 六、修订记录
 
