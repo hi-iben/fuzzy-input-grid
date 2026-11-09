@@ -23,4 +23,4 @@ CLI `gficp` 为预留名（子命令 `gficp render` 对位 render.py）；当前
 ## License
 
 当前**未授予任何开源许可**，保留全部权利（All rights reserved）；这是有意暂缓的许可决策，不是遗漏。详见 `NOTICE` 与 `docs/decisions/ADR-001-license-posture.md`。
-未来公开时许可条款将在此段声明并补 `LICENSE` 文件；本仓结构、文档与配置已按「公开预备」预留（见初始化方案 §3.8），切换无需大规模返工。
+未来公开时许可条款将在此段声明并补 `LICENSE` 文件；本仓结构、文档与配置已按「公开预备」预留，切换无需大规模返工。切换步骤见 `docs/decisions/ADR-001-license-posture.md` §公开切换 runbook（仓内唯一权威源）。

@@ -1,0 +1,49 @@
+---
+title: docs 目录资产索引（K2）
+id: fuzzy-input-grid-docs-index
+type: reference
+asset_class: doc
+domain: asset-governance
+status: active
+level: v1.0
+version: 1.0.0
+language: zh-CN
+owner: ben
+updated_at: 2026-11-09
+tags: [索引, K2, 资产台账, docs]
+---
+
+# docs 目录资产索引
+
+> **结论前置**：本索引登记 `docs/` 下全部 Markdown 资产，满足 K2「活跃目录落盘必索引」。索引条目数 MUST ≥ 目录内 `.md` 资产数；新增 `.md` MUST 同步补登，MUST NOT 留悬空链接。
+
+## 一、索引台账
+
+| # | 路径（相对 `docs/`） | 用途 | 档位 / 状态 |
+|---|---|---|---|
+| 1 | `INDEX.md` | 本目录资产索引（本文件） | reference / active |
+| 2 | `decisions/ADR-001-license-posture.md` | 许可姿态决策：暂不授予开源许可、公开预备 | decision / accepted |
+| 3 | `design/concept-model.md` | 项目概念模型：实体·角色·关系·边界·实例化 | design / draft |
+| 4 | `design/gficp-abstraction-model.md` | GFICP 引擎方法抽象（三层解构） | report（迁移存量） |
+| 5 | `compliance/SUBMISSION-TEXT-CHECKLIST.md` | 小程序报名与提审文本清单及覆盖度 | report / draft |
+| 6 | `research/c5-eval-item-C.md` | C5 沉淀评估 Item C（案例库沉淀） | report（迁移存量） |
+| 7 | `research/context-analysis-2026-08-26.md` | 历史对话脉络深度剖析（含 INSTANCE.md 沿革） | report（迁移存量） |
+| 8 | `research/gficp-search-benchmark.md` | GFICP 组件级可比集检索与对比报告 V2 | report（迁移存量） |
+| 9 | `research/gficp-search-eval.md` | GFICP 搜索方法诊断与多维元评估 | report（迁移存量） |
+| 10 | `research/external/ext-benchmark-fix-adjudication-eval.md` | 存在性裁决任务多维评估 V1 | report（迁移存量） |
+| 11 | `research/external/ext-benchmark-fix-priority-eval.md` | 存在性裁决节点多维评估 V2 | report（迁移存量） |
+| 12 | `research/external/ext-benchmark-fix-retrieval-eval.md` | 存在性裁决节点多维评估 V3 | report（迁移存量） |
+| 13 | `research/external/ext-benchmark-fix-selfsearch.md` | ext-benchmark-fix 框架级狗食自检索 | report（迁移存量） |
+| 14 | `P0-CLOSEOUT-EVIDENCE.md` | P0 闭口复核证据包（lint / 扫描 / 取证 / 核验） | report / active |
+
+## 二、计数与覆盖
+
+- 登记条目：**14**；`docs/` 下 `.md` 资产：**14**（含本索引与证据包）。
+- 判据：`find docs -type f -name "*.md" | wc -l` = 14，索引条目数 ≥ 14，K2 通过。
+- 第 14 项为本轮批 3 新增资产的增量补登（非回改错误）；证据包在 §二被引用，无悬空链接。
+- 迁移存量文档（第 4、6–13 项）保持字节级原样，不补写 frontmatter；其 lint WARN 属存量豁免，判据见 `docs/P0-CLOSEOUT-EVIDENCE.md` §一。
+
+## 三、维护约定
+
+- 新增 / 移除 `docs/` 下 `.md` 时 MUST 同步更新本台账并复核计数。
+- 本索引只登记路径、用途与档位；真值源指针标注、全仓链接校验属 P3 待办，不在本轮范围。
