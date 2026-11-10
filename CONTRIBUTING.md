@@ -6,6 +6,8 @@
 - 评估 ≠ 自动修改（R9）：改本体须显式授权。
 - Gate 释放权归人类；Agent 不代签。
 - 过程性资产用 `_` 前缀或入 `_archive/`，不留活跃目录 > 1 工作日。
+- **章节引用只写「（见 §x.x）」**，MUST NOT 写「（§数字）」——该写法已连续 3 轮触发 lint 双编号告警，本条为根因治理约束。
+- **提交前门禁（commit-gate）**：MUST 跑 `python tests/lint_docs.py --snapshot`（期望 RC=0 / 0 ERROR / 0 WARN）与 `python tests/verify_pc_grid.py`（期望 19/19 PASS）；二者任一失败不得提交。存量豁免清单在 `tests/lint_docs.py` 内显式登记，MUST NOT 通过扩大豁免来消除告警。
 
 ## 外部贡献与版权归属（公开预备保留条款）
 本仓库当前无开源许可。若未来接受外部贡献，每位贡献者须在首次贡献时确认：其贡献的版权

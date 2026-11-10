@@ -9,7 +9,7 @@ level: v1.0
 version: 1.0.0
 language: zh-CN
 owner: ben
-updated_at: 2026-11-09
+updated_at: 2026-11-10
 tags: [索引, K2, 资产台账, docs]
 ---
 
@@ -39,11 +39,17 @@ tags: [索引, K2, 资产台账, docs]
 | 16 | `research/external/ext-benchmark-fix-retrieval-eval.md` | 存在性裁决节点多维评估 V3 | report（迁移存量） |
 | 17 | `research/external/ext-benchmark-fix-selfsearch.md` | ext-benchmark-fix 框架级狗食自检索 | report（迁移存量） |
 | 18 | `P0-CLOSEOUT-EVIDENCE.md` | P0 闭口复核证据包（lint / 扫描 / 取证 / 核验 / 剩余清单） | report / active |
+| 19 | `design/miniprogram-ui-spec.md` | 前端 UI 可开发规范 **v0.7.0**（形态②小程序规格；四层解耦与判据唯一真源 §1.9；D-B② P1/P2 优先级、D-C② 新写模板） | spec / draft |
+| 20 | `decisions/ADR-002-pc-skill-asset-placement.md` | 形态① 四层资产落点与可复现验证夹具（D-A②/D-B②/D-C②/D-D①，accepted；D6 残余依赖） | decision / accepted |
+| 21 | `design/pc-grid-contract.md` | PC 端占位符契约 `pc-grid/1.0` 最小规格（12 键 + 三向无交叉白名单 + 校验口径）；**规格真值源** | spec / active |
+| 22 | `design/asset-pointer-inventory.md` | GFICP 真值源指针全量台账（实测 12 处路径字面，A 类 6 处待 D6 处置） | reference / active |
 
 ## 二、计数与覆盖
 
-- 登记条目：**18**；`docs/` 下 `.md` 资产：**18**（含本索引）。
-- 判据：`find docs -type f -name "*.md" | wc -l` = 18，索引条目数 ≥ 18，K2 通过。
+- 登记条目：**22**；`docs/` 下 `.md` 资产：**22**（含本索引）。
+- 判据：`find docs -type f -name "*.md" | wc -l` = 22，索引条目数 ≥ 22，K2 通过；机检见 `tests/lint_docs.py` L03 与 `tests/verify_pc_grid.py` V19。
+- 第 20–22 项为 2026-11-10 v0.7.0 轮新增补登；`tests/` 下验证资产由 `tests/INDEX.md` 独立登记，**不属于本索引管辖范围**（A6 判据原误指本索引，已订正）。
+- 第 19 项为 2026-11-10 UI 规范新增补登；K0 准入闸对目标目录 `design/` 报「无索引归属」属启发式误报（仅扫同级目录，未识别上级本索引），按单一事实源纪律**补登本台账，MUST NOT 新建 `design/INDEX.md` 造成双源**。
 - 第 6–9 项为 **P2 触发的 K2 增量补登**（四份合规文档）；第 18 项为 P0 复核阶段新增资产的补登，均非回改错误。
 - 迁移存量文档（第 4、10–17 项）**正文与 frontmatter 不改**；P3 仅按 D 类迁移约定给 `research/external/` 4 篇补文首真值源指针（正文零改动，已逐篇校验）。P0 `CMP_DIFF=0` 为迁移时点历史结论，此后不适用于这 4 篇。
 - **P3 交叉引用状态**：`compliance/` 四份由「规划」改为「已落位」（台账第 6–9 项）；仓外初始化方案按 G1-B 不迁仓、不代改，仓内以本索引为唯一状态源。
@@ -51,5 +57,6 @@ tags: [索引, K2, 资产台账, docs]
 
 ## 三、维护约定
 
-- 新增 / 移除 `docs/` 下 `.md` 时 MUST 同步更新本台账并复核计数。
-- 本索引只登记路径、用途与档位；真值源指针标注、全仓链接校验属 P3 待办，不在本轮范围。
+- 新增 / 移除 `docs/` 下 `.md` 时 MUST 同步更新本台账并复核计数（机检：`tests/lint_docs.py` L03）。
+- 本索引只登记路径、用途与档位；**真值源指针标注与全仓链接校验已于 P3 完成**（见 §二第 56 行 / `docs/P0-CLOSEOUT-EVIDENCE.md`），v0.6.0 遗留的「属 P3 待办」表述已作废。指针全量清单见 `design/asset-pointer-inventory.md`；`tests/` 资产见 `tests/INDEX.md`。
+- 章节引用一律写「（见 §x.x）」，MUST NOT 写「（§数字）」；提交前 MUST 跑 `python tests/lint_docs.py`（L02 对本轮治理范围零容忍，存量豁免清单在脚本内显式登记）。
