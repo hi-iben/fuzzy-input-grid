@@ -100,7 +100,7 @@ def main(skill_dir):
         import render as rmod
         out_a = rmod.render(tpl_text, dict(example_data))[0]
         data_b = dict(example_data)
-        data_b["C_B1"] = "改后流水线：拉取→校订→生成→发布，含人工确认闸门。"
+        data_b["C_B1"] = "【流水线·改后稿】1. 拉取：按 submitted_at 拉取四类源并落本地快照。2. 校订：按成员去重、修正时区偏移、剔除重复署名。3. 生成：按「完成／风险／下周计划」三段归类后套固定版式。4. 发布：推送到指定渠道，失败自动重试 2 次并记录原因；人工确认闸门置于发布前，失败回滚到上一版快照。"
         out_b = rmod.render(tpl_text, data_b)[0]
         r_a4 = (out_a != out_b and out_b.replace(
             html.escape(data_b["C_B1"], quote=True),
@@ -190,7 +190,7 @@ def main(skill_dir):
         sys.path.insert(0, str(d))
         try:
             evil = dict(example_data)
-            evil["C_A1"] = '<script>alert(1)</script> & "q" \'s\' <b>b</b>'
+            evil["C_A1"] = '<script>alert(1)</script> & "引号" \'单引号\' <b>粗体</b> 这是一段用于验证纯文本字段强制转义的注入样本，包含和号、双引号、单引号与标签；长度已补足以通过内容形态前置校验，转义后应全部变为实体且不得出现裸标签。'
             evil_out = rmod.render(tpl_text, evil)[0]
             cell = re.search(r'id="C_A1"[^>]*>(.*?)</div>', evil_out, re.S)
             cell = cell.group(1) if cell else ""

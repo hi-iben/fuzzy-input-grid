@@ -9,7 +9,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>九宫格邻近方案生成（变体）· 2026-11-10</title>
+<title>九宫格邻近方案生成（变体）· 2026-11-11</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #c9d1d9; padding: 24px; max-width: 960px; margin: 0 auto; }
@@ -18,7 +18,7 @@
   .meta { color: #8b949e; font-size: 13px; margin-bottom: 16px; }
   .meta strong { color: #e6edf3; }
   .fuzzy-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; margin-bottom: 16px; }
-  .fuzzy-moderate { border: 1px solid #8b949e; }
+  .fuzzy-mid { border: 1px solid #8b949e; }
   .box { background: #1c2128; border: 1px solid #30363d; border-radius: 6px; padding: 12px 14px; font-size: 13px; line-height: 1.6; }
   .diagnosis-section { margin-bottom: 16px; }
   .diagnosis-box { white-space: pre-wrap; }
@@ -37,47 +37,46 @@
   .cell-label { font-size: 11px; color: #58a6ff; font-weight: 600; margin-bottom: 4px; }
   .cell-content { font-size: 13px; line-height: 1.5; }
   .section { margin-top: 16px; padding-top: 12px; border-top: 1px solid #30363d; }
-  .fallback-box { border: 1px dashed #d29922; }
-  .risk-box { border: 1px dashed #f85149; }
+  .fallback-box { border: 1px dashed #d29922; white-space: pre-wrap; }
+  .risk-box { border: 1px dashed #f85149; white-space: pre-wrap; }
   .copy-hint { font-size: 10px; color: #484f58; text-align: right; margin-top: 16px; }
   @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .grid-header, .grid-row-label { display: none; } }
 </style>
 </head>
 <body>
 <h1>九宫格邻近方案生成（模板变体）</h1>
-<div class="meta"><strong>输入</strong>：<span title="帮我做个团队周报自动生成器">帮我做个团队周报自动生成器</span> · 2026-11-10</div>
-<span class="fuzzy-badge fuzzy-moderate">模糊度 4.2 / 中</span>
+<div class="meta"><strong>输入</strong>：<span title="帮我想想怎么在 WorkBuddy 平台上做个团队周报自动生成器，要能汇总多个成员的周报并提炼关键信息，个人自用、Win10 环境。目前说不清的是：周报数据源到底接哪几个系统、提炼后以什么形态交付、以及成员没提交时怎么处理。希望先把可用的方案铺开，我自己挑一个最接近的，不要直接替我定死。另外之前有过一版诊断卡，写法是「5W1H补全：谁→个人自用 | 什么→周报生成器 | 何时→[待确认]近期 | 何地→WorkBuddy+Win10 | 为何→汇总提炼 | 如何→[待确认]Skill/SmartCanvas」，还有一版是完整 Markdown 表格（5W1H 补全／锚点／领域路由／模糊评分／维度标签），两种写法不确定该用哪种。">帮我想想怎么在 WorkBuddy 平台上做个团队周报自动生成器，要能汇总多个成员的周报并提炼关键信息，个人自用、Win10 环境。目前说不清的是：周报数据源到底接哪几个系统、提炼后以什么形态交付、以及成员没提交时怎么处理。希望先把可用的方案铺开，我自己挑一个最接近的，不要直接替我定死。另外之前有过一版诊断卡，写法是「5W1H补全：谁→个人自用 | 什么→周报生成器 | 何时→[待确认]近期 | 何地→WorkBuddy+Win10 | 为何→汇总提炼 | 如何→[待确认]Skill/SmartCanvas」，还有一版是完整 Markdown 表格（5W1H 补全／锚点／领域路由／模糊评分／维度标签），两种写法不确定该用哪种。</span> · 2026-11-11</div>
+<span class="fuzzy-badge fuzzy-mid">模糊度 4.2 / 10 · 9格(3列×3行)</span>
 
 <div class="diagnosis-section">
   <h3>🔍 输入诊断与模糊量化</h3>
-  <div class="box diagnosis-box">🔍 输入诊断与发散基底
-5W1H补全：谁→个人自用 | 什么→周报生成器 | 何时→[待确认]近期 | 何地→WorkBuddy+Win10 | 为何→汇总提炼 | 如何→[待确认]Skill/SmartCanvas
-锚点（离散度低→单锚点）：在WorkBuddy上设计并实现团队周报自动生成器
-领域：WorkBuddy平台工具设计
-量化：目标(4) 信息(5) 语境(4) 歧义(4) 抽象(4) → 平均4.2 → 9格(3×3)
-维度（4D池选2轴）：横轴X(方案设计→风险排查→价值权衡) × 纵轴Y(构成要素→运作流程→外部关系)</div>
+  <div class="box diagnosis-box">5W1H补全：谁→个人自用（依据：用户自述「个人自用」） | 什么→团队周报自动生成器（依据：用户指令） | 何时→[待确认]近期（依据：原文未给时间，按「近期」暂定） | 何地→WorkBuddy + Win10（依据：用户自述环境） | 为何→汇总多成员周报并提炼关键信息（依据：用户指令） | 如何→[待确认]Skill / SmartCanvas（依据：原文列为候选但未决）
+锚点（离散度低→单锚点）：在 WorkBuddy 上设计并实现团队周报自动生成器；依据：所有条目均可被「周报生成器」这一场景包容
+领域：WorkBuddy 平台工具设计 · 个人提效
+量化：目标(4) 信息(5) 语境(4) 歧义(4) 抽象(4) → 平均4.2 → N=3 → 9格(3列×3行)；规则：均分≤4 → N=2；4&lt;均分≤6 → N=3；均分&gt;6 或任一维≥8 → N=4（本例落在第二档）
+维度（4D池选2轴）：行＝焦点轴（构成要素→运作流程→外部关系） × 列＝立场轴（证据台账化 / 文本结构优化〔主〕 / 规格抽象化）；列序由锚点决定，锚点最优立场置列 2</div>
 </div>
 
 <div class="grid grid-9" id="gficp-grid">
   <div></div>
-  <div class="grid-header">方案设计</div>
-  <div class="grid-header c-2">风险排查</div>
-  <div class="grid-header">价值权衡</div>
+  <div class="grid-header">证据台账化</div>
+  <div class="grid-header c-2">文本结构优化</div>
+  <div class="grid-header">规格抽象化</div>
 
   <div class="grid-row-label r-A">构成要素</div>
-  <div class="grid-cell r-A" onclick="copyCell('C_A1')"><div class="cell-label">A1</div><div class="cell-content" id="C_A1">列出周报生成器的数据源清单：任务系统提交记录、日程变更、代码提交与文档更新，明确各源的取数口径与时间戳字段。</div></div>
-  <div class="grid-cell r-A c-2" onclick="copyCell('C_A2')"><div class="cell-label">A2</div><div class="cell-content" id="C_A2">排查数据源缺失与重复上报风险：定义去重键、缺源降级策略与人工补录入口，给出每项风险的触发信号与修正建议。</div></div>
-  <div class="grid-cell r-A" onclick="copyCell('C_A3')"><div class="cell-label">A3</div><div class="cell-content" id="C_A3">权衡自动汇总与人工校订的投入比：给出不同团队规模下的推荐配比与切换阈值，并说明结论反转的前提条件。</div></div>
+  <div class="grid-cell r-A" onclick="copyCell('C_A1')"><div class="cell-label">A1</div><div class="cell-content" id="C_A1">【数据源台账】周报数据源共四类：① 任务系统提交记录（取数口径＝按成员 + 自然周过滤，时间戳字段＝submitted_at）；② 日程变更（口径＝本周新增/取消条目，时间戳＝updated_at）；③ 代码提交（口径＝主干合并记录，时间戳＝merged_at）；④ 文档更新（口径＝本周编辑段落，时间戳＝last_edited_at）。每类标注是否必接、缺失时的替代源与责任人，形成一张可直接照此接线的源清单。</div></div>
+  <div class="grid-cell r-A c-2" onclick="copyCell('C_A2')"><div class="cell-label">A2</div><div class="cell-content" id="C_A2">【周报生成器·要素稿】## 输入：成员周报（任务系统／日程／代码／文档四类源，按 submitted_at 归周）。## 处理：聚合器按成员去重 → 关键信息提取器按「完成／风险／下周计划」三段归类 → 模板渲染器套用固定版式。## 输出：一份团队周报 Markdown，含成员署名、三段摘要与未提交成员清单。## 兜底：成员未提交时留空位并标注「待补」，不阻塞其余成员汇总。## 交付形态：WorkBuddy 内可直接复制使用的成品页。</div></div>
+  <div class="grid-cell r-A" onclick="copyCell('C_A3')"><div class="cell-label">A3</div><div class="cell-content" id="C_A3">【字段规格】diagnosis_form ∈ {compact, expanded}。compact 必需行＝5W1H 单行、锚点、量化、维度，共 4 行；expanded 必需节＝5W1H 补全表、锚点、领域路由、模糊评分、维度标签，共 5 节。grid_size 由 5 维均分判定：≤4 取 2 行、4&lt;均分≤6 取 3 行、&gt;6 或任一维≥8 取 4 行。列恒 3，主位＝列 2 全列。sections 顺序固定为诊断→网格→建议→兜底→风险。</div></div>
 
   <div class="grid-row-label r-B">运作流程</div>
-  <div class="grid-cell r-B" onclick="copyCell('C_B1')"><div class="cell-label">B1</div><div class="cell-content" id="C_B1">设计每周生成流水线：拉取→归一化→按人分组→要点提炼→模板编排→分发，逐步标注输入、输出与失败回退路径。</div></div>
-  <div class="grid-cell r-B c-2" onclick="copyCell('C_B2')"><div class="cell-label">B2</div><div class="cell-content" id="C_B2">识别流水线卡点：鉴权过期、跨源时区不一致、长文本截断，给出各卡点的探测方式与自动重试上限。</div></div>
-  <div class="grid-cell r-B" onclick="copyCell('C_B3')"><div class="cell-label">B3</div><div class="cell-content" id="C_B3">评估生成质量与维护成本的取舍：给出可读性与自动化程度的评估维度、量化口径与验收清单。</div></div>
+  <div class="grid-cell r-B" onclick="copyCell('C_B1')"><div class="cell-label">B1</div><div class="cell-content" id="C_B1">【溯源核验表】可观测量 × 候选：① h3 区块数——block5 型 4 个、v4 型 4 个、含区块 5 的成品页 5 个；② 诊断区纯文本字数——压缩态 262／120 字、展开态 734 字；③ 是否含「潜在混沌模糊错误清单及修正建议」——仅区块 5 版本含。每行附来源文件名与行号；「记忆不一定准确」保留为待核标记，不写结论。</div></div>
+  <div class="grid-cell r-B c-2" onclick="copyCell('C_B2')"><div class="cell-label">B2</div><div class="cell-content" id="C_B2">【周报生成器·流程稿】1. 每周五 18:00 触发，按 submitted_at 拉取四类源。2. 聚合器按成员去重，同一事项多人提及合并为一条并保留全部署名。3. 提取器按「完成／风险／下周计划」三段归类，超过 200 字的条目压为一句摘要并保留原文链接。4. 渲染器套固定版式，未提交成员列入「待补」清单而非跳过。5. 推送到指定渠道，失败自动重试 2 次并记录失败原因。</div></div>
+  <div class="grid-cell r-B" onclick="copyCell('C_B3')"><div class="cell-label">B3</div><div class="cell-content" id="C_B3">【判定条文】5 维打分（目标明确度／信息完整度／语境依赖度／歧义层级／抽象程度）取均分：均分≤4 生成 2 行 6 格；4&lt;均分≤6 生成 3 行 9 格；均分&gt;6 或任一维≥8 生成 4 行 12 格。列恒 3，主位＝列 2 全列，备位＝列 1＋列 3。焦点轴置行、立场轴置列，列序由锚点决定。生成层只生成当前档位的可见行，渲染层按 GRID_SIZE_CLASS 裁剪。</div></div>
 
   <div class="grid-row-label r-C">外部关系</div>
-  <div class="grid-cell r-C" onclick="copyCell('C_C1')"><div class="cell-label">C1</div><div class="cell-content" id="C_C1">定义产出物与下游消费接口：周报 Markdown、归档路径、消息推送 payload，明确字段契约与版本标识。</div></div>
-  <div class="grid-cell r-C c-2" onclick="copyCell('C_C2')"><div class="cell-label">C2</div><div class="cell-content" id="C_C2">探测信息外泄与权限越界风险：最小可见范围、敏感字段脱敏规则与审计留痕要求。</div></div>
-  <div class="grid-cell r-C" onclick="copyCell('C_C3')"><div class="cell-label">C3</div><div class="cell-content" id="C_C3">规划演进路径：从单人周报到团队聚合，再到趋势分析，列出每阶段的前置依赖与可拆卸边界。</div></div>
+  <div class="grid-cell r-C" onclick="copyCell('C_C1')"><div class="cell-label">C1</div><div class="cell-content" id="C_C1">【引用对照】① 源目录 20260328024359＝线索来源，不写入运行时链路；② 目标仓 fuzzy-input-grid＝文本内目标路径，不据此执行迁移；③ 两个 file:/// HTML＝待核候选，只读呈现、不作结论；④ SKILL.md／template.html＝被提及的旧资产名，不据文本改动；⑤ 记忆文件＝时间线佐证，只说明先后，不作规格依据。每行给出路径、性质与本次处置三列。</div></div>
+  <div class="grid-cell r-C c-2" onclick="copyCell('C_C2')"><div class="cell-label">C2</div><div class="cell-content" id="C_C2">【周报生成器·关系稿】## 正文：生成器只依赖 WorkBuddy 表单／对话入口与本地 SQLite，不接外部 SaaS。## 提取：LLM 调用走本地 Ollama 或已配置云端 API，密钥由环境变量注入，不写入模板。## 分发：企业微信／钉钉／邮件三选一，渠道配置与正文模板分离。## 附录：任务系统、日程、代码库、文档库的只读接口地址与鉴权方式集中登记；正文不嵌第三方路径，读者不看附录也能读懂主流程。</div></div>
+  <div class="grid-cell r-C" onclick="copyCell('C_C3')"><div class="cell-label">C3</div><div class="cell-content" id="C_C3">【隔离条文】1. 运行时 MUST NOT 读取 6 份硬编码成品页，渲染器只消费 variables.json。2. 诊断区形态（压缩／展开）与格数正交，切换形态不改变网格规模。3. PC 端与小程序端只共享格位坐标语义，MUST NOT 共享字段集、数据形状与运行时。4. 渲染产物 MUST NOT 作为项目交付物提交进项目仓，真值以去框干净形态落盘。</div></div>
 
   <div class="grid-row-label r-D"></div>
   <div class="grid-cell r-D" onclick="copyCell('C_D1')"><div class="cell-label">D1</div><div class="cell-content" id="C_D1"></div></div>
@@ -86,26 +85,39 @@
 </div>
 
 <div class="section guide-section">
-  <h3>📋 使用与决策建议</h3>
-  <div class="box guide-box"><table><tr><th>场景诉求</th><th>推荐宫格</th><th>预期效果</th></tr><tr><td>先定数据边界</td><td>A1 / C1</td><td>数据源与产出契约一次定清</td></tr><tr><td>排查生成失败</td><td>B2 / C2</td><td>卡点探测与越权阻断清单</td></tr><tr><td>评估投入</td><td>A3 / B3</td><td>配比与切换阈值可判定</td></tr></table></div>
+  <h3>使用与决策建议</h3>
+  <div class="box guide-box"><table>
+<thead><tr><th>你要拿到的东西</th><th>先扫主列（列 2）</th><th>不命中再扫备列</th><th>产物形态</th></tr></thead>
+<tbody>
+<tr><td>生成器的完整成稿</td><td>A2 / B2 / C2（主位全列）</td><td>—</td><td>要素／流程／关系三段可直接拼接的正文</td></tr>
+<tr><td>接哪几个数据源</td><td>A2</td><td>A1 台账 → C1 引用对照</td><td>四类源的取数口径与时间戳字段表</td></tr>
+<tr><td>未提交成员怎么处理</td><td>C2</td><td>C3 隔离条文 → A3 字段规格</td><td>「待补」位与重试规则</td></tr>
+</tbody>
+</table></div>
 </div>
 
 <div class="section fallback-section">
-  <h3>🛡️ 兜底自答</h3>
-  <div class="box fallback-box">主矩阵已覆盖要素、流程、外部关系三维与方案、风险、价值三立场，覆盖率高。深度延展建议：补充分发渠道的失败重试口径与人工校订入口的触发条件。</div>
+  <h3>兜底自答 — 最小可交付稿</h3>
+  <div class="box fallback-box">## 团队周报自动生成器（最小可交付稿）
+1. 输入：成员周报，四类源（任务系统／日程／代码／文档），按 submitted_at 归周。
+2. 聚合：按成员去重；同一事项多人提及合并保留全部署名。
+3. 提炼：按「完成／风险／下周计划」三段归类；超 200 字压为一句并保留原文链接。
+4. 渲染：固定版式 Markdown；未提交成员列入「待补」清单，不跳过、不阻塞。
+5. 分发：企业微信／钉钉／邮件三选一；失败自动重试 2 次并记录原因。
+6. 边界：密钥由环境变量注入；本稿只描述生成器本身，不执行任何外部迁移或考证。</div>
 </div>
 
 <div class="section risk-section">
   <h3>⚠️ 潜在混沌模糊错误清单及修正建议</h3>
-  <div class="box risk-box">1. 一词多义：「周报」
-   - 触发信号：未区分团队汇总周报与个人工作周报。
-   - 修正建议：默认按团队聚合口径，若实为个人周报则去掉按人分组步骤。
-2. 隐含前提：「自动生成」
-   - 触发信号：未说明是否允许人工校订。
-   - 修正建议：保留发布前人工确认环节，禁止默认直接推送。</div>
+  <div class="box risk-box">1. 一词多义：「周报」未区分团队汇总与个人工作周报；触发信号＝出现「我的周报」字样；修正＝默认团队聚合口径，必要时切换个人模板。
+2. 隐含前提：假定所有成员都提交；触发信号＝源数据存在空成员；修正＝留「待补」位并列出未提交名单。
+3. 默认假设偏差：假定周五 18:00 是统一截止；触发信号＝跨时区成员；修正＝按成员时区分别计算归周边界。
+4. 输出形态未定：未说明要 Markdown 还是网页；触发信号＝原文同时出现「诊断卡」与「成品页」；修正＝先给 Markdown 稿，网页由模板再渲染。
+5. 把示例当规格：两版诊断卡只是形态对照，不是流程或格位依据；修正＝只抽取字段，不复用示例文案。
+6. 记忆不一定准确：版本先后须由 h3 区块数与诊断区字数交叉判定，不由文件名推断。</div>
 </div>
 
-<div class="copy-hint">点击格子可复制内容 · 契约 pc-ui/1.0</div>
+<div class="copy-hint">点击格子可复制内容 · 主位＝列 2 全列（C_A2）</div>
 
 <script>
 function copyCell(id) {

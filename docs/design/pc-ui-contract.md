@@ -6,7 +6,7 @@ asset_class: doc
 domain: ui-design
 status: active
 level: v1.0
-version: 1.1.0
+version: 1.2.0
 language: zh-CN
 owner: ben
 updated_at: 2026-11-11
@@ -45,7 +45,7 @@ tags: [PC端, 九宫格, 占位符契约, 逆向提炼, 单向派生, 主位, �
 | 轴标签 | `ROW_A` `ROW_B` `ROW_C` `ROW_D` | string | 否 | 行标签（焦点＝方案的面）；`ROW_D` 仅 12 格档 |
 | 轴标签 | `COL_1` `COL_2` `COL_3` | string | 否 | 列标签（立场＝方案）；**列恒 3**，`COL_2` ＝主列 |
 | 格位 | `C_A1…C_C3` `C_D1…C_D3` | string | 9 格档必填 | 完整、可直接使用的成品指令；MUST NOT 为摘要/关键词/占位文本 |
-| 标记 | `DEFAULT_CELL` | string | 否 | A1 显式标记；**不渲染为可见默认徽标**（07-06 起） |
+| 标记 | `DEFAULT_CELL` | string | 否 | **主位首格 `C_A2` 的契约标记**；页脚显示「主位＝列 2 全列」；MUST NOT 把 A1 呈现为默认/主位（M-11 订正） |
 | 区块 3 | `GUIDE_TITLE` | string | 否 | 使用与决策建议标题 |
 | 区块 3 | `GUIDE_TABLE` | **HTML 片段** | 否 | **唯一可信 HTML 字段**，见 §六 |
 | 区块 4 | `FALLBACK_TITLE` `FALLBACK_TEXT` | string | 否 | 兜底自答，纯文本 |
@@ -54,6 +54,22 @@ tags: [PC端, 九宫格, 占位符契约, 逆向提炼, 单向派生, 主位, �
 必填键共 13：`RAW_INPUT` `UPDATED_AT` `DIAGNOSIS_TEXT` `GRID_SIZE_CLASS` + 9 个 9 格格位。
 
 **值类型总则**：除 `GUIDE_TABLE` 外，所有值 MUST 为**纯文本**（不得含 HTML 片段、`<script>`、`on*` 属性、Markdown 表格作为富结构）。渲染时 MUST 经 `html.escape(quote=True)`。
+
+## 二·补、内容形态契约 `content_form`（M-11 机检化）
+
+> 结构正确不等于内容正确。`content_form` 声明每个内容字段**必须长成什么形态**，由 `render.py` 在渲染前强制校验，违反即拒绝渲染（`RC=2`）。规则均为形态判据，不针对具体文案。
+
+| 字段 | 形态要求 | 机检判据 |
+|---|---|---|
+| 格位 `C_*` | **成品文本**：直接给出可复制使用的内容本身；MUST NOT 为关于该内容的做法说明 | 命中 `产物：`／`产出：`／`交付物：`，或【标题】后紧跟「把／按／写明／列出／给出／拆成／设计／梳理」→ 拒绝；`< 80 字` → 拒绝 |
+| `FALLBACK_TEXT` | **完整的、可直接复制的成品稿正文**；MUST NOT 为箭头串骨架 | 命中 `骨架`／`最小重组稿是` → 拒绝；无换行分节（换行后为 `#` 标题或 `1.`／`1、` 编号）→ 拒绝；`< 4 行` → 拒绝 |
+| `DIAGNOSIS_TEXT` | 压缩态 5 行；量化行 MUST 复述契约规则；可推断项 MUST 标注依据 | MUST 含 `5W1H补全`／`锚点`／`量化：`／`或任一维≥8`／`依据` 五个标记；缺一 → 拒绝 |
+| `RISK_TEXT` | 条件输出时为分行清单 | `< 5 行` → 拒绝 |
+| `RAW_INPUT` | **逐字忠实**于用户输入，禁止摘要化 | 契约声明 `fidelity: verbatim`；数据层由生成方保证，`min_chars` 兜底防整段替换 |
+
+> **量化规则唯一措辞**：`均分≤4 → N=2（6 格）；4<均分≤6 → N=3（9 格）；均分>6 或任一维≥8 → N=4（12 格）`。诊断区 MUST 含 `或任一维≥8`，MUST NOT 写成「且」。
+>
+> **推断依据**：5W1H 中「可推断项」MUST 附「（依据：…）」；诊断区 MUST 出现 `依据` 标记。
 
 ## 三、区块结构（五区块固定顺序）
 
@@ -143,6 +159,7 @@ tags: [PC端, 九宫格, 占位符契约, 逆向提炼, 单向派生, 主位, �
 | `schema_version` | 非 `pc-ui/1.0` → 拒绝 |
 | 残留占位符 | 去 HTML 注释后 `{{[A-Z0-9_]+}}` 零命中 |
 | 输出确定性 | 同一 data + 同一 template 两次渲染字节相同 |
+| **`content_form` 前置校验**（M-11） | 格位/兜底/诊断/风险的形态违反 → `RC=2` 拒绝渲染；合规数据 → 放行 |
 | HTML 转义 | 纯文本字段 5 类危险字符全实体化（A7） |
 | **列数不变式**（M-09） | 三档 `grid-template-columns` 均为「80px + 3×1fr」 |
 | **无第 4 列残留**（M-09） | 模板无第 4 列 DOM；契约无 `C_*4`/`COL_4`/`COL_4_VISIBLE` 键（**已删除，非 reserved**） |

@@ -37,8 +37,8 @@
   .cell-label { font-size: 11px; color: #58a6ff; font-weight: 600; margin-bottom: 4px; }
   .cell-content { font-size: 13px; line-height: 1.5; }
   .section { margin-top: 16px; padding-top: 12px; border-top: 1px solid #30363d; }
-  .fallback-box { border: 1px dashed #d29922; }
-  .risk-box { border: 1px dashed #f85149; }
+  .fallback-box { border: 1px dashed #d29922; white-space: pre-wrap; }
+  .risk-box { border: 1px dashed #f85149; white-space: pre-wrap; }
   .copy-hint { font-size: 10px; color: #484f58; text-align: right; margin-top: 16px; }
   @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .grid-header, .grid-row-label { display: none; } }
 </style>
@@ -95,7 +95,7 @@
   <div class="box risk-box">{{RISK_TEXT}}</div>
 </div>
 
-<div class="copy-hint">点击格子可复制内容 · 契约 {{DEFAULT_CELL}}</div>
+<div class="copy-hint">点击格子可复制内容 · 主位＝列 2 全列（{{DEFAULT_CELL}}）</div>
 
 <script>
 function copyCell(id) {
