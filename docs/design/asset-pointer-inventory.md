@@ -15,7 +15,7 @@ tags: [指针台账, 真值源, ADR-002, 形态①, 全量枚举]
 
 # GFICP 真值源指针台账
 
-> **结论前置**：`miniprogram-ui-spec.md` §1.8.3／§1.8.4／D6 反复提及的「仓内 **7 处指针**」**口径不可对账**——全仓实测**含 `~/.workbuddy/skills/gficp-grid/` 路径字面的引用共 12 处**，另有 8 处仅提及 `gficp-grid` 身份或版本（不含路径）。本台账按**全量实测**枚举，替代原「7 处」计数；口径差异不隐藏、不回改历史行，按 append-only 在此登记。
+> **结论前置**：`miniprogram-ui-spec.md` §1.8.3／§1.8.4／D6 反复提及的「仓内 **7 处指针**」**口径不可对账**——全仓实测**含 `~/.workbuddy/skills/foggy-requirement-disambiguator/` 路径字面的引用共 12 处**，另有 8 处仅提及 `foggy-requirement-disambiguator` 身份或版本（不含路径）。本台账按**全量实测**枚举，替代原「7 处」计数；口径差异不隐藏、不回改历史行，按 append-only 在此登记。
 
 ## 一、枚举方法与复跑命令
 
@@ -23,7 +23,7 @@ tags: [指针台账, 真值源, ADR-002, 形态①, 全量枚举]
 cd D:\03_Softwares\Portable\fuzzy-input-grid
 Get-ChildItem -Recurse -File -Include *.md,*.json,*.html |
   Where-Object { $_.FullName -notmatch '\\\.git\\' -and $_.FullName -notmatch '\\\.workbuddy\\' } |
-  Select-String -Pattern 'skills[/\\]gficp-grid'
+  Select-String -Pattern 'skills[/\\]foggy-requirement-disambiguator'
 ```
 
 - 枚举时点：2026-11-10；排除 `.git/` 与 `.workbuddy/`（后者被 `.gitignore` 忽略，属平台记忆目录，非交付资产）。
@@ -32,16 +32,22 @@ Get-ChildItem -Recurse -File -Include *.md,*.json,*.html |
 
 ## 二、指针清单与处置（A 类：现行真值源指针，须处置）
 
-| # | 位置 | 当前表述要点 | 处置（D-A② / 留壳或退壳未定） | 验证 |
+| # | 位置 | 处置（**D6 已裁定：路线 1 留壳换芯**） | 已落地标注（可 grep 命中） | 状态 |
 |---|---|---|---|---|
-| A1 | `engine/README.md:18` | 结论前置：引擎真值源＝`~/.workbuddy/skills/gficp-grid/`（SKILL.md + template.html + render.py，v0.1.0） | **更新**：保持「真值源在技能目录域、本仓只持指针」，补注契约已换版为 `pc-grid/1.0`、规格真值源在 `docs/design/pc-grid-contract.md`、决策见 ADR-002、D6 待裁定 | 链接悬空 0；`V16` 断言 |
-| A2 | `engine/README.md:30` | 指针表 E3 Skill `gficp-grid` → 本文件（指针） | **更新**：同一行补 ADR-002 与契约文档两个落点 | `V16` |
-| A3 | `README.md:8` | Status 段：引擎真值源位于 `~/.workbuddy/skills/gficp-grid/` | **更新**：补 `pc-grid/1.0` 与 ADR-002 指针；不改指为「已迁仓」 | `V16` |
-| A4 | `INSTANCE.md:44` | E1 GFICP 协议方法 → `~/.workbuddy/skills/gficp-grid/`、`docs/design/gficp-abstraction-model.md` | **标注**：补「运行时契约见 `pc-grid-contract.md`」；存量正文不改写，按 D 类迁移约定仅加行末注 | `V16` |
-| A5 | `INSTANCE.md:46` | E3 Skill `gficp-grid`（不在本仓）／`engine/` 初始化期持指针 | **标注**：同上，补 ADR-002 注；「空目录未入库」为历史时点结论，已在 P3 由 `engine/README.md` 收口，不回改 | `V16` |
-| A6 | `docs/design/concept-model.md:47` | E3 Skill（SKILL.md + template.html + render.py，v0.1.0），真值源在技能目录 | **标注**：加行末注指向 ADR-002；属迁移存量报告，正文不改 | `V16` |
+| A1 | `engine/README.md:18` | 不改指，标注契约换版 | `pc-ui/1.0`、`docs/design/pc-ui-contract.md`、`ADR-002 §五`、旧版全量归档 | ✅ 已标注 |
+| A2 | `engine/README.md` 指针表 | 不改指，标注版本与落点 | `E3 Skill foggy-requirement-disambiguator（v1.0.0 重建）` / `现行运行时契约 pc-ui/1.0` | ✅ 已标注 |
+| A3 | `README.md:8` + Asset map + 目录树 | 不改指，换链并标注 | `pc-ui/1.0`、`pc-ui-contract.md`、`D6 已裁定留壳换芯` | ✅ 已标注 |
+| A4 | `INSTANCE.md:44` | 仅加行末注（存量正文不改） | `现行契约 pc-ui/1.0 见 docs/design/pc-ui-contract.md` | ✅ 已标注 |
+| A5 | `INSTANCE.md:46` | 仅加行末注 | `D6 留壳换芯已裁定、契约换版 pc-ui/1.0，见 ADR-002 §五` | ✅ 已标注 |
+| A6 | `docs/design/concept-model.md:47` | 仅加行末注（迁移存量不改） | `现行契约已换版 pc-ui/1.0（见 pc-ui-contract.md / ADR-002 §五）` | ✅ 已标注 |
 
-> A 类共 **6 处**。路线 1（留壳）：全部「标注契约已换版」，无需改指。路线 2（退壳）：A1–A6 统一改指新技能落点，并同步 K2 索引与本台账。**在 D6 裁定前 MUST NOT 提前改指**（对齐 §1.8.4 执行前提）。
+> A 类共 **6 处，全部已标注、0 处改指**。D6 裁定依据：ben 发令「硬删 Skill，新建 Skill」且执行结果为「技能名未变、原位重建」→ 事实即留壳换芯；登记于 `ADR-002` §五补充条款 A.1。**MUST NOT 改指为不存在的退壳落点**。对账明细与三消费方语义比对见 `tests/evidence-pointer-audit.md`。
+
+复跑核对：
+
+```powershell
+Select-String -Path engine\README.md,README.md,INSTANCE.md,docs\design\concept-model.md -Pattern 'pc-ui/1.0|pc-ui-contract.md'
+```
 
 ## 三、史实引用（B 类：记录旧版位置／版本基线，不改）
 
@@ -73,11 +79,11 @@ Get-ChildItem -Recurse -File -Include *.md,*.json,*.html |
 |---|---|
 | 原文档声称 | 「仓内 7 处指针」（`miniprogram-ui-spec.md` :194 / :201 / :542） |
 | 实测路径字面引用 | **12**（A6 + B5 + C1） |
-| 须处置（现行指针） | **A 类 6 处** |
+| 须处置（现行指针） | **A 类 6 处**，D6 裁定后已全部标注（0 处改指） |
 | 史实／归档／身份提及 | B5 + C1 + D 类，不改 |
 | 判定 | 原「7」口径未定义、不可复跑；本文以可枚举、可复跑的全量台账替代，并在规范 §1.8.3、§1.8.4、D6 三处把「7 处指针」改指本台账 |
 
 ## 七、引用关系
 
-- 上位：`docs/decisions/ADR-002-pc-skill-asset-placement.md`（D-A②、D6 残余）、`engine/README.md`（真值源指针）。
-- 同类互引：`docs/INDEX.md`（K2）、`docs/design/pc-grid-contract.md`（规格真值源）、`tests/INDEX.md`（验证资产台账）。
+- 上位：`docs/decisions/ADR-002-pc-skill-asset-placement.md` §五（D6 已裁定留壳换芯、契约换版）、`engine/README.md`（真值源指针）。
+- 同类互引：`docs/INDEX.md`（K2）、`docs/design/pc-ui-contract.md`（唯一规格真值源）、`tests/INDEX.md`（验证资产台账）、`tests/evidence-pointer-audit.md`（对账明细）。

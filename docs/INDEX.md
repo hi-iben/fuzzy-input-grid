@@ -39,16 +39,17 @@ tags: [索引, K2, 资产台账, docs]
 | 16 | `research/external/ext-benchmark-fix-retrieval-eval.md` | 存在性裁决节点多维评估 V3 | report（迁移存量） |
 | 17 | `research/external/ext-benchmark-fix-selfsearch.md` | ext-benchmark-fix 框架级狗食自检索 | report（迁移存量） |
 | 18 | `P0-CLOSEOUT-EVIDENCE.md` | P0 闭口复核证据包（lint / 扫描 / 取证 / 核验 / 剩余清单） | report / active |
-| 19 | `design/miniprogram-ui-spec.md` | 前端 UI 可开发规范 **v0.7.0**（形态②小程序规格；四层解耦与判据唯一真源 §1.9；D-B② P1/P2 优先级、D-C② 新写模板） | spec / draft |
-| 20 | `decisions/ADR-002-pc-skill-asset-placement.md` | 形态① 四层资产落点与可复现验证夹具（D-A②/D-B②/D-C②/D-D①，accepted；D6 残余依赖） | decision / accepted |
-| 21 | `design/pc-grid-contract.md` | PC 端占位符契约 `pc-grid/1.0` 最小规格（12 键 + 三向无交叉白名单 + 校验口径）；**规格真值源** | spec / active |
-| 22 | `design/asset-pointer-inventory.md` | GFICP 真值源指针全量台账（实测 12 处路径字面，A 类 6 处待 D6 处置） | reference / active |
+| 19 | `design/miniprogram-ui-spec.md` | 前端 UI 可开发规范 **v0.8.0**（形态②小程序规格；四层解耦与 A1–A7 判据已按 `pc-ui/1.0` 修订） | spec / draft |
+| 20 | `decisions/ADR-002-pc-skill-asset-placement.md` | 形态① 落点决策 **v1.1.0**（§五补充条款：D6 留壳换芯、契约换版 `pc-ui/1.0`、指针标注） | decision / accepted |
+| 21 | `design/pc-ui-contract.md` | PC 端九宫格契约 **`pc-ui/1.0`**（32 键、五区块、3 列 × N 行主备结构、`trusted_html` 安全判据）；**唯一现行规格真值源** | spec / active |
+| 22 | `design/asset-pointer-inventory.md` | GFICP 真值源指针全量台账（12 处路径字面；A 类 6 处已按 D6 标注契约换版） | reference / active |
+| 23 | `design/pc-ui-primary-scheme.md` | PC 端九宫格**主位与方案组规格**（M-09）：3 列 × N 行、轴向定向 R1–R3、量化三档、主备语义、公理映射；`pc-ui/1.0` 增补规格 | spec / active |
 
 ## 二、计数与覆盖
 
-- 登记条目：**22**；`docs/` 下 `.md` 资产：**22**（含本索引）。
-- 判据：`find docs -type f -name "*.md" | wc -l` = 22，索引条目数 ≥ 22，K2 通过；机检见 `tests/lint_docs.py` L03 与 `tests/verify_pc_grid.py` V19。
-- 第 20–22 项为 2026-11-10 v0.7.0 轮新增补登；`tests/` 下验证资产由 `tests/INDEX.md` 独立登记，**不属于本索引管辖范围**（A6 判据原误指本索引，已订正）。
+- 登记条目：**23**；`docs/` 下 `.md` 资产：**23**（含本索引）。
+- 判据：`find docs -type f -name "*.md" | wc -l` = 23，索引条目数 ≥ 23，K2 通过；机检见 `tests/lint_docs.py` L03 与 `tests/verify_pc_ui.py`（A1–A7 双轨）。
+- `pc-grid/1.0` 规格与 12 键切片资产已整体移入 `_archive/20261110-pc-grid-v070/`（标 `superseded`），**不属于本索引管辖范围**；`tests/` 下验证与证据资产由 `tests/INDEX.md` 独立登记。第 21 项为替换登记，非新增计数。
 - 第 19 项为 2026-11-10 UI 规范新增补登；K0 准入闸对目标目录 `design/` 报「无索引归属」属启发式误报（仅扫同级目录，未识别上级本索引），按单一事实源纪律**补登本台账，MUST NOT 新建 `design/INDEX.md` 造成双源**。
 - 第 6–9 项为 **P2 触发的 K2 增量补登**（四份合规文档）；第 18 项为 P0 复核阶段新增资产的补登，均非回改错误。
 - 迁移存量文档（第 4、10–17 项）**正文与 frontmatter 不改**；P3 仅按 D 类迁移约定给 `research/external/` 4 篇补文首真值源指针（正文零改动，已逐篇校验）。P0 `CMP_DIFF=0` 为迁移时点历史结论，此后不适用于这 4 篇。

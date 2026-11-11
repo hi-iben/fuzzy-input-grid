@@ -15,7 +15,7 @@ tags: [实例化, PFA, 实例边界, 真值源, fuzzy-input-grid]
 
 # fuzzy-input-grid 实例化蓝图
 
-> **结论前置**：本仓是 GFICP 协议（{{GFICP_FULL_NAME_TBD}}）的 **Docs-as-Code 开发项目仓**，不是协议本体；Skill `gficp-grid` 与微信小程序是协议的两个**具体实例**，「交付载体」是二者在交付关系中的**角色**，非本质属性。本文件只声明实例边界、真值源落点与待裁定项；概念判据一律持指针，不复制条文（防双真源）。
+> **结论前置**：本仓是 GFICP 协议（{{GFICP_FULL_NAME_TBD}}）的 **Docs-as-Code 开发项目仓**，不是协议本体；Skill `foggy-requirement-disambiguator` 与微信小程序是协议的两个**具体实例**，「交付载体」是二者在交付关系中的**角色**，非本质属性。本文件只声明实例边界、真值源落点与待裁定项；概念判据一律持指针，不复制条文（防双真源）。
 
 ## 一、项目身份
 
@@ -41,9 +41,9 @@ tags: [实例化, PFA, 实例边界, 真值源, fuzzy-input-grid]
 
 | 实体 | 真值源 | 本仓落点 |
 |---|---|---|
-| E1 GFICP 协议方法 | `~/.workbuddy/skills/gficp-grid/`、`docs/design/gficp-abstraction-model.md` | 规格文档（指针） |
+| E1 GFICP 协议方法 | `~/.workbuddy/skills/foggy-requirement-disambiguator/`、`docs/design/gficp-abstraction-model.md` | 规格文档（指针）；现行契约 `pc-ui/1.0` 见 `docs/design/pc-ui-contract.md` |
 | E2 本仓 | 本文件 + 根 `README.md` | 仓根 |
-| E3 Skill `gficp-grid` | `~/.workbuddy/skills/gficp-grid/`（不在本仓） | `engine/` 初始化期持指针，空目录未入库 |
+| E3 Skill `foggy-requirement-disambiguator` | `~/.workbuddy/skills/foggy-requirement-disambiguator/`（不在本仓） | `engine/` 初始化期持指针；D6 留壳换芯已裁定、契约换版 `pc-ui/1.0`，见 ADR-002 §五 |
 | E4 微信小程序 | 规划中 | `docs/compliance/`（P2 待补四件套） |
 | 决策记录 | `docs/decisions/ADR-001-license-posture.md` | 同左 |
 

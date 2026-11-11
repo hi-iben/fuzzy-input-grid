@@ -12,6 +12,6 @@ Thumbs.db
 # 过程性资产
 wip/
 drafts/
-# 垂直切片运行时产物（golden 在 fixtures/pc-grid/ 根，已入库）
-tests/fixtures/pc-grid/_out/
+# 已归档资产内的运行时产物（pc-grid/1.0 切片夹具现位于 _archive/20261110-pc-grid-v070/）
+_archive/20261110-pc-grid-v070/fixtures-pc-grid/_out/
 # 约束：不得忽略 LICENSE / NOTICE / package.json（公开切换期产物，见 3.8）

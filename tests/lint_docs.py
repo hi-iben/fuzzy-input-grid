@@ -162,11 +162,16 @@ def main(snapshot=False):
     # L07
     required = [
         "docs/decisions/ADR-002-pc-skill-asset-placement.md",
-        "docs/design/pc-grid-contract.md",
+        "docs/design/pc-ui-contract.md",
         "docs/design/asset-pointer-inventory.md",
         "tests/INDEX.md",
-        "tests/verify_pc_grid.py",
+        "tests/verify_pc_ui.py",
         "tests/lint_docs.py",
+        "tests/evidence-a1-a7.md",
+        "tests/evidence-pointer-audit.md",
+        "tests/evidence-manifest.md",
+        "tests/evidence/pc-ui-a.html",
+        "tests/evidence/pc-ui-b.html",
     ]
     missing_files = [x for x in required if not (ROOT / x).exists()]
     if missing_files:

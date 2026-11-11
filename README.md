@@ -5,7 +5,7 @@
 
 ## Status
 
-私有 / 未授予许可阶段。形态① 四层运行时资产的真值源位于**技能目录域**（旧版 `~/.workbuddy/skills/gficp-grid/`；新版具体落点待 D6 裁定），本仓 [engine/](engine/) 只持指针、不承载实现。PC 端契约规格 `pc-grid/1.0` 见 [docs/design/pc-grid-contract.md](docs/design/pc-grid-contract.md)，落点决策见 [ADR-002](docs/decisions/ADR-002-pc-skill-asset-placement.md)，指针清单见 [docs/design/asset-pointer-inventory.md](docs/design/asset-pointer-inventory.md)，验证资产见 [tests/INDEX.md](tests/INDEX.md)。本仓为本地单仓、**无远程**（`git remote -v` 空输出）；闭口状态见 [INSTANCE.md](INSTANCE.md) §五。
+私有 / 未授予许可阶段。形态① 运行时资产位于**技能目录域** `~/.workbuddy/skills/foggy-requirement-disambiguator/`（D6 已裁定留壳换芯、原位重建），本仓 [engine/](engine/) 只持指针、不承载实现。PC 端唯一现行契约 **`pc-ui/1.0`** 见 [docs/design/pc-ui-contract.md](docs/design/pc-ui-contract.md)，落点与换版决策见 [ADR-002](docs/decisions/ADR-002-pc-skill-asset-placement.md) §五，指针清单见 [docs/design/asset-pointer-inventory.md](docs/design/asset-pointer-inventory.md)，验收与证据见 [tests/INDEX.md](tests/INDEX.md)。本仓为本地单仓、**无远程**（`git remote -v` 空输出）；闭口状态见 [INSTANCE.md](INSTANCE.md) §五。
 
 ## Quick start
 
@@ -20,11 +20,11 @@ fuzzy-input-grid/
 ├── docs/
 │   ├── INDEX.md             K2 资产索引（docs/ 唯一入口，22 条）
 │   ├── decisions/           ADR-001 许可姿态 + ADR-002 形态①落点决策
-│   ├── design/              引擎抽象模型 + 概念模型 + 小程序 UI 规范 + pc-grid 契约 + 指针台账
+│   ├── design/              引擎抽象模型 + 概念模型 + 小程序 UI 规范 + pc-ui 契约 + 指针台账
 │   ├── research/            对标评估、工作区史、external/ 历程档案
 │   └── compliance/          小程序合规四份文档（已落位，均为 draft）
 ├── engine/                  引擎真值源指针（本目录仅持指针，不含实现）
-├── tests/                   INDEX.md 台账 + 19 项断言 + lint + pc-grid 垂直切片夹具
+├── tests/                   INDEX.md 台账 + A1–A7 双轨验收 + lint + 证据锚（pc-ui）
 └── _archive/                过程性资产归档位
 ```
 
@@ -33,7 +33,7 @@ fuzzy-input-grid/
 - [docs/INDEX.md](docs/INDEX.md) — `docs/` 全部资产索引（K2 唯一入口）
 - [INSTANCE.md](INSTANCE.md) — 实例化蓝图、真值源落点、待裁定项
 - [docs/design/](docs/design/) — 引擎抽象模型 + 项目概念模型 + [miniprogram-ui-spec.md](docs/design/miniprogram-ui-spec.md)（v0.7.0，四层解耦唯一真源）
-- [docs/design/pc-grid-contract.md](docs/design/pc-grid-contract.md) — `pc-grid/1.0` 占位符契约规格真值源（三向无交叉白名单）
+- [docs/design/pc-ui-contract.md](docs/design/pc-ui-contract.md) — `pc-ui/1.0` 唯一规格真值源（32 键、五区块、3 列 × N 行主备结构、`trusted_html` 安全判据）
 - [docs/design/asset-pointer-inventory.md](docs/design/asset-pointer-inventory.md) — 真值源指针全量台账（实测 12 处）
 - [docs/decisions/ADR-002-pc-skill-asset-placement.md](docs/decisions/ADR-002-pc-skill-asset-placement.md) — 形态① 落点与可复现验证夹具决策
 - [docs/research/](docs/research/) — 对标评估与工作区史；`external/` 四篇为**历程档案**，真值源见各篇文首指针
@@ -45,8 +45,8 @@ fuzzy-input-grid/
   - [submission.md](docs/compliance/submission.md) — 提审交付文本 · 字段写法与自检清单
 - [docs/decisions/ADR-001-license-posture.md](docs/decisions/ADR-001-license-posture.md) — 许可决策与公开切换 runbook 的**仓内唯一权威源**
 - [engine/](engine/) — 引擎真值源指针（不含实现）
-- [tests/INDEX.md](tests/INDEX.md) — 验证资产台账：19 项断言 / lint 快照 / golden / 可回滚副本 sha256
-- [tests/fixtures/](tests/fixtures/) — **6 份硬编码 HTML 成品页 + 1 份 30 键变量 JSON**（规划与实现参考）＋ `pc-grid/` 垂直切片夹具
+- [tests/INDEX.md](tests/INDEX.md) — 验证与证据台账：A1–A7＋M-09 双轨验收 / lint 快照 / 平台 lint 输出 / 产物锚 / 指针对账
+- [tests/fixtures/](tests/fixtures/) — **6 份硬编码 HTML 成品页 + 1 份 30 键变量 JSON**（结构逆向来源 / 规划与实现参考，不进运行时链路）
 - [_archive/](_archive/) — 过程性资产归档位
 - [CONTRIBUTING.md](CONTRIBUTING.md) — 贡献纪律与版权归属保留条款
 

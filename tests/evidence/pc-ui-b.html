@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<!--
+  pc-ui/1.0 模板（重建版）
+  结构由 fuzzy-input-grid/tests/fixtures 下 6 份 PC 端 HTML 逆向提炼。
+  本文件只放结构与活占位符，MUST NOT 含成品内容。
+  占位符清单见 contract.json；顺序：区块1 诊断 -> 区块2 网格 -> 区块3 建议 -> 区块4 兜底 -> 区块5 风险。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>九宫格模糊输入解析 · 2026-11-10</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #c9d1d9; padding: 24px; max-width: 960px; margin: 0 auto; }
+  h1 { color: #e6edf3; font-size: 20px; border-bottom: 2px solid #58a6ff; padding-bottom: 8px; margin-bottom: 12px; }
+  h3 { font-size: 14px; margin-bottom: 8px; }
+  .meta { color: #8b949e; font-size: 13px; margin-bottom: 16px; }
+  .meta strong { color: #e6edf3; }
+  .fuzzy-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; margin-bottom: 16px; }
+  .fuzzy-moderate { border: 1px solid #8b949e; }
+  .box { background: #1c2128; border: 1px solid #30363d; border-radius: 6px; padding: 12px 14px; font-size: 13px; line-height: 1.6; }
+  .diagnosis-section { margin-bottom: 16px; }
+  .diagnosis-box { white-space: pre-wrap; }
+  .grid { display: grid; gap: 6px; margin-bottom: 16px; }
+  .grid-6 { grid-template-columns: 80px 1fr 1fr 1fr; }
+  .grid-9 { grid-template-columns: 80px 1fr 1fr 1fr; }
+  .grid-12 { grid-template-columns: 80px 1fr 1fr 1fr; }
+  .grid-6 .r-C, .grid-6 .r-D { display: none; }
+  .grid-9 .r-D { display: none; }
+  .grid-cell.c-2 { border-color: #58a6ff; background: #172231; }
+  .grid-header.c-2 { color: #58a6ff; }
+  .grid-header.c-2::after { content: "主"; font-size: 10px; margin-left: 4px; opacity: .85; }
+  .grid-header, .grid-row-label { background: #1c2333; color: #8b949e; font-size: 12px; font-weight: 600; padding: 8px 10px; border-radius: 4px; text-align: center; }
+  .grid-cell { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 10px; cursor: pointer; position: relative; }
+  .grid-cell:hover, .grid-cell.selected { border-color: #58a6ff; }
+  .cell-label { font-size: 11px; color: #58a6ff; font-weight: 600; margin-bottom: 4px; }
+  .cell-content { font-size: 13px; line-height: 1.5; }
+  .section { margin-top: 16px; padding-top: 12px; border-top: 1px solid #30363d; }
+  .fallback-box { border: 1px dashed #d29922; }
+  .risk-box { border: 1px dashed #f85149; }
+  .copy-hint { font-size: 10px; color: #484f58; text-align: right; margin-top: 16px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .grid-header, .grid-row-label { display: none; } }
+</style>
+</head>
+<body>
+<h1>九宫格模糊输入解析</h1>
+<div class="meta"><strong>输入</strong>：<span title="帮我做个团队周报自动生成器">帮我做个团队周报自动生成器</span> · 2026-11-10</div>
+<span class="fuzzy-badge fuzzy-moderate">模糊度 4.2 / 中</span>
+
+<div class="diagnosis-section">
+  <h3>🔍 输入诊断与模糊量化</h3>
+  <div class="box diagnosis-box">🔍 输入诊断与发散基底
+5W1H补全：谁→个人自用 | 什么→周报生成器 | 何时→[待确认]近期 | 何地→WorkBuddy+Win10 | 为何→汇总提炼 | 如何→[待确认]Skill/SmartCanvas
+锚点（离散度低→单锚点）：在WorkBuddy上设计并实现团队周报自动生成器
+领域：WorkBuddy平台工具设计
+量化：目标(4) 信息(5) 语境(4) 歧义(4) 抽象(4) → 平均4.2 → 9格(3×3)
+维度（4D池选2轴）：横轴X(方案设计→风险排查→价值权衡) × 纵轴Y(构成要素→运作流程→外部关系)</div>
+</div>
+
+<div class="grid grid-9" id="gficp-grid">
+  <div></div>
+  <div class="grid-header">方案设计</div>
+  <div class="grid-header c-2">风险排查</div>
+  <div class="grid-header">价值权衡</div>
+
+  <div class="grid-row-label r-A">构成要素</div>
+  <div class="grid-cell r-A" onclick="copyCell('C_A1')"><div class="cell-label">A1</div><div class="cell-content" id="C_A1">列出周报生成器的数据源清单：任务系统提交记录、日程变更、代码提交与文档更新，明确各源的取数口径与时间戳字段。</div></div>
+  <div class="grid-cell r-A c-2" onclick="copyCell('C_A2')"><div class="cell-label">A2</div><div class="cell-content" id="C_A2">排查数据源缺失与重复上报风险：定义去重键、缺源降级策略与人工补录入口，给出每项风险的触发信号与修正建议。</div></div>
+  <div class="grid-cell r-A" onclick="copyCell('C_A3')"><div class="cell-label">A3</div><div class="cell-content" id="C_A3">权衡自动汇总与人工校订的投入比：给出不同团队规模下的推荐配比与切换阈值，并说明结论反转的前提条件。</div></div>
+
+  <div class="grid-row-label r-B">运作流程</div>
+  <div class="grid-cell r-B" onclick="copyCell('C_B1')"><div class="cell-label">B1</div><div class="cell-content" id="C_B1">改后流水线：拉取→校订→生成→发布，含人工确认闸门。</div></div>
+  <div class="grid-cell r-B c-2" onclick="copyCell('C_B2')"><div class="cell-label">B2</div><div class="cell-content" id="C_B2">识别流水线卡点：鉴权过期、跨源时区不一致、长文本截断，给出各卡点的探测方式与自动重试上限。</div></div>
+  <div class="grid-cell r-B" onclick="copyCell('C_B3')"><div class="cell-label">B3</div><div class="cell-content" id="C_B3">评估生成质量与维护成本的取舍：给出可读性与自动化程度的评估维度、量化口径与验收清单。</div></div>
+
+  <div class="grid-row-label r-C">外部关系</div>
+  <div class="grid-cell r-C" onclick="copyCell('C_C1')"><div class="cell-label">C1</div><div class="cell-content" id="C_C1">定义产出物与下游消费接口：周报 Markdown、归档路径、消息推送 payload，明确字段契约与版本标识。</div></div>
+  <div class="grid-cell r-C c-2" onclick="copyCell('C_C2')"><div class="cell-label">C2</div><div class="cell-content" id="C_C2">探测信息外泄与权限越界风险：最小可见范围、敏感字段脱敏规则与审计留痕要求。</div></div>
+  <div class="grid-cell r-C" onclick="copyCell('C_C3')"><div class="cell-label">C3</div><div class="cell-content" id="C_C3">规划演进路径：从单人周报到团队聚合，再到趋势分析，列出每阶段的前置依赖与可拆卸边界。</div></div>
+
+  <div class="grid-row-label r-D"></div>
+  <div class="grid-cell r-D" onclick="copyCell('C_D1')"><div class="cell-label">D1</div><div class="cell-content" id="C_D1"></div></div>
+  <div class="grid-cell r-D c-2" onclick="copyCell('C_D2')"><div class="cell-label">D2</div><div class="cell-content" id="C_D2"></div></div>
+  <div class="grid-cell r-D" onclick="copyCell('C_D3')"><div class="cell-label">D3</div><div class="cell-content" id="C_D3"></div></div>
+</div>
+
+<div class="section guide-section">
+  <h3>📋 使用与决策建议</h3>
+  <div class="box guide-box"><table><tr><th>场景诉求</th><th>推荐宫格</th><th>预期效果</th></tr><tr><td>先定数据边界</td><td>A1 / C1</td><td>数据源与产出契约一次定清</td></tr><tr><td>排查生成失败</td><td>B2 / C2</td><td>卡点探测与越权阻断清单</td></tr><tr><td>评估投入</td><td>A3 / B3</td><td>配比与切换阈值可判定</td></tr></table></div>
+</div>
+
+<div class="section fallback-section">
+  <h3>🛡️ 兜底自答</h3>
+  <div class="box fallback-box">主矩阵已覆盖要素、流程、外部关系三维与方案、风险、价值三立场，覆盖率高。深度延展建议：补充分发渠道的失败重试口径与人工校订入口的触发条件。</div>
+</div>
+
+<div class="section risk-section">
+  <h3>⚠️ 潜在混沌模糊错误清单及修正建议</h3>
+  <div class="box risk-box">1. 一词多义：「周报」
+   - 触发信号：未区分团队汇总周报与个人工作周报。
+   - 修正建议：默认按团队聚合口径，若实为个人周报则去掉按人分组步骤。
+2. 隐含前提：「自动生成」
+   - 触发信号：未说明是否允许人工校订。
+   - 修正建议：保留发布前人工确认环节，禁止默认直接推送。</div>
+</div>
+
+<div class="copy-hint">点击格子可复制内容 · 契约 pc-ui/1.0</div>
+
+<script>
+function copyCell(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var text = el.innerText || el.textContent;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(function(){});
+  }
+  document.querySelectorAll('.grid-cell').forEach(function(c){ c.classList.remove('selected'); });
+  el.closest('.grid-cell').classList.add('selected');
+}
+document.addEventListener('DOMContentLoaded', function(){
+  document.querySelectorAll('.grid-cell').forEach(function(cell){
+    var labelEl = cell.querySelector('.cell-label');
+    var contentEl = cell.querySelector('.cell-content');
+    if (!labelEl || !contentEl) return;
+    var text = contentEl.innerHTML || contentEl.textContent || '';
+    var m = text.match(/^(&#12304;|【)([^&#】]+?)(&#12305;|】)/);
+    if (m) {
+      labelEl.textContent = labelEl.textContent + ' 【' + m[2] + '】';
+      contentEl.innerHTML = contentEl.innerHTML.replace(m[0], '');
+    }
+  });
+});
+</script>
+</body>
+</html>

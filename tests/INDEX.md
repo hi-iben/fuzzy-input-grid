@@ -1,90 +1,85 @@
 ---
-title: tests/ 验证资产台账（19 项断言 · V 清单）
+title: tests/ 验证与证据资产台账（v0.8.0）
 id: fig-tests-index
 type: reference
 asset_class: doc
 domain: asset-governance
 status: active
 level: v1.0
-version: 1.0.0
+version: 2.0.0
 language: zh-CN
 owner: ben
 updated_at: 2026-11-10
-tags: [验证资产, 断言清单, 垂直切片, golden, lint, sha256]
+tags: [验证资产, A1-A7, 证据锚, 单向派生, 口径声明]
 ---
 
-# tests/ 验证资产台账
+# tests/ 验证与证据资产台账
 
-> **结论前置**：本台账登记 `tests/` 下全部验证资产，与 `docs/INDEX.md`（K2，只索引 `docs/` 下 `.md`）**边界互斥、各管一段**。形态① 的验收不靠文档自述，靠 `python tests/verify_pc_grid.py` 的 **19 项断言**与 `python tests/lint_docs.py --snapshot` 的 lint 快照，两者均 zero-dependency、只依赖仓内文件与 Python 标准库。旧「19 项断言全过／17 WARN 基线」因原脚本与清单不在仓内而作废（ADR-002 §二 D5）。
+> **结论前置（v0.8.0 重写）**：本台账登记 `tests/` 下全部验证与证据资产，与 `docs/INDEX.md`（K2，只索引 `docs/` 下 `.md`）**边界互斥**。现行验收＝`tests/verify_pc_ui.py`（A1–A7 双轨）；`pc-grid/1.0` 的 12 键切片资产与 19 项断言已整体归档 `_archive/20261110-pc-grid-v070/`（标 `superseded`），**不在本台账现行范围**。契约唯一真值源＝`docs/design/pc-ui-contract.md`（`pc-ui/1.0`）。
 
-## 一、资产台账
+## 一、现行资产台账
 
 | # | 路径 | 用途 | 性质 |
 |---|---|---|---|
-| 1 | `tests/INDEX.md` | 本台账（断言清单 + 哈希登记） | 治理 |
-| 2 | `tests/verify_pc_grid.py` | 19 项断言执行器，兼 golden 生成（`--update-golden`） | 可执行 |
-| 3 | `tests/lint_docs.py` | 最小 lint（L01–L08），`--snapshot` 产出快照 | 可执行 |
-| 4 | `tests/lint-output.snapshot.md` | lint 输出快照（确定性，第三方逐字比对） | 证据 |
-| 5 | `tests/fixtures/pc-grid/render_pc_grid.py` | `pc-grid/1.0` 机制壳·**测试夹具（派生物，非真值源）** | 夹具 |
-| 6 | `tests/fixtures/pc-grid/template.html` | 最小新模板（12 活占位符，无成品内容、无旧 5 区块） | 夹具 |
-| 7 | `tests/fixtures/pc-grid/data-a.json` | 数据 A | 夹具 |
-| 8 | `tests/fixtures/pc-grid/data-b.json` | 数据 B（仅 `PCG_CELL_5` 与 A 不同，含 5 类危险字符） | 夹具 |
-| 9 | `tests/fixtures/pc-grid/golden-a.html` | A 的确定性 golden 产物 | 证据 |
-| 10 | `tests/fixtures/pc-grid/golden-b.html` | B 的确定性 golden 产物 | 证据 |
-| 11–17 | `tests/fixtures/gficp-*.html`（6 份） | 硬编码 HTML 成品页，**规划与实现参考**；A2「成品文本零命中」比对基线 | 存量 |
-| 18 | `tests/fixtures/gficp-dashiju-vars.json` | 旧 30 键变量数据模型（三向无交叉 S3 集合来源） | 存量 |
+| 1 | `tests/INDEX.md` | 本台账 | 治理 |
+| 2 | `tests/verify_pc_ui.py` | **仓内独立 A1–A7 验收**（轨道 R 原判据如实报 FAIL + 定性；轨道 U 现行判据） | 可执行 |
+| 3 | `tests/evidence-a1-a7.md` | A1–A7 双轨明细（由 #2 生成，勿手改） | 证据 |
+| 4 | `tests/lint_docs.py` | 仓内最小 lint（L01–L08，含存量豁免清单） | 可执行 |
+| 5 | `tests/lint-output.snapshot.md` | lint 输出快照（确定性，第三方逐字比对） | 证据 |
+| 6 | `tests/platform-lint-output.txt` | **平台** `doc-md-governance/scripts/lint.py` 全仓 37 份 md 输出（0 ERROR / 18 WARN） | 证据 |
+| 7 | `tests/evidence-pointer-audit.md` | A 类 6 处指针对账 + 三消费方语义比对 | 证据 |
+| 8 | `tests/evidence-manifest.md` | M-08 数字→命令→输出锚清单 + 口径声明 | 证据 |
+| 9 | `tests/evidence/pc-ui-a.html` | U4 产物锚 A（9963 B） | 证据 |
+| 10 | `tests/evidence/pc-ui-b.html` | U4 产物锚 B（9885 B） | 证据 |
+| 11 | `tests/evidence/s10-original-failure.txt` | S10 原始失败输出与修正 diff（P-08 补证） | 证据 |
+| 12–17 | `tests/fixtures/gficp-*.html`（6 份） | 硬编码 HTML 成品页＝**结构逆向来源 / 规划与实现参考**；不进运行时链路 | 存量 |
+| 18 | `tests/fixtures/gficp-dashiju-vars.json` | 30 键变量数据模型（契约 32 键的实例值来源） | 存量 |
 
-> fixtures 计数口径：**6 份硬编码 HTML 成品页 + 1 份 30 键变量 JSON = 7 个文件**。原文档曾把 7 个文件全部称为硬编码页，属事实错误，已于 v0.7.0 全文订正。
+> fixtures 计数口径：**6 份 HTML + 1 份 JSON = 7 个文件**。
 
-## 二、19 项断言清单（ID / 期望值 / 取证方式）
+## 二、A1–A7 ＋ M-09 验收清单（现行；原判据结果见 `evidence-a1-a7.md` 轨道 R）
 
-| ID | 断言 | 期望 | 取证 |
+| ID | 判据（`pc-ui/1.0`） | 期望 | 取证 |
 |---|---|---|---|
-| V01 | 契约文档 frontmatter 完整且 active | 12 字段齐 | 读 `pc-grid-contract.md` |
-| V02 | ADR-002 accepted 且四项决策齐备 | D-A②/D-B②/D-C②/D-D① 全在 | 读 ADR-002 |
-| V03 | `schema_version` 命名空间隔离 | `pc-grid/1.0` ≠ `gfig-ui/2.0` | 读两份数据 + 契约 |
-| V04 | 三向无交叉① | `K ∩ (S2∪S3) = ∅`（S2=38、S3=30 实测） | 集合运算 |
-| V05 | 三向无交叉② | `K∩S1=∅` 且业务字段名∩三集合=∅ | 集合运算 |
-| V06 | 命名空间前缀 | 12 键全 `PCG_` 且无重复 | 集合运算 |
-| V07 | `--schema` 与契约一致 | 实跑输出 == 12 键 | subprocess |
-| V08 | 模板为活占位符模板 | 去注释后占位符集合 == K 且 > 0 | 正则扫描 |
-| V09 | 模板无旧耦合 | 无旧 5 区块、无旧 38 键占位符 | 字符串检索 |
-| V10 | 受控变量 | A/B 仅 `PCG_CELL_5` 不同 | JSON 差分 |
-| **V11** | **主证据：改数据改变页面** | 两份 HTML 字节不同且 RC=0 | **实跑渲染** |
-| **V12** | 差异定位 | B 的 CELL_5 换回 A 值后与 A 逐字相等 | 差分替换 |
-| V13 | golden 逐字比对 | 重跑产物 == 入库 golden | 文件比对 |
-| V14 | 残留占位符 = 0 | 去注释后 `{{...}}` 零命中 | 正则扫描 |
-| V15 | HTML 转义 | `< > & " '` 全实体化、无裸 `<script>` | 输出检索 |
-| V16 | 漏填告警 | 删一键后 stderr 含 `WARN` 与键名 | subprocess |
-| V17 | 输出确定性 | 同 data 两次渲染字节相同 | 重复实跑 |
-| V18 | 全文漂移收口 | §2.1 限定／6+1 计数／双编号 0／0.7.0／P1P2／元数据同步共 13 子项 | 全文检索 |
-| V19 | 治理资产齐备 | K2 声明==实测==表行；19 项清单／sha256／lint 齐备 | 计数 + 存在性 |
+| A1 | 唯一 `schema_version=pc-ui/1.0`；32 键；`contract.json` 单向派生自规格 | PASS | U1 |
+| A2 | 模板 32 活占位符 == 契约键集合，无成品内容，五区块按基准顺序 | PASS | U2 / U5 |
+| A3 | `--schema` 与契约逐键一致；显隐改由 CSS class 驱动（模板与渲染器无 `COL_4_VISIBLE`） | PASS | U3 |
+| A4 | 同一模板换数据 → 输出改变，差异仅落被改占位符位 | PASS | U4 + 产物锚 |
+| A4′ | 同一数据换模板 → 输出改变 | PASS | U11 + 变体模板 `tests/templates/pc-ui-variant.html`；产物锚 `tests/evidence/pc-ui-a-variant.html` |
+| A5 | 流程指向新契约；三消费方语义比对完成 | PASS | U5 + `evidence-pointer-audit.md` |
+| A6 | 6 份 HTML 不进运行时链路 | PASS | U6 |
+| A7 | 纯文本全转义 + 白名单危险标签拦截 + 残留 0 + 确定性 | PASS | U7 |
+| **A8（M-09）** | **3 列 × N 行（6/9/12 格）、size↔行数映射、主位＝列 2 全列、备位＝列 1+3、第 4 列无残留、轴向定向 R1–R3、生成范围＝只生成可见行** | PASS | U8 |
+| **A10** | **无悬空占位符：`sections` 每段占位符 ⊆ 顶层键集合，且顶层键均被 sections 或元信息覆盖** | PASS | U10 |
+| **A11（A4′）** | **同数据换模板 → 输出随之改变** | PASS | U11 |
+| **A9（分层）** | **运行时 Skill 只留身份/触发/流程/结构/机制/契约指针/引用，不含设计时考证（M-04/M-09 订正、基准选取理由、公理推导、字数统计、版本演进）** | PASS | U9 |
 
-> V19 对仓外旧 `render.py` 的哈希校验为**可选**：文件不可达时打印 `SKIP` 并明示，不计 FAIL、不伪装通过，保证第三方在干净环境也能 19/19。
+> **轨道 R（原 v0.7.0 判据）**：A1/A2/A3/A5/A7 共 **5 项 FAIL，全部定性「判据需修订」**；A2/A3/A5 **未标已完成**。原 19 项断言（V01–V19）已归档，不再作为现行验收依据。
 
-**换行口径（跨平台可复现）**：渲染器以 `newline="\n"` 写产物，golden 与运行时产物入库时均为 LF；Windows 检出可能被 `core.autocrlf` 转为 CRLF，但断言统一用 `pathlib.read_text()`（universal newlines）读回并归一化为 `\n`，故 V13 逐字比对在 LF/CRLF 两种工作区下结果一致。lint 快照同样按文本读回比对，不按原始字节哈希。此口径是 D-D①「第三方可独立复跑」的组成部分。
+## 三、口径声明（M-08）
 
-## 三、可回滚副本哈希登记
+| 口径 | 结果 |
+|---|---|
+| 仓内 `tests/lint_docs.py` | RC=0 / **0 ERROR / 0 WARN**（含 14 份存量显式豁免） |
+| 平台 `doc-md-governance/scripts/lint.py` | RC=0 / **0 ERROR / 18 WARN**（**37 份 md**；M-08 执行前基线 31 份） |
+| Skill 内部 `verify.py` | 12/12 PASS，**仅作自检，不代判仓内 A1–A7** |
+| 仓内验收 | `verify_pc_ui.py`：R-FAIL=5（定性 5）、U-FAIL=0、RC=0 |
 
-| 资产 | SHA-256 | 状态 |
-|---|---|---|
-| `~/.workbuddy/skills/gficp-grid/render.py`（v0.1.0 机制壳） | `DA26286F1020187182AD41E907430C9B78D7EB558327B88B19B13EEF1F89904E` | **本轮未改动**，天然可回滚副本 |
-
-- 本轮不写技能目录，不删除、不覆盖旧 `render.py` / `template.html`（对齐 `miniprogram-ui-spec.md` §1.8.4）。
-- 一致性锚：`render_pc_grid.py` 在 CLI 契约、`{{KEY}}` 替换、残留扫描、漏填告警四项与上述真值源对齐；新增 `html.escape` 转义为新契约要求。
+三者口径不同，MUST NOT 混称「全仓 0 WARN」。
 
 ## 四、复跑命令
 
 ```powershell
 cd D:\03_Softwares\Portable\fuzzy-input-grid
 $env:PYTHONUTF8='1'
-python tests/verify_pc_grid.py          # 期望 RESULT: 19/19 PASS, RC=0
-python tests/lint_docs.py --snapshot    # 期望 RC=0 / 0 ERROR / 0 WARN
-# 契约或模板变更后：
-python tests/verify_pc_grid.py --update-golden
+python tests/verify_pc_ui.py          # A1-A7 双轨；期望 R定性5 / U 11/11 / RC=0
+python tests/lint_docs.py --snapshot  # 仓内 lint；期望 0 ERROR / 0 WARN
+$md = (Get-ChildItem -Recurse -File -Filter *.md | ? FullName -notmatch '\\.git\\|\\.workbuddy\\').FullName
+python C:\Users\ben\.workbuddy\skills\doc-md-governance\scripts\lint.py --profile auto $md
 ```
 
 ## 五、引用关系
 
-- 上位：`docs/decisions/ADR-002-pc-skill-asset-placement.md`、`docs/design/pc-grid-contract.md`、`docs/design/miniprogram-ui-spec.md` §1.9。
+- 上位：`docs/design/pc-ui-contract.md`、`docs/decisions/ADR-002-pc-skill-asset-placement.md` §五。
+- 已取代：`_archive/20261110-pc-grid-v070/`（12 键切片、golden、19 项断言）。
 - 同类互引：`docs/INDEX.md`（K2）、`docs/design/asset-pointer-inventory.md`、`engine/README.md`。

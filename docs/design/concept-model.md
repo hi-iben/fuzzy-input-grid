@@ -44,7 +44,7 @@ tags: [概念建模, 实体, 角色, 关系, 边界条件, 实例化, fuzzy-inpu
 |---|---|---|---|
 | E1 | GFICP 澄清协议 | 模糊输入→澄清→9±3 网格→正交发散的**方法协议**（asset_class: framework） | 抽象本体，规格散于 abstraction-model 等文档 |
 | E2 | 仓库 `fuzzy-input-grid` | **Docs-as-Code 开发项目仓**（承载 E1 规格 + 实例化过程 + 实例产物） | 待初始化（§3.5 命令序列） |
-| E3 | Skill `gficp-grid` | **平台可装载技能单元**（SKILL.md + template.html + render.py，v0.1.0） | 真值源在 `~/.workbuddy/skills/gficp-grid/`，随 skills 仓版本化 `f6bf0c6` |
+| E3 | Skill `foggy-requirement-disambiguator` | **平台可装载技能单元**（SKILL.md + template.html + render.py，v0.1.0） | 真值源在 `~/.workbuddy/skills/gficp-grid/`，随 skills 仓版本化 `f6bf0c6`；现行契约已换版 `pc-ui/1.0`（见 `docs/design/pc-ui-contract.md` / ADR-002 §五） |
 | E4 | 微信小程序 | **微信生态端上应用**（GFICP 的端上交付实例） | 规划中（合规四件套缺口已盘点） |
 | E5 | 终端用户 | 模糊输入的提出者与澄清结果的选择者 | — |
 | E6 | 平台 Agent | WorkBuddy / CodeBuddy 的执行代理 | — |
@@ -66,7 +66,7 @@ tags: [概念建模, 实体, 角色, 关系, 边界条件, 实例化, fuzzy-inpu
 
 | # | 抽象项 | 具体项 | 所处关系 | 边界 |
 |---|---|---|---|---|
-| A | E1 GFICP 协议 | E3 Skill `gficp-grid` | 平台技能装载/调用（Agent 语境） | T2/T3 双语境互斥（§四） |
+| A | E1 GFICP 协议 | E3 Skill `foggy-requirement-disambiguator` | 平台技能装载/调用（Agent 语境） | T2/T3 双语境互斥（§四） |
 | B | E1 GFICP 协议 | E4 微信小程序 | 端上交付（用户直接使用语境） | T4 合规前提 + 允许来源约束 |
 
 **未决歧义（显式声明，禁止默认，§2.5）**：E4 小程序是作为 E2 仓内的交付物管理，还是单独立项（PFA 实例化 #3）？→ 待 ben 裁定（见 §七）。规范要求歧义显式声明，本文不预设。
