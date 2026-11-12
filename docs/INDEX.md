@@ -46,7 +46,7 @@ tags: [索引, K2, 资产台账, docs]
 | 23 | `design/pc-ui-primary-scheme.md` | PC 端九宫格**主位与方案组规格**（M-09）：3 列 × N 行、轴向定向 R1–R3、量化三档、主备语义、公理映射；`pc-ui/1.0` 增补规格 | spec / active |
 | 24 | `technical-debt.md` | 项目侧**技术债务唯一登记处**（TD-01 渲染过程可复现性／TD-02 A 窗产物形态）；含 `work-mgmt` 退役冻结后管理层通道关闭的口径订正 | reference / active |
 | 25 | `design/form2-ui-implementation-plan.md` | 形态②（移动端／小程序）前端 UI **落地实现计划 v1.1.0（active）**：三件裁定留痕、G0–G2 闸门全释放、S2 工程落 `miniprogram/` 并收口、S0–S4 阶段、REQ 验收指针 | spec / active |
-| 26 | `design/human-out-of-loop-instantiation.md` | **「人退出执行链路」实例化规范 v3.1.0（个人内测 · 入口已冻结）**：一方案一个入口闸、交最终成品；4 项一次冻结（AppID 已给／基础库待实测／D3 `scope-excluded`／S2·S3 授权自动跑）；扫码非闸、凭据边界与流程框架 | spec / active |
+| 26 | `design/human-out-of-loop-instantiation.md` | **「人退出执行链路」实例化规范 v3.2.0（个人内测 · 入口已冻结）**：一方案一个入口闸、交最终成品；4 项冻结、D3 `scope-excluded`、扫码非闸；订正微信开发者工具已装（Stable 2.02.2609250）、基础库逐档与 S3 验收清单落工作目录、钩子接入 FIG-001 | spec / active |
 
 ## 二、计数与覆盖
 

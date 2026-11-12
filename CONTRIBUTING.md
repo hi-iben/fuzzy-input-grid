@@ -8,6 +8,7 @@
 - 过程性资产用 `_` 前缀或入 `_archive/`，不留活跃目录 > 1 工作日。
 - **章节引用只写「（见 §x.x）」**，MUST NOT 写「（§数字）」——该写法已连续 3 轮触发 lint 双编号告警，本条为根因治理约束。
 - **提交前门禁（commit-gate）**：MUST 跑 `python tests/lint_docs.py --snapshot`（期望 RC=0 / 0 ERROR / 0 WARN）、`python tests/verify_pc_ui.py`（期望轨道 U 11/11 PASS、轨道 R 的 FAIL 全部定性、RC=0）与 `python tests/verify_form2_ui.py`（期望 F2-FAIL=0 / RC=0）；三者任一失败不得提交。另 SHOULD 跑平台 `doc-md-governance/scripts/lint.py` 并声明其 18 WARN 存量口径（与仓内 lint 不同，MUST NOT 混称）。存量豁免清单在 `tests/lint_docs.py` 内显式登记，MUST NOT 通过扩大豁免来消除告警。
+- **绑定实例 FIG-001（`local-git-toolchain` 执行工具链契约）**：pre-commit 钩子随仓版本化于 `tests/hooks/pre-commit`，经 `core.hooksPath=tests/hooks` 接线；闸脚本 `tests/precommit_gate.py` 三形态——`--mode full`（**`git add` 前 MUST 主动跑**，跑三道门禁并写全功能闸账作为预跑凭据）、`--hook`（钩子自动执行，只读：预跑强制校验＋staged 快照陈旧＋形态②回归）、`--post`（提交后自检 Conventional／暂存清空）。闸账与钩子留痕均落 `.workbuddy/audit/`（不入版本控制，防自净成环）；钩子为薄壳、异常 fail-loud。安装事实登记于 `local-git-toolchain/references/rules/hook-installation-registry.jsonl` 的 `FIG-001` 行。
 
 ## 外部贡献与版权归属（公开预备保留条款）
 本仓库当前无开源许可。若未来接受外部贡献，每位贡献者须在首次贡献时确认：其贡献的版权

@@ -1,0 +1,5 @@
+#!/bin/sh
+# FIG-001 · 安装登记台账 instance_id
+# 薄壳：不含判定逻辑，只调用闸脚本并透传退出码（toolchain-spec.md §一）
+# fail-loud：python 不可达或闸异常 ⇒ 非零码阻断，MUST NOT 静默放行
+exec python tests/precommit_gate.py --hook
