@@ -44,13 +44,13 @@ tags: [实例化, PFA, 实例边界, 真值源, fuzzy-input-grid]
 | E1 GFICP 协议方法 | `~/.workbuddy/skills/foggy-requirement-disambiguator/`、`docs/design/gficp-abstraction-model.md` | 规格文档（指针）；现行契约 `pc-ui/1.0` 见 `docs/design/pc-ui-contract.md` |
 | E2 本仓 | 本文件 + 根 `README.md` | 仓根 |
 | E3 Skill `foggy-requirement-disambiguator` | `~/.workbuddy/skills/foggy-requirement-disambiguator/`（不在本仓） | `engine/` 初始化期持指针；D6 留壳换芯已裁定、契约换版 `pc-ui/1.0`，见 ADR-002 §五 |
-| E4 微信小程序 | 规划中 | `docs/compliance/`（P2 待补四件套） |
+| E4 微信小程序 | **已裁定：仓内交付物**（决策项 7，2026-11-12 ben 发令） | `docs/compliance/`（P2 待补四件套）；形态②规格与 plan 已同仓，具体工程目录待 S2 落定，本表不预设 |
 | 决策记录 | `docs/decisions/ADR-001-license-posture.md` | 同左 |
 
 ## 四、待裁定项（显式声明歧义，禁止默认）
 
 1. GFICP 全称 → 占位符，ben 裁定后替换（决策项 2）。
-2. E4 小程序归属：仓内交付物 or 单独立项（PFA 实例化 #3）→ 待裁定（决策项 7）。
+2. E4 小程序归属：**已裁定＝仓内交付物**（PFA 实例化 #3 / 决策项 7，2026-11-12 ben 发令；理由＝与 `gfig-ui/2.0` 契约同仓、引用路径短、无需跨仓指针）。具体工程目录待 S2 落定，MUST NOT 预设。
 3. 引擎真值源迁仓（阶段 2）→ 须另立 ADR，不在本阶段。
 4. 源清理与公开切换 → 见 `docs/decisions/ADR-001-license-posture.md` §公开切换 runbook（5 步已内联进该 ADR，G1 按 B 收口）。初始化方案真实落点＝WorkBuddy 会话目录 `C:/Users/ben/WorkBuddy/20260328024359/docs/gficp-repo-init-plan-2026-11-07.md`，属仓外历史规划件，仓内不引用；对账结论见 `docs/P0-CLOSEOUT-EVIDENCE.md` §2.3。
 

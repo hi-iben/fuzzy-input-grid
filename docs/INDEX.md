@@ -45,7 +45,7 @@ tags: [索引, K2, 资产台账, docs]
 | 22 | `design/asset-pointer-inventory.md` | GFICP 真值源指针全量台账（12 处路径字面；A 类 6 处已按 D6 标注契约换版） | reference / active |
 | 23 | `design/pc-ui-primary-scheme.md` | PC 端九宫格**主位与方案组规格**（M-09）：3 列 × N 行、轴向定向 R1–R3、量化三档、主备语义、公理映射；`pc-ui/1.0` 增补规格 | spec / active |
 | 24 | `technical-debt.md` | 项目侧**技术债务唯一登记处**（TD-01 渲染过程可复现性／TD-02 A 窗产物形态）；含 `work-mgmt` 退役冻结后管理层通道关闭的口径订正 | reference / active |
-| 25 | `design/form2-ui-implementation-plan.md` | 形态②（移动端／小程序）前端 UI **落地实现计划 v0.2.0（边界净化）**：G0–G2 边界内闸门、S0–S4 阶段、外部依赖指针、REQ 验收指针 | spec / draft |
+| 25 | `design/form2-ui-implementation-plan.md` | 形态②（移动端／小程序）前端 UI **落地实现计划 v1.0.0（active）**：三件裁定留痕、G0–G2 闸门全释放、S0–S4 阶段、REQ 验收指针 | spec / active |
 
 ## 二、计数与覆盖
 
