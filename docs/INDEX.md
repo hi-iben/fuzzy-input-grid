@@ -48,7 +48,7 @@ tags: [索引, K2, 资产台账, docs]
 | 25 | `design/form2-ui-implementation-plan.md` | 形态②（移动端／小程序）前端 UI **落地实现计划 v1.3.0（active）**：三件裁定留痕、G0–G2 闸门全释放、S2 工程落 `miniprogram/` 并收口、**§2.2 P 阶段入口闸契约（含不可逆动作清单＝空）**、S0–S4 阶段、REQ 验收指针 | spec / active |
 | 26 | `design/human-out-of-loop-instantiation.md` | **「人退出执行链路」实例化规范 v3.3.0（个人内测 · 入口已冻结）**：一方案一个入口闸、交最终成品；4 项冻结、D3 `scope-excluded`、扫码非闸；订正微信开发者工具已装（Stable 2.02.2609250）、**基础库下限按机器可裁直取 `2.20.0` 并写入工程配置**、S3 验收清单落工作目录、钩子接入 FIG-001；执行偏差与根因见第 27 项 | spec / active |
 | 27 | `design/human-out-of-loop-execution-audit.md` | **执行复盘与审计件**：影响面量化、根因链、已执行纠正机制、**人工介入点台账（剩余 ≤ 1）**；MUST NOT 以报告代替执行 | report / active |
-| 28 | `design/human-out-of-loop-framework.md` | **「人退出执行链路」通用框架（跨项目复用模板）**：三层框架 ＋ P/E/V 阶段契约 ＋ **正向设计优先** ＋ 事件驱动自动执行 ＋ 移植 4 步；缺口与归属唯一真源 | spec / active |
+| 28 | `design/human-out-of-loop-framework.md` | **「人退出执行链路」通用框架（跨项目复用模板）**：三层框架 ＋ P/E/V 阶段契约 ＋ **正向设计优先** ＋ 事件驱动自动执行 ＋ **FR-16／FR-17 不可逆动作走持久化异步审批** ＋ 移植 4 步；缺口与归属唯一真源 | spec / active |
 | 29 | `design/人退出执行链路的 MVP 方案.md` | **系统实现层承重墙（ben 原文）**：持久化审批状态机、不可逆点闸门、`proposal_hash` 版本绑定、不可变快照＋Revalidate、超时 fail-closed、不持等待终端；有不可逆动作者 MUST 采用 | spec / active |
 
 ## 二、计数与覆盖
