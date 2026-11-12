@@ -17,3 +17,5 @@ _archive/20261110-pc-grid-v070/fixtures-pc-grid/_out/
 # 约束：不得忽略 LICENSE / NOTICE / package.json（公开切换期产物，见 3.8）
 # 凭据：上传私钥 / 密钥类文件 MUST NOT 入仓（个人内测亦不使用）
 *.key
+# 微信开发者工具个人配置（含 libVersion 等本地调试设置，随工程打开自动生成，MUST NOT 入仓）
+miniprogram/project.private.config.json

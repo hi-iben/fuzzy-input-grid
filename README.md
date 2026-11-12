@@ -33,7 +33,7 @@ fuzzy-input-grid/
 
 - [docs/INDEX.md](docs/INDEX.md) — `docs/` 全部资产索引（K2 唯一入口）
 - [INSTANCE.md](INSTANCE.md) — 实例化蓝图、真值源落点、待裁定项
-- [docs/design/](docs/design/) — 引擎抽象模型 + 项目概念模型 + [miniprogram-ui-spec.md](docs/design/miniprogram-ui-spec.md)（v0.7.0，四层解耦唯一真源）
+- [docs/design/](docs/design/) — 引擎抽象模型 + 项目概念模型 + [miniprogram-ui-spec.md](docs/design/miniprogram-ui-spec.md)（v0.9.0，四层解耦唯一真源）
 - [docs/design/pc-ui-contract.md](docs/design/pc-ui-contract.md) — `pc-ui/1.0` 唯一规格真值源（32 键、五区块、3 列 × N 行主备结构、`trusted_html` 安全判据）
 - [docs/design/asset-pointer-inventory.md](docs/design/asset-pointer-inventory.md) — 真值源指针全量台账（实测 12 处）
 - [docs/decisions/ADR-002-pc-skill-asset-placement.md](docs/decisions/ADR-002-pc-skill-asset-placement.md) — 形态① 落点与可复现验证夹具决策

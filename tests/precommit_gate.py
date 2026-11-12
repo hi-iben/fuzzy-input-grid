@@ -9,7 +9,7 @@
 形态：
   --mode full   add 前主动调用：跑三道门禁（含快照刷新写盘）→ 写全功能闸账（预跑凭据）
   --hook        pre-commit 钩子调用：只读。校验预跑凭据 + staged 快照陈旧 + 形态②只读回归
-  --post        提交后自检：最近一条提交信息 Conventional + 暂存清空 + HEAD 推进
+  --post        提交后自检：最近一条提交信息 Conventional + 暂存清空
 
 退出码：0 放行／1 拦截／2 环境错（fail-loud，MUST NOT 静默放行）。
 闸账与钩子留痕均落 `.workbuddy/audit/`（`.gitignore` 已排除，不进版本控制）。

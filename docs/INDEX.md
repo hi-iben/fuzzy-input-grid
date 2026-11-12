@@ -39,7 +39,7 @@ tags: [索引, K2, 资产台账, docs]
 | 16 | `research/external/ext-benchmark-fix-retrieval-eval.md` | 存在性裁决节点多维评估 V3 | report（迁移存量） |
 | 17 | `research/external/ext-benchmark-fix-selfsearch.md` | ext-benchmark-fix 框架级狗食自检索 | report（迁移存量） |
 | 18 | `P0-CLOSEOUT-EVIDENCE.md` | P0 闭口复核证据包（lint / 扫描 / 取证 / 核验 / 剩余清单） | report / active |
-| 19 | `design/miniprogram-ui-spec.md` | 前端 UI 可开发规范 **v0.8.0**（形态②小程序规格；四层解耦与 A1–A7 判据已按 `pc-ui/1.0` 修订） | spec / draft |
+| 19 | `design/miniprogram-ui-spec.md` | 前端 UI 可开发规范 **v0.9.0**（形态②小程序规格；四层解耦与 A1–A7 判据已按 `pc-ui/1.0` 修订） | spec / draft |
 | 20 | `decisions/ADR-002-pc-skill-asset-placement.md` | 形态① 落点决策 **v1.1.0**（§五补充条款：D6 留壳换芯、契约换版 `pc-ui/1.0`、指针标注） | decision / accepted |
 | 21 | `design/pc-ui-contract.md` | PC 端九宫格契约 **`pc-ui/1.0`**（32 键、五区块、3 列 × N 行主备结构、`content_form` 形态机检、`trusted_html` 安全判据）；**唯一现行规格真值源** | spec / active |
 | 22 | `design/asset-pointer-inventory.md` | GFICP 真值源指针全量台账（12 处路径字面；A 类 6 处已按 D6 标注契约换版） | reference / active |
