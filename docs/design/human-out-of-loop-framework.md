@@ -6,7 +6,7 @@ asset_class: doc
 domain: process-governance
 status: active
 level: v1.0
-version: 1.0.0
+version: 1.1.0
 language: zh-CN
 owner: ben
 updated_at: 2026-11-12
@@ -29,7 +29,7 @@ tags: [人机边界, 阶段契约, 正向设计, 事件驱动, 通用框架, 跨
 
 **量化判据**：一个方案的人工介入数 ＝ 入口 1 ＋ 终点 1 ＝ **2**；出现第 3 次即为偏差，须按 §五归口。
 
-> **条款标识**：本框架的规范性条款以 `FR-01`～`FR-15` 标识（稳定、可追溯、可被机检引用）；叙述性段落不带 ID。
+> **条款标识**：本框架的规范性条款以 `FR-01`～`FR-16` 标识（稳定、可追溯、可被机检引用）；叙述性段落不带 ID。
 
 ## 二、阶段契约（P / E / V，三段不得同步）
 
@@ -77,6 +77,7 @@ tags: [人机边界, 阶段契约, 正向设计, 事件驱动, 通用框架, 跨
 2. **FR-13 · 一次性授权替代逐轮发令**：入口授权含范围、有效期与撤销条件并留痕；授权范围内的机器可裁动作不再回问。
 3. **FR-14 · 人工闸＝白名单**：四项之外 MUST NOT 增设审批点；触发即停止并附理由呈报。
 4. **FR-15 · 留痕分流**：钩子与闸留痕落不入版本控制路径，全功能闸账可随仓入库，避免自净成环。
+5. **FR-16 · 不可逆动作走持久化审批，不同步等待人**：项目存在不可逆动作时，MUST 采用持久化审批承重墙（写 Proposal → `awaiting_approval` → 释放 worker → 异步决策 → Revalidate → 幂等提交 → `executed`），持指针 `docs/design/人退出执行链路的 MVP 方案.md`；MUST NOT 以同步等待人、弹窗确认或口头确认承载不可逆动作，否则即退化为「人肉卡点」。
 
 ## 六、跨项目复用（移植 4 步，无需改用户级法层）
 
@@ -89,7 +90,7 @@ tags: [人机边界, 阶段契约, 正向设计, 事件驱动, 通用框架, 跨
 
 **复用边界**：框架提供判据与结构，**不提供任何项目的领域契约**；项目真值源仍各归各仓。跨项目共享的闸模板不携带项目字段，仅携带机制。
 
-**参考实例**：形态②＝`docs/design/human-out-of-loop-instantiation.md`（实例化规范）、`docs/design/human-out-of-loop-execution-audit.md`（执行复盘与缺口清单）、`docs/design/form2-ui-implementation-plan.md`（P 阶段产物与阶段映射）。
+**参考实例**：形态②＝`docs/design/human-out-of-loop-instantiation.md`（实例化规范）、`docs/design/human-out-of-loop-execution-audit.md`（执行复盘与缺口清单）、`docs/design/form2-ui-implementation-plan.md`（P 阶段产物与阶段映射）、`docs/design/人退出执行链路的 MVP 方案.md`（系统实现层承重墙，FR-16 的引用源）。
 
 ## 七、缺口与归属（建议要么当次落地，要么当次显式标为非主线）
 
