@@ -6,10 +6,10 @@ asset_class: doc
 domain: process-governance
 status: active
 level: v1.0
-version: 1.0.0
+version: 1.0.1
 language: zh-CN
 owner: ben
-updated_at: 2026-11-12
+updated_at: 2026-11-13
 tags: [执行复盘, 根因溯源, 影响面, 人工介入点, 偏差纠正, 形态②]
 ---
 
@@ -84,3 +84,9 @@ tags: [执行复盘, 根因溯源, 影响面, 人工介入点, 偏差纠正, 形
 本件记录**执行事实**；**未收口缺口与归属的唯一真源＝`docs/design/human-out-of-loop-framework.md` §七**，本件不重复列举，避免双源漂移。
 
 本轮审计新发现、并已并入框架 §七 的缺口：WXML 层「仅复制按钮」缺组件级正向设计（仅靠机检拦）、`libVersion` 公共与开发者工具私有配置优先级未定义、「剩余人工项 ≤ 1」缺可机检判据、同仓双窗并发写入无归因规则；TD-01 存量债务、AppSecret 轮换、`wechatide-skill/` 纳管按非主线登记，不阻塞形态②交付。
+
+## 九、B 窗接手订正（2026-11-13）
+
+- **现场事实（ben 提供）**：已在手机打开开发版小程序并开启 vConsole，V 阶段扫码／编译预览／开发版启动环节已完成。按 FR-04（V 只有一次）、FR-08（扫码＝凭证注入）、FR-17（只计阻塞性介入），**剩余人工动作仍为 V 阶段 1 次**（真机 4 项测试 ＋ 一次最终裁决），A 窗结论不变；FR-04 要求一次动作内的逐项测试 MUST NOT 拆成多轮确认。
+- **事实订正（B 窗前版错误）**：前版 `s3-acceptance.md` 断言「`project.config.json` 不含 `libVersion`、工具不读取该位置、MUST NOT 回写」**错误，已作废**。该结论由「public 当时无此字段」推断而来，未查字段规则。权威口径＝wechatide-skill `skills/project-config/SKILL.md`（改基础库写 common；private 同名字段覆盖 common；不生效时先查 private）与 `references/project-config-fields.md` L55。A 窗 `e9df376` 把 `2.20.0` 写入 public **位置正确**，但 `project.private.config.json` 的 `3.18.0` 覆盖使其当前未生效；已在 S3 清单登记现场生效值与「逐档前先下调起点」处置。
+- **边界**：框架 §七 缺口 #3 按 §七 L108「不得在 E 阶段顺手做」保持未收口，须另立 P 阶段契约；本轮只订正陈述与登记现场事实，**不实施工程收口、不改本机私有配置**。真机 4 项结果、最低通过档位与最终裁决属 V 阶段人工保留项，MUST NOT 由机器编造或代跑。
