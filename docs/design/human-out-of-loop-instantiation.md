@@ -194,6 +194,7 @@ tags: [人机边界, 执行链路, 入口人工闸, 入口冻结, 个人内测, 
 | `docs/design/miniprogram-ui-spec.md` §七 / §九 | 可接入能力 ≠ 可见按钮；D3 云端 AI 来源在**总规划**中仍待裁定，本方案实例标 `scope-excluded` |
 | `docs/technical-debt.md` | 审计置信度边界与 TD-01 留痕要求；物理归档等人工闸保留项 |
 | `docs/design/human-out-of-loop-execution-audit.md` | 执行事实留痕：影响面量化、根因链、已执行纠正机制、人工介入点台账（剩余 ≤ 1） |
+| `docs/design/human-out-of-loop-framework.md` | **通用层框架**（跨项目复用模板）：三层框架 ＋ P/E/V 阶段契约 ＋ 正向设计优先 ＋ 事件驱动 ＋ 移植 4 步；缺口与归属唯一真源 |
 | `local-git-toolchain/references/tools/toolchain-spec.md` ＋ 安装登记台账 `FIG-001` | 钩子三要求／双闸序列／预跑强制；本仓已接入为绑定实例（负向实证 2026-11-12 通过），提交事件驱动自动执行且闸日志不入库 |
 
 **判定清单（供人做事后抽查，MUST NOT 用作提交前人工审批表）**：

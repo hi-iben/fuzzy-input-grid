@@ -48,11 +48,12 @@ tags: [索引, K2, 资产台账, docs]
 | 25 | `design/form2-ui-implementation-plan.md` | 形态②（移动端／小程序）前端 UI **落地实现计划 v1.1.0（active）**：三件裁定留痕、G0–G2 闸门全释放、S2 工程落 `miniprogram/` 并收口、S0–S4 阶段、REQ 验收指针 | spec / active |
 | 26 | `design/human-out-of-loop-instantiation.md` | **「人退出执行链路」实例化规范 v3.3.0（个人内测 · 入口已冻结）**：一方案一个入口闸、交最终成品；4 项冻结、D3 `scope-excluded`、扫码非闸；订正微信开发者工具已装（Stable 2.02.2609250）、**基础库下限按机器可裁直取 `2.20.0` 并写入工程配置**、S3 验收清单落工作目录、钩子接入 FIG-001；执行偏差与根因见第 27 项 | spec / active |
 | 27 | `design/human-out-of-loop-execution-audit.md` | **执行复盘与审计件**：影响面量化、根因链、已执行纠正机制、**人工介入点台账（剩余 ≤ 1）**；MUST NOT 以报告代替执行 | report / active |
+| 28 | `design/human-out-of-loop-framework.md` | **「人退出执行链路」通用框架（跨项目复用模板）**：三层框架 ＋ P/E/V 阶段契约 ＋ **正向设计优先** ＋ 事件驱动自动执行 ＋ 移植 4 步；缺口与归属唯一真源 | spec / active |
 
 ## 二、计数与覆盖
 
-- 登记条目：**27**；`docs/` 下 `.md` 资产：**27**（含本索引）。
-- 判据：`find docs -type f -name "*.md" | wc -l` = 27，索引条目数 ≥ 27，K2 通过；机检见 `tests/lint_docs.py` L03 与 `tests/verify_pc_ui.py`（A1–A7 双轨）。
+- 登记条目：**28**；`docs/` 下 `.md` 资产：**28**（含本索引）。
+- 判据：`find docs -type f -name "*.md" | wc -l` = 28，索引条目数 ≥ 28，K2 通过；机检见 `tests/lint_docs.py` L03 与 `tests/verify_pc_ui.py`（A1–A7 双轨）。
 - `pc-grid/1.0` 规格与 12 键切片资产已整体移入 `_archive/20261110-pc-grid-v070/`（标 `superseded`），**不属于本索引管辖范围**；`tests/` 下验证与证据资产由 `tests/INDEX.md` 独立登记。第 21 项为替换登记，非新增计数。
 - 第 19 项为 2026-11-10 UI 规范新增补登；K0 准入闸对目标目录 `design/` 报「无索引归属」属启发式误报（仅扫同级目录，未识别上级本索引），按单一事实源纪律**补登本台账，MUST NOT 新建 `design/INDEX.md` 造成双源**。
 - 第 6–9 项为 **P2 触发的 K2 增量补登**（四份合规文档）；第 18 项为 P0 复核阶段新增资产的补登，均非回改错误。

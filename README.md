@@ -18,9 +18,9 @@ fuzzy-input-grid/
 ├── INSTANCE.md              实例化蓝图（PFA）+ 闭口状态
 ├── README.md / CHANGELOG.md / CONTRIBUTING.md / NOTICE / package.json
 ├── docs/
-│   ├── INDEX.md             K2 资产索引（docs/ 唯一入口，27 条）
+│   ├── INDEX.md             K2 资产索引（docs/ 唯一入口，28 条）
 │   ├── decisions/           ADR-001 许可姿态 + ADR-002 形态①落点决策
-│   ├── design/              引擎抽象模型 + 概念模型 + 小程序 UI 规范 + pc-ui 契约 + 指针台账 + 人机边界实例化 + 执行复盘审计
+│   ├── design/              引擎抽象模型 + 概念模型 + 小程序 UI 规范 + pc-ui 契约 + 指针台账 + 人机边界框架/实例化/审计
 │   ├── research/            对标评估、工作区史、external/ 历程档案
 │   └── compliance/          小程序合规四份文档（已落位，均为 draft）
 ├── engine/                  引擎真值源指针（本目录仅持指针，不含实现）
