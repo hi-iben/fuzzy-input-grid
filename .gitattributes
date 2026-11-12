@@ -22,3 +22,9 @@
 *.pak binary
 *.dll binary
 *.exe binary
+
+# 证据文件编码例外（B 窗 2026-11-12 订正）
+# tests/platform-lint-output.txt 与 tests/evidence/s10-original-failure.txt 原为
+# UTF-16 LE（PowerShell 重定向所致），曾被 git 判为 -text/binary：EOL 治理未覆盖、
+# git diff 不可见、不可机读比对。本轮已转 UTF-8 无 BOM + LF，归入
+# `* text=auto eol=lf` 统一治理；原始字节由 git HEAD 保全，索引待下次 add 归一。
