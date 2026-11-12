@@ -4,6 +4,7 @@
   "description": "形态②九宫格前端 UI（gfig-ui/2.0）；个人内测：本地样例联调，不接云端、不提审、不发布",
   "appid": "wxf8cafcbd1b29d45e",
   "compileType": "miniprogram",
+  "libVersion": "2.20.0",
   "setting": {
     "urlCheck": false,
     "es6": false,
