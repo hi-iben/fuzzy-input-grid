@@ -1,0 +1,29 @@
+<view class="ui-root">
+  <view class="ui-gesture"
+        bindtouchstart="onTouchStart"
+        bindtouchmove="onTouchMove"
+        bindtouchend="onTouchEnd">
+    <swiper vertical current="{{primaryIndex}}" disable-touch duration="180"
+            bindchange="onPrimaryChange">
+      <swiper-item wx:for="{{primaries}}" wx:key="id">
+        <swiper current="{{slotIndex}}" disable-touch duration="180"
+                bindchange="onSlotChange">
+          <swiper-item wx:for="{{item.slots}}" wx:key="id" wx:for-item="cell">
+            <view class="ui-card">
+              <view class="ui-card__head">
+                <text>{{cell.label}} · 完整原文</text>
+                <text>P{{primaryIndex + 1}} ／ {{slotIndex === 0 ? '备选左' : (slotIndex === 1 ? '主结果' : '备选右')}}</text>
+              </view>
+              <scroll-view scroll-y class="ui-card__body">
+                <text user-select class="ui-card__text">{{cell.full_input}}</text>
+              </scroll-view>
+              <view class="ui-card__foot" catchtouchmove="noop">
+                <button bindtap="onCopy">复制当前内容</button>
+              </view>
+            </view>
+          </swiper-item>
+        </swiper>
+      </swiper-item>
+    </swiper>
+  </view>
+</view>

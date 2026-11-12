@@ -34,6 +34,7 @@ tags: [验证资产, A1-A7, 证据锚, 单向派生, 口径声明]
 | 11 | `tests/evidence/s10-original-failure.txt` | S10 原始失败输出与修正 diff（P-08 补证） | 证据 |
 | 12–17 | `tests/fixtures/gficp-*.html`（6 份） | 硬编码 HTML 成品页＝**结构逆向来源 / 规划与实现参考**；不进运行时链路 | 存量 |
 | 18 | `tests/fixtures/gficp-dashiju-vars.json` | 30 键变量数据模型（契约 32 键的实例值来源） | 存量 |
+| 19 | `tests/verify_form2_ui.py` | **形态②独立验收**（`gfig-ui/2.0`；Node 驱动真实 JS 模块验证 REQ-01～REQ-10 可机检项＋静态契约隔离审查）；MUST NOT 用形态① `verify_pc_ui.py` 代判 | 可执行 |
 
 > fixtures 计数口径：**6 份 HTML + 1 份 JSON = 7 个文件**。
 
@@ -64,16 +65,18 @@ tags: [验证资产, A1-A7, 证据锚, 单向派生, 口径声明]
 | 仓内 `tests/lint_docs.py` | RC=0 / **0 ERROR / 0 WARN**（含 14 份存量显式豁免） |
 | 平台 `doc-md-governance/scripts/lint.py` | RC=0 / **0 ERROR / 18 WARN**（**37 份 md**；M-08 执行前基线 31 份） |
 | Skill 内部 `verify.py` | 12/12 PASS，**仅作自检，不代判仓内 A1–A7** |
-| 仓内验收 | `verify_pc_ui.py`：R-FAIL=5（定性 5）、U-FAIL=0、RC=0 |
+| 仓内验收（形态①） | `verify_pc_ui.py`：R-FAIL=5（定性 5）、U-FAIL=0、RC=0 |
+| 仓内验收（形态②） | `verify_form2_ui.py`：F2-FAIL=0、RC=0（REQ-01～REQ-10 可机检项；设备侧 4 项属 S3 待验，MUST NOT 冒充全量通过） |
 
-三者口径不同，MUST NOT 混称「全仓 0 WARN」。
+三者口径不同，MUST NOT 混称「全仓 0 WARN」；形态①／形态② 契约不同，MUST NOT 互相代判。
 
 ## 四、复跑命令
 
 ```powershell
 cd D:\03_Softwares\Portable\fuzzy-input-grid
 $env:PYTHONUTF8='1'
-python tests/verify_pc_ui.py          # A1-A7 双轨；期望 R定性5 / U 11/11 / RC=0
+python tests/verify_pc_ui.py          # 形态① A1-A7 双轨；期望 R定性5 / U 11/11 / RC=0
+python tests/verify_form2_ui.py       # 形态② REQ 可机检；期望 F2-FAIL=0 / RC=0
 python tests/lint_docs.py --snapshot  # 仓内 lint；期望 0 ERROR / 0 WARN
 $md = (Get-ChildItem -Recurse -File -Filter *.md | ? FullName -notmatch '\\.git\\|\\.workbuddy\\').FullName
 python C:\Users\ben\.workbuddy\skills\doc-md-governance\scripts\lint.py --profile auto $md

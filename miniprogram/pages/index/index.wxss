@@ -1,0 +1,7 @@
+.ui-root { height: 100vh; }
+.ui-gesture { height: 100%; }
+.ui-gesture swiper { height: 100%; }
+.ui-card { height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
+.ui-card__head, .ui-card__foot { flex: none; }
+.ui-card__body { flex: 1; min-height: 0; }
+.ui-card__text { display: block; word-break: break-all; }

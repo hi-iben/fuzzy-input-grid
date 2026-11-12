@@ -1,0 +1,13 @@
+{
+  "miniprogramRoot": "./",
+  "projectname": "模糊输入消歧器",
+  "description": "形态②九宫格前端 UI（gfig-ui/2.0）；个人内测：本地样例联调，不接云端、不提审、不发布",
+  "appid": "wxf8cafcbd1b29d45e",
+  "compileType": "miniprogram",
+  "setting": {
+    "urlCheck": false,
+    "es6": false,
+    "postcss": false,
+    "minified": false
+  }
+}

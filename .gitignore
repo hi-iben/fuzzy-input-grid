@@ -15,3 +15,5 @@ drafts/
 # 已归档资产内的运行时产物（pc-grid/1.0 切片夹具现位于 _archive/20261110-pc-grid-v070/）
 _archive/20261110-pc-grid-v070/fixtures-pc-grid/_out/
 # 约束：不得忽略 LICENSE / NOTICE / package.json（公开切换期产物，见 3.8）
+# 凭据：上传私钥 / 密钥类文件 MUST NOT 入仓（个人内测亦不使用）
+*.key

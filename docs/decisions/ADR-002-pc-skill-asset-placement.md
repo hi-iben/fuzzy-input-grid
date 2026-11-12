@@ -89,7 +89,7 @@ tags: [ADR, 真值源, 四层解耦, 垂直切片, 形态①, D6]
 
 ## 四、引用关系（v1.0.0 历史）
 
-- 上位：`docs/design/miniprogram-ui-spec.md` §1.9（四层解耦，唯一真源）、`engine/README.md`（真值源指针）、`CONTRIBUTING.md`（Gate 归人类）。
+- 上位：`docs/design/miniprogram-ui-spec.md` §1.9（四层解耦，唯一真源）、`engine/README.md`（真值源指针）、`CONTRIBUTING.md`（提交门禁与事件驱动自动提交口径）。
 - 下位（v1.0.0 时点）：`docs/design/pc-grid-contract.md`（已归档）、`docs/design/asset-pointer-inventory.md`（指针台账）、`tests/INDEX.md`（验证资产台账）。
 - 同类互引：`docs/decisions/ADR-001-license-posture.md`（决策档格式）。
 

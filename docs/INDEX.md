@@ -45,12 +45,13 @@ tags: [索引, K2, 资产台账, docs]
 | 22 | `design/asset-pointer-inventory.md` | GFICP 真值源指针全量台账（12 处路径字面；A 类 6 处已按 D6 标注契约换版） | reference / active |
 | 23 | `design/pc-ui-primary-scheme.md` | PC 端九宫格**主位与方案组规格**（M-09）：3 列 × N 行、轴向定向 R1–R3、量化三档、主备语义、公理映射；`pc-ui/1.0` 增补规格 | spec / active |
 | 24 | `technical-debt.md` | 项目侧**技术债务唯一登记处**（TD-01 渲染过程可复现性／TD-02 A 窗产物形态）；含 `work-mgmt` 退役冻结后管理层通道关闭的口径订正 | reference / active |
-| 25 | `design/form2-ui-implementation-plan.md` | 形态②（移动端／小程序）前端 UI **落地实现计划 v1.0.0（active）**：三件裁定留痕、G0–G2 闸门全释放、S0–S4 阶段、REQ 验收指针 | spec / active |
+| 25 | `design/form2-ui-implementation-plan.md` | 形态②（移动端／小程序）前端 UI **落地实现计划 v1.1.0（active）**：三件裁定留痕、G0–G2 闸门全释放、S2 工程落 `miniprogram/` 并收口、S0–S4 阶段、REQ 验收指针 | spec / active |
+| 26 | `design/human-out-of-loop-instantiation.md` | **「人退出执行链路」实例化规范 v3.1.0（个人内测 · 入口已冻结）**：一方案一个入口闸、交最终成品；4 项一次冻结（AppID 已给／基础库待实测／D3 `scope-excluded`／S2·S3 授权自动跑）；扫码非闸、凭据边界与流程框架 | spec / active |
 
 ## 二、计数与覆盖
 
-- 登记条目：**25**；`docs/` 下 `.md` 资产：**25**（含本索引）。
-- 判据：`find docs -type f -name "*.md" | wc -l` = 25，索引条目数 ≥ 25，K2 通过；机检见 `tests/lint_docs.py` L03 与 `tests/verify_pc_ui.py`（A1–A7 双轨）。
+- 登记条目：**26**；`docs/` 下 `.md` 资产：**26**（含本索引）。
+- 判据：`find docs -type f -name "*.md" | wc -l` = 26，索引条目数 ≥ 26，K2 通过；机检见 `tests/lint_docs.py` L03 与 `tests/verify_pc_ui.py`（A1–A7 双轨）。
 - `pc-grid/1.0` 规格与 12 键切片资产已整体移入 `_archive/20261110-pc-grid-v070/`（标 `superseded`），**不属于本索引管辖范围**；`tests/` 下验证与证据资产由 `tests/INDEX.md` 独立登记。第 21 项为替换登记，非新增计数。
 - 第 19 项为 2026-11-10 UI 规范新增补登；K0 准入闸对目标目录 `design/` 报「无索引归属」属启发式误报（仅扫同级目录，未识别上级本索引），按单一事实源纪律**补登本台账，MUST NOT 新建 `design/INDEX.md` 造成双源**。
 - 第 6–9 项为 **P2 触发的 K2 增量补登**（四份合规文档）；第 18 项为 P0 复核阶段新增资产的补登，均非回改错误。
