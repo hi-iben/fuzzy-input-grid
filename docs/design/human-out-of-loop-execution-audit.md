@@ -6,7 +6,7 @@ asset_class: doc
 domain: process-governance
 status: active
 level: v1.0
-version: 1.0.2
+version: 1.0.3
 language: zh-CN
 owner: ben
 updated_at: 2026-11-13
@@ -91,3 +91,4 @@ tags: [执行复盘, 根因溯源, 影响面, 人工介入点, 偏差纠正, 形
 - **事实订正（B 窗前版错误）**：前版 `s3-acceptance.md` 断言「`project.config.json` 不含 `libVersion`、工具不读取该位置、MUST NOT 回写」**错误，已作废**。该结论由「public 当时无此字段」推断而来，未查字段规则。权威口径＝wechatide-skill `skills/project-config/SKILL.md`（改基础库写 common；private 同名字段覆盖 common；不生效时先查 private）与 `references/project-config-fields.md` L55。A 窗 `e9df376` 把 `2.20.0` 写入 public **位置正确**，但 `project.private.config.json` 的 `3.18.0` 覆盖使其当前未生效；已在 S3 清单登记现场生效值与「逐档前先下调起点」处置。
 - **边界**：框架 §七 缺口 #3 按 §七 L108「不得在 E 阶段顺手做」保持未收口，须另立 P 阶段契约；本轮只订正陈述与登记现场事实，**不实施工程收口、不改本机私有配置**。真机 4 项结果、最低通过档位与最终裁决属 V 阶段人工保留项，MUST NOT 由机器编造或代跑。
 - **档位清单与日志扫描（2026-11-13 补）**：本机 `WeappVendor/cfg.json` 的 `libs`／`notGrayList` 无 `2.20.0`、亦无 `2.20.0.wxvpkg` ⇒ A 窗写入 public 的 `2.20.0` 虽位置正确但**档位值本身无效**，须在 V 阶段改为选定值；本机可选最低 `2.23.4`（非灰度，0.01%），`3.17.6` 为非灰度主流档（63.35%）。主进程日志 11-13 共 2,103 行／ERROR 80，归类为插件 manifest(47)、云控制台插件(30)、档位配置刷新(1)、编译子进程退出(2)，**无小程序业务级异常、无编译失败**；DevTools Console/Network 缓冲区未落盘且 `wechatide` CLI 本会话不可用，4 项判据 MUST NOT 由日志扫描代填。客观证据与取值口径已落 S3 清单 §5（工作目录，不进仓）。
+- **V 阶段一次裁定与收口（2026-11-13）**：ben 给出 7 步执行清单并一次裁定 `libVersion` 取 `3.17.6`（判据由「最低通过档位」改述为「选用档位＋理由」）、最终决定「**做**」；真机 4 项与 REQ-04/05 由 ben 现场确认为通过，机器未代判、未编造。机器侧把 public／private 两份 `libVersion` 由无效 `2.20.0`／现场 `3.16.3` 统一为 `3.17.6`（private 原值备份于 `.workbuddy/audit/`，可逆），JSON 校验通过。补充证据：`exthost/` 目录为 IDE 扩展宿主／插件日志（小程序运行时关键词命中 0），不能佐证 4 项；`tests/verify_form2_ui.py` **早已包含** REQ-02 结构与 REQ-07 网络静态扫描，实跑 `F2-FAIL=0 RC=0`，故「静态扫描没做」的评估不成立，但脚本自述 `DEVICE-SIDE PENDING`，静态 MUST NOT 等同运行时；`miniprogram-automator` 属新依赖且 `wechatide` CLI 不可用，按框架 §七 L108 不在 V 阶段顺手引入。四栏回填与证据分层见 S3 清单 §5／§6。
