@@ -1,0 +1,24 @@
+# 根因治理：文本文件换行符统一 LF
+# 依据 local-git-toolchain 纯净规则 text-eol-normalization（advisory 第 10 条）
+# .gitattributes 优先级高于 core.autocrlf，故无需改动本地 git config
+* text=auto eol=lf
+
+# Windows 批处理 MUST 显式例外 CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# 二进制 MUST NOT 标 eol=lf（损坏风险）
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.7z binary
+*.gz binary
+*.asar binary
+*.pak binary
+*.dll binary
+*.exe binary
