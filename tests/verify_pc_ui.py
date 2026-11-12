@@ -37,6 +37,20 @@ def strip_comments(t):
     return re.sub(r"<!--.*?-->", "", t, flags=re.DOTALL)
 
 
+CLASS_ATTR_RE = re.compile(r'class="([^"]*)"')
+
+
+def class_tokens(tag):
+    """无序 class 判定：按 token 集合判断，MUST NOT 依赖书写顺序。"""
+    return tag.split()
+
+
+def shuffle_class_tokens(tpl):
+    """把每个 class 属性的 token 顺序整体逆序，供无序匹配回归使用。"""
+    return CLASS_ATTR_RE.sub(
+        lambda m: 'class="' + " ".join(reversed(class_tokens(m.group(1)))) + '"', tpl)
+
+
 def rec(track, aid, name, ok, detail, verdict=""):
     rows.append((track, aid, name, bool(ok), detail or "", verdict))
 
@@ -80,7 +94,9 @@ def main(skill_dir):
                     ["C_A1", "C_B1", "RAW_INPUT", "GUIDE_TABLE"]))
     rec("R", "A2", "模板 12 键、无旧 5 区块、无旧 38 键、零成品内容", r_a2,
         "实测模板活占位符 %d 个；区块数=%d；含 GUIDE_TABLE=%s" % (
-            len(tpl_ph), len(re.findall(r'class="section', tpl_text)),
+            len(tpl_ph),
+            sum(1 for m in CLASS_ATTR_RE.finditer(tpl_text)
+                if "section" in class_tokens(m.group(1))),
             "{{GUIDE_TABLE}}" in tpl_text),
         "判据需修订（M-03 裁定：判据对象已换版，非实现需返工）" if not r_a2 else "")
 
@@ -220,24 +236,34 @@ def main(skill_dir):
     # ---------- M-09 增补：3 列 × N 行 / 主备结构 / 第 4 列恒隐 ----------
     grid_meta = contract.get("grid", {})
     try:
-        vis_map = {}
-        for size in ("6", "9", "12"):
+        CELL_DIV_RE = re.compile(
+            r'<div\b[^>]*?class="([^"]*)"[^>]*>\s*'
+            r'<div\b[^>]*?class="([^"]*)"[^>]*>([A-D]\d)</div>')
+        tpl_shuffled = shuffle_class_tokens(tpl_text)
+
+        def visible_cells(template, size):
             dd = dict(example_data)
             dd["GRID_SIZE_CLASS"] = size
-            hh = rmod.render(tpl_text, dd)[0]
+            hh = rmod.render(template, dd)[0]
             vis = []
-            for m in re.finditer(
-                    r'<div class="(grid-cell[^"]*)"[^>]*>\s*<div class="cell-label">([A-D]\d)</div>',
-                    hh):
-                cls = m.group(1).split()
+            for m in CELL_DIV_RE.finditer(hh):
+                cls = class_tokens(m.group(1))
+                if ("grid-cell" not in cls
+                        or "cell-label" not in class_tokens(m.group(2))):
+                    continue
                 if "col-4" in cls:
                     continue
                 if "r-C" in cls and size == "6":
                     continue
                 if "r-D" in cls and size in ("6", "9"):
                     continue
-                vis.append("C_" + m.group(2))
-            vis_map[size] = vis
+                vis.append("C_" + m.group(3))
+            return vis
+
+        vis_map = {s: visible_cells(tpl_text, s) for s in ("6", "9", "12")}
+        # 无序匹配回归：把模板所有 class token 逆序后，可见格集合 MUST 完全一致
+        vis_map_shuffled = {s: visible_cells(tpl_shuffled, s) for s in ("6", "9", "12")}
+        order_ok = vis_map == vis_map_shuffled
         cbm = grid_meta.get("cells_by_size", {})
         pbm = grid_meta.get("primary_cells_by_size", {})
         sbm = grid_meta.get("secondary_cells_by_size", {})
@@ -262,33 +288,47 @@ def main(skill_dir):
                    and len(grid_meta.get("axis_rules", {})) == 3)
         gen_ok = "只生成当前 size 的可见行" in contract.get("grid", {}).get(
             "generation_scope", "")
-        u8 = cells_ok and pri_ok and cnt_ok and cols_ok and no4_ok and axis_ok and gen_ok
+        u8 = (cells_ok and pri_ok and cnt_ok and cols_ok and no4_ok
+              and axis_ok and gen_ok and order_ok)
         u8_detail = ("可见格数 6/9/12=%s；与契约 cells_by_size 一致=%s；主备集合=%s；"
                      "主+备=3×行数=%s；三档均 3 列=%s；第 4 列无残留（键已删非 reserved）=%s；"
-                     "轴向定向 R1-R3=%s；生成范围=只生成可见行=%s"
+                     "轴向定向 R1-R3=%s；生成范围=只生成可见行=%s；"
+                     "class token 全量逆序后格集合不变=%s（逆序格数=%s）"
                      % ({s: len(vis_map[s]) for s in vis_map}, cells_ok, pri_ok,
-                        cnt_ok, cols_ok, no4_ok, axis_ok, gen_ok))
+                        cnt_ok, cols_ok, no4_ok, axis_ok, gen_ok, order_ok,
+                        {s: len(vis_map_shuffled[s]) for s in vis_map_shuffled}))
     except Exception as e:  # noqa: BLE001
         u8, u8_detail = False, "%s: %s" % (type(e).__name__, e)
     rec("U", "U8", "M-09：3 列 × N 行、size↔行数映射、主备集合、第 4 列无残留、轴向定向", u8, u8_detail)
 
     # ---------- 分层判据：运行时 Skill 不含设计时/过程性内容 ----------
-    design_marks = ["M-04", "M-09 纠偏", "订正", "纠偏", "实测依据", "离群",
-                    "公理", "推导", "R1", "R2", "R3", "理由：", "字节",
-                    "修正前", "基准纠偏", "沿革", "考证"]
+    design_marks = ["M-04", "M-09 纠偏", "订正", "纠偏", "修订", "更正", "修正",
+                    "实测依据", "离群", "公理", "推导", "R1", "R2", "R3",
+                    "理由：", "字节", "修正前", "基准纠偏", "沿革", "考证"]
+    # 契约固定的产品文案含近义黑名单词，属合理豁免（非设计时痕迹）；
+    # 豁免后仍保留「修正」裸词检测，MUST NOT 因怕误伤而删掉该词条。
+    design_mark_exemptions = ["修正建议", "修正文本"]
     skill_marks = ["五区块", "3 列 × N 行", "主位",
                    "双语境红线", "零交互约束", "渲染产物边界护栏"]
     contract_marks_ok = (len(keys) == 32
                          and bool(contract.get("trusted_html"))
                          and "32 个占位符键" in skill_text)
-    hits = sorted({m for m in design_marks if m in skill_text})
+    probe = skill_text
+    for phrase in design_mark_exemptions:
+        probe = probe.replace(phrase, "")
+    hits = sorted({m for m in design_marks if m in probe})
     miss_skill = [m for m in skill_marks if m not in skill_text]
     miss_contract = [] if contract_marks_ok else [
         "契约键数=32 / trusted_html 非空 / SKILL.md 含「32 个占位符键」"]
-    u9 = (not hits and not miss_skill and not miss_contract)
+    # 黑名单自校验：三个近义词探针 MUST 全部命中，防止后续被静默删词削弱
+    probe_marks = ["M-11 修订", "内容更正", "条文修正"]
+    near_miss = [p for p in probe_marks if not any(m in p for m in design_marks)]
+    u9 = (not hits and not miss_skill and not miss_contract and not near_miss)
     rec("U", "U9", "分层：运行时 Skill 只留身份/触发/流程/结构/机制/契约指针/引用，不含设计时考证",
-        u9, "设计时痕迹命中=%s；SKILL.md 要件缺失=%s；契约要件缺失=%s" % (
-            hits or "∅", miss_skill or "∅", miss_contract or "∅"))
+        u9, "设计时痕迹命中=%s；SKILL.md 要件缺失=%s；契约要件缺失=%s；"
+            "近义词黑名单自校验=%s" % (
+            hits or "∅", miss_skill or "∅", miss_contract or "∅",
+            "PASS" if not near_miss else "FAIL %s" % near_miss))
 
     # ---------- 悬空占位符：sections 每段 ⊆ 顶层占位符 ----------
     sec_ph = [(s.get("id"), p) for s in contract.get("sections", [])
