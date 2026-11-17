@@ -1,52 +1,53 @@
 ---
-title: tests/ 验证与证据资产台账（v0.8.0）
+title: tests/ 验证与证据资产台账（T3 数据路径验收增补）
 id: fig-tests-index
 type: reference
 asset_class: doc
 domain: asset-governance
 status: active
 level: v1.0
-version: 2.0.0
+version: 3.0.0
 language: zh-CN
 owner: ben
-updated_at: 2026-11-10
+updated_at: 2026-11-18
 tags: [验证资产, A1-A7, 证据锚, 单向派生, 口径声明]
 ---
 
 # tests/ 验证与证据资产台账
 
-> **结论前置（v0.8.0 重写）**：本台账登记 `tests/` 下全部验证与证据资产，与 `docs/INDEX.md`（K2，只索引 `docs/` 下 `.md`）**边界互斥**。现行验收＝`tests/verify_pc_ui.py`（A1–A7 双轨）；`pc-grid/1.0` 的 12 键切片资产与 19 项断言已整体归档 `_archive/20261110-pc-grid-v070/`（标 `superseded`），**不在本台账现行范围**。契约唯一真值源＝`docs/design/pc-ui-contract.md`（`pc-ui/1.0`）。
+> **结论前置（v1.0.0，T3 增补）**：本台账登记 `tests/` 下全部验证与证据资产，与 `docs/INDEX.md`（K2，只索引 `docs/` 下 `.md`）**边界互斥**。形态① 现行门禁＝`tests/verify_pc_ui.py` U 轨（`pc-ui/2.0`，U1–U14，RC=0），R 轨仅历史；`pc-grid/1.0`、`pc-ui/1.0` 均 `superseded`。形态② 两套独立验收：**`verify_form2_ui.py`**（REQ 模块/静态）＋ **`verify_form2_data_path.py`**（T3 数据路径 D1–D11），互不代判、MUST NOT 用形态①代判。字段唯一真源＝运行时 `~/.workbuddy/skills/foggy-requirement-disambiguator/contract.json`；仓内 `docs/design/pc-ui-contract.md` 为 `pc-ui/2.0` 规格镜像。
 
 ## 一、现行资产台账
 
 | # | 路径 | 用途 | 性质 |
 |---|---|---|---|
 | 1 | `tests/INDEX.md` | 本台账 | 治理 |
-| 2 | `tests/verify_pc_ui.py` | **仓内独立 A1–A7 验收**（轨道 R 原判据如实报 FAIL + 定性；轨道 U 现行判据） | 可执行 |
-| 3 | `tests/evidence-a1-a7.md` | A1–A7 双轨明细（由 #2 生成，勿手改） | 证据 |
+| 2 | `tests/verify_pc_ui.py` | **仓内独立验收**（轨道 U＝`pc-ui/2.0` 门禁 U1–U14；轨道 R＝原判据历史留痕，不参与 RC） | 可执行 |
+| 3 | `tests/evidence-a1-a7.md` | U 轨 `pc-ui/2.0` 门禁明细 + R 轨历史（由 #2 生成，勿手改） | 证据 |
 | 4 | `tests/lint_docs.py` | 仓内最小 lint（L01–L08，含存量豁免清单） | 可执行 |
 | 5 | `tests/lint-output.snapshot.md` | lint 输出快照（确定性，第三方逐字比对） | 证据 |
 | 6 | `tests/platform-lint-output.txt` | **平台** `doc-md-governance/scripts/lint.py` 全仓 37 份 md 输出（0 ERROR / 18 WARN） | 证据 |
 | 7 | `tests/evidence-pointer-audit.md` | A 类 6 处指针对账 + 三消费方语义比对 | 证据 |
 | 8 | `tests/evidence-manifest.md` | M-08 数字→命令→输出锚清单 + 口径声明 | 证据 |
-| 9 | `tests/evidence/pc-ui-a.html` | U4 产物锚 A（9963 B） | 证据 |
-| 10 | `tests/evidence/pc-ui-b.html` | U4 产物锚 B（9885 B） | 证据 |
+| 9 | `tests/evidence/pc-ui-a.html` | U4 产物锚 A（19,407 B，2.0 重生成） | 证据 |
+| 10 | `tests/evidence/pc-ui-b.html` | U4 产物锚 B（19,390 B，2.0 重生成） | 证据 |
 | 11 | `tests/evidence/s10-original-failure.txt` | S10 原始失败输出与修正 diff（P-08 补证） | 证据 |
 | 12–17 | `tests/fixtures/gficp-*.html`（6 份） | 硬编码 HTML 成品页＝**结构逆向来源 / 规划与实现参考**；不进运行时链路 | 存量 |
-| 18 | `tests/fixtures/gficp-dashiju-vars.json` | 30 键变量数据模型（契约 32 键的实例值来源） | 存量 |
+| 18 | `tests/fixtures/gficp-dashiju-vars.json` | 30 键变量数据模型（历史上源自 `pc-ui/1.0` 的 32 键契约；现仅结构逆向参考，不进运行时链路） | 存量 |
 | 19 | `tests/verify_form2_ui.py` | **形态②独立验收**（`gfig-ui/2.0`；Node 驱动真实 JS 模块验证 REQ-01～REQ-10 可机检项＋静态契约隔离审查）；MUST NOT 用形态① `verify_pc_ui.py` 代判 | 可执行 |
 | 20 | `tests/precommit_gate.py` | **提交前硬闸 FIG-001**（`local-git-toolchain` 契约绑定实例）：`--mode full`／`--hook` 只读／`--post` 自检三形态 | 可执行 |
 | 21 | `tests/hooks/pre-commit` | **pre-commit 薄壳钩子**（随仓版本化，`core.hooksPath=tests/hooks`；只透传闸脚本退出码） | 可执行 |
+| 22 | `tests/verify_form2_data_path.py` | **形态②数据路径独立验收**（T3）：M5/M6/M7/errors/本地云函数，D1–D11；MUST NOT 与 `verify_form2_ui.py` 或形态①互相代判 | 可执行 |
 
 > fixtures 计数口径：**6 份 HTML + 1 份 JSON = 7 个文件**。
 
-## 二、A1–A7 ＋ M-09 验收清单（现行；原判据结果见 `evidence-a1-a7.md` 轨道 R）
+## 二、验收清单（现行 U 轨 `pc-ui/2.0`；原判据见 `evidence-a1-a7.md` 轨道 R，不参与门禁）
 
-| ID | 判据（`pc-ui/1.0`） | 期望 | 取证 |
+| ID | 判据（`pc-ui/2.0`） | 期望 | 取证 |
 |---|---|---|---|
-| A1 | 唯一 `schema_version=pc-ui/1.0`；32 键；`contract.json` 单向派生自规格 | PASS | U1 |
-| A2 | 模板 32 活占位符 == 契约键集合，无成品内容，五区块按基准顺序 | PASS | U2 / U5 |
-| A3 | `--schema` 与契约逐键一致；显隐改由 CSS class 驱动（模板与渲染器无 `COL_4_VISIBLE`） | PASS | U3 |
+| A1 | 唯一 `schema_version=pc-ui/2.0`；33 键（含 `FALLBACK_OPTIONS`）；字段真源=`runtime` | PASS | U1 |
+| A2 | 模板 33 活占位符 == 契约键集，含 `FALLBACK_OPTIONS`，五区块按基准顺序 | PASS | U2 / U5 |
+| A3 | `--schema` 与运行时 33 键逐字一致；显隐由 CSS class 驱动 | PASS | U3 |
 | A4 | 同一模板换数据 → 输出改变，差异仅落被改占位符位 | PASS | U4 + 产物锚 |
 | A4′ | 同一数据换模板 → 输出改变 | PASS | U11 + 变体模板 `tests/templates/pc-ui-variant.html`；产物锚 `tests/evidence/pc-ui-a-variant.html` |
 | A5 | 流程指向新契约；三消费方语义比对完成 | PASS | U5 + `evidence-pointer-audit.md` |
@@ -56,9 +57,12 @@ tags: [验证资产, A1-A7, 证据锚, 单向派生, 口径声明]
 | **A10** | **无悬空占位符：`sections` 每段占位符 ⊆ 顶层键集合，且顶层键均被 sections 或元信息覆盖** | PASS | U10 |
 | **A11（A4′）** | **同数据换模板 → 输出随之改变** | PASS | U11 |
 | **A12（形态机检）** | 运行时渲染器按 `content_form` 前置校验：格位成品文本／兜底分节正文／诊断量化措辞与依据标记／风险分行／输入忠实，违反 `RC=2` | PASS | 技能 `verify.py` S12 负向 2/2 被拒 ＋ 仓内 U4/U7 负例已合规 |
-| **A9（分层）** | **运行时 Skill 只留身份/触发/流程/结构/机制/契约指针/引用，不含设计时考证（M-04/M-09 订正、基准选取理由、公理推导、字数统计、版本演进）** | PASS | U9 |
+| **A9（分层）** | **运行时 Skill 只留身份/流程/结构/机制/真源声明，不含设计时考证（机制语境「逐字节一致／渲染字节比对／条款订正」属豁免）** | PASS | U9 |
+| **A13（2.0 互斥）** | **单格选项渲染含 `data-mutex=single` 互斥组，同格选中互斥、跨格不串** | PASS | U12 |
+| **A14（2.0 兜底）** | **`FALLBACK_OPTIONS` 非空独立渲染；与 `FALLBACK_TEXT` 双空拒绝** | PASS | U13 |
+| **A15（2.0 fail-closed）** | **缺版本／旧版本／非法 size／越界生成／选项不足均非零退出** | PASS | U14 |
 
-> **轨道 R（原 v0.7.0 判据）**：A1/A2/A3/A5/A7 共 **5 项 FAIL，全部定性「判据需修订」**；A2/A3/A5 **未标已完成**。原 19 项断言（V01–V19）已归档，不再作为现行验收依据。
+> **现行结果（2026-11-18 D1 收口）**：`python tests/verify_pc_ui.py` → `R-FAIL=5(定性5) U-FAIL=0 RC=0`；U1–U14 全过。**轨道 R（原 v0.7.0 判据）**：A1/A2/A3/A5/A7 共 5 项 FAIL，全部定性「判据需修订」，仅历史留痕、不参与 RC。原 19 项断言（V01–V19）已归档。
 
 ## 三、口径声明（M-08）
 
