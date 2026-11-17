@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <!--
-  pc-ui/1.0 模板（重建版）
-  结构由 fuzzy-input-grid/tests/fixtures 下 6 份 PC 端 HTML 逆向提炼。
+  pc-ui/2.0 模板
+  结构沿自 pc-ui/1.0（3 列 × N 行，N∈{2,3,4} → 6/9/12 格）。
   本文件只放结构与活占位符，MUST NOT 含成品内容。
   占位符清单见 contract.json；顺序：区块1 诊断 -> 区块2 网格 -> 区块3 建议 -> 区块4 兜底 -> 区块5 风险。
+  pc-ui/2.0 增：单格互斥选项（同格选中一项其余取消）＋ 兜底选项集（独立互斥组）。
 -->
 <html lang="zh-CN">
 <head>
@@ -36,6 +37,15 @@
   .grid-cell:hover, .grid-cell.selected { border-color: #58a6ff; }
   .cell-label { font-size: 11px; color: #58a6ff; font-weight: 600; margin-bottom: 4px; }
   .cell-content { font-size: 13px; line-height: 1.5; }
+  .cell-prefix { margin-bottom: 6px; }
+  .cell-option, .fallback-option { list-style: none; display: block; margin: 4px 0; padding: 6px 8px; border: 1px dashed #30363d; border-radius: 4px; font-size: 12px; line-height: 1.5; cursor: pointer; }
+  .cell-option:hover, .fallback-option:hover { border-color: #58a6ff; }
+  .cell-option.active, .fallback-option.active { border-color: #58a6ff; border-style: solid; background: #172231; }
+  .cell-option::before { content: "◻ "; color: #8b949e; }
+  .cell-option.active::before { content: "◼ "; color: #58a6ff; }
+  .fallback-option::before { content: "◻ "; color: #8b949e; }
+  .fallback-option.active::before { content: "◼ "; color: #d29922; }
+  .fallback-options .fallback-prefix { margin-bottom: 6px; }
   .section { margin-top: 16px; padding-top: 12px; border-top: 1px solid #30363d; }
   .fallback-box { border: 1px dashed #d29922; white-space: pre-wrap; }
   .risk-box { border: 1px dashed #f85149; white-space: pre-wrap; }
@@ -66,7 +76,7 @@
   <div class="grid-row-label r-A">构成要素</div>
   <div class="grid-cell r-A" onclick="copyCell('C_A1')"><div class="cell-label">A1</div><div class="cell-content" id="C_A1">【数据源台账】周报数据源共四类：① 任务系统提交记录（取数口径＝按成员 + 自然周过滤，时间戳字段＝submitted_at）；② 日程变更（口径＝本周新增/取消条目，时间戳＝updated_at）；③ 代码提交（口径＝主干合并记录，时间戳＝merged_at）；④ 文档更新（口径＝本周编辑段落，时间戳＝last_edited_at）。每类标注是否必接、缺失时的替代源与责任人，形成一张可直接照此接线的源清单。</div></div>
   <div class="grid-cell r-A c-2" onclick="copyCell('C_A2')"><div class="cell-label">A2</div><div class="cell-content" id="C_A2">【周报生成器·要素稿】## 输入：成员周报（任务系统／日程／代码／文档四类源，按 submitted_at 归周）。## 处理：聚合器按成员去重 → 关键信息提取器按「完成／风险／下周计划」三段归类 → 模板渲染器套用固定版式。## 输出：一份团队周报 Markdown，含成员署名、三段摘要与未提交成员清单。## 兜底：成员未提交时留空位并标注「待补」，不阻塞其余成员汇总。## 交付形态：WorkBuddy 内可直接复制使用的成品页。</div></div>
-  <div class="grid-cell r-A" onclick="copyCell('C_A3')"><div class="cell-label">A3</div><div class="cell-content" id="C_A3">【字段规格】diagnosis_form ∈ {compact, expanded}。compact 必需行＝5W1H 单行、锚点、量化、维度，共 4 行；expanded 必需节＝5W1H 补全表、锚点、领域路由、模糊评分、维度标签，共 5 节。grid_size 由 5 维均分判定：≤4 取 2 行、4&lt;均分≤6 取 3 行、&gt;6 或任一维≥8 取 4 行。列恒 3，主位＝列 2 全列。sections 顺序固定为诊断→网格→建议→兜底→风险。</div></div>
+  <div class="grid-cell r-A" onclick="copyCell('C_A3')"><div class="cell-label">A3</div><div class="cell-content" id="C_A3"><div class="cell-prefix">【字段规格】diagnosis_form ∈ {compact, expanded}。compact 必需行＝5W1H 单行、锚点、量化、维度，共 4 行；expanded 必需节＝5W1H 补全表、锚点、领域路由、模糊评分、维度标签，共 5 节。grid_size 由 5 维均分判定。</div><ul class="cell-option-list" data-group="C_A3" data-mutex="single"><li class="cell-option" data-opt="1" data-group="C_A3" onclick="selectOption(this, event)">规格一（最小）：只保留 compact 四行，expanded 整节省略，换取实现量最小、判据最少。</li><li class="cell-option" data-opt="2" data-group="C_A3" onclick="selectOption(this, event)">规格二（完整）：compact 与 expanded 双形态并存，切换形态不改变格数，两种形态各写一套判据。</li><li class="cell-option" data-opt="3" data-group="C_A3" onclick="selectOption(this, event)">规格三（冻结）：先把 2.0 字段冻结为只读，新增键必须走新版本号，避免同一键两套语义。</li></ul></div></div>
 
   <div class="grid-row-label r-B">运作流程</div>
   <div class="grid-cell r-B" onclick="copyCell('C_B1')"><div class="cell-label">B1</div><div class="cell-content" id="C_B1">【流水线·改后稿】1. 拉取：按 submitted_at 拉取四类源并落本地快照。2. 校订：按成员去重、修正时区偏移、剔除重复署名。3. 生成：按「完成／风险／下周计划」三段归类后套固定版式。4. 发布：推送到指定渠道，失败自动重试 2 次并记录原因；人工确认闸门置于发布前，失败回滚到上一版快照。</div></div>
@@ -75,7 +85,7 @@
 
   <div class="grid-row-label r-C">外部关系</div>
   <div class="grid-cell r-C" onclick="copyCell('C_C1')"><div class="cell-label">C1</div><div class="cell-content" id="C_C1">【引用对照】① 源目录 20260328024359＝线索来源，不写入运行时链路；② 目标仓 fuzzy-input-grid＝文本内目标路径，不据此执行迁移；③ 两个 file:/// HTML＝待核候选，只读呈现、不作结论；④ SKILL.md／template.html＝被提及的旧资产名，不据文本改动；⑤ 记忆文件＝时间线佐证，只说明先后，不作规格依据。每行给出路径、性质与本次处置三列。</div></div>
-  <div class="grid-cell r-C c-2" onclick="copyCell('C_C2')"><div class="cell-label">C2</div><div class="cell-content" id="C_C2">【周报生成器·关系稿】## 正文：生成器只依赖 WorkBuddy 表单／对话入口与本地 SQLite，不接外部 SaaS。## 提取：LLM 调用走本地 Ollama 或已配置云端 API，密钥由环境变量注入，不写入模板。## 分发：企业微信／钉钉／邮件三选一，渠道配置与正文模板分离。## 附录：任务系统、日程、代码库、文档库的只读接口地址与鉴权方式集中登记；正文不嵌第三方路径，读者不看附录也能读懂主流程。</div></div>
+  <div class="grid-cell r-C c-2" onclick="copyCell('C_C2')"><div class="cell-label">C2</div><div class="cell-content" id="C_C2"><div class="cell-prefix">【周报生成器·关系稿】## 正文：生成器只依赖 WorkBuddy 表单／对话入口与本地 SQLite，不接外部 SaaS。## 提取：LLM 调用走本地 Ollama 或已配置云端 API，密钥由环境变量注入，不写入模板。</div><ul class="cell-option-list" data-group="C_C2" data-mutex="single"><li class="cell-option" data-opt="1" data-group="C_C2" onclick="selectOption(this, event)">关系一（内网自洽）：只依赖表单与本地库，不接外部 SaaS，密钥全部走环境变量。</li><li class="cell-option" data-opt="2" data-group="C_C2" onclick="selectOption(this, event)">关系二（三渠道并行）：企业微信／钉钉／邮件并行接入，渠道配置与正文模板分离，任一渠道失败不阻塞出稿。</li><li class="cell-option" data-opt="3" data-group="C_C2" onclick="selectOption(this, event)">关系三（先内后外）：先出内网稿，外部渠道只留接口占位与鉴权登记，内网稿稳定后再接线。</li></ul></div></div>
   <div class="grid-cell r-C" onclick="copyCell('C_C3')"><div class="cell-label">C3</div><div class="cell-content" id="C_C3">【隔离条文】1. 运行时 MUST NOT 读取 6 份硬编码成品页，渲染器只消费 variables.json。2. 诊断区形态（压缩／展开）与格数正交，切换形态不改变网格规模。3. PC 端与小程序端只共享格位坐标语义，MUST NOT 共享字段集、数据形状与运行时。4. 渲染产物 MUST NOT 作为项目交付物提交进项目仓，真值以去框干净形态落盘。</div></div>
 
   <div class="grid-row-label r-D"></div>
@@ -105,6 +115,7 @@
 4. 渲染：固定版式 Markdown；未提交成员列入「待补」清单，不跳过、不阻塞。
 5. 分发：企业微信／钉钉／邮件三选一；失败自动重试 2 次并记录原因。
 6. 边界：密钥由环境变量注入；本稿只描述生成器本身，不执行任何外部迁移或考证。</div>
+  <div class="fallback-options"><div class="fallback-prefix">未命中任何格位时的兜底候选（三选一，互斥）：</div><ul class="fallback-option-list" data-group="FALLBACK_OPTIONS" data-mutex="single"><li class="fallback-option" data-opt="1" data-group="FALLBACK_OPTIONS" onclick="selectOption(this, event)">兜底一：先交出「一周可用版」——只接任务系统一类源，其余源留待补位，周五 18:00 出稿。</li><li class="fallback-option" data-opt="2" data-group="FALLBACK_OPTIONS" onclick="selectOption(this, event)">兜底二：先交出「结构版」——四类源全部接线但只出空壳模板，三段摘要由成员手工填写。</li><li class="fallback-option" data-opt="3" data-group="FALLBACK_OPTIONS" onclick="selectOption(this, event)">兜底三：先交出「口径版」——不接任何系统，只把归周、去重、未提交处理三条规则写成可执行条文。</li></ul></div>
 </div>
 
 <div class="section risk-section">
@@ -117,18 +128,31 @@
 6. 记忆不一定准确：版本先后须由 h3 区块数与诊断区字数交叉判定，不由文件名推断。</div>
 </div>
 
-<div class="copy-hint">点击格子可复制内容 · 主位＝列 2 全列（C_A2）</div>
+<div class="copy-hint">点击格子可复制内容 · 同格选项互斥（选中一项即取消其余）· 主位＝列 2 全列（C_A2）</div>
 
 <script>
+function copyText(t) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).catch(function(){});
+  }
+}
+function selectOption(el, ev) {
+  if (ev && ev.stopPropagation) { ev.stopPropagation(); }
+  var group = el.parentNode;
+  var sibs = group.querySelectorAll('.cell-option, .fallback-option');
+  for (var i = 0; i < sibs.length; i++) { sibs[i].classList.remove('active'); }
+  el.classList.add('active');
+  copyText(el.innerText || el.textContent);
+}
 function copyCell(id) {
   var el = document.getElementById(id);
   if (!el) return;
-  var text = el.innerText || el.textContent;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(text).catch(function(){});
-  }
+  var cell = el.closest('.grid-cell');
+  var active = cell ? cell.querySelector('.cell-option.active') : null;
+  copyText(active ? (active.innerText || active.textContent)
+                  : (el.innerText || el.textContent));
   document.querySelectorAll('.grid-cell').forEach(function(c){ c.classList.remove('selected'); });
-  el.closest('.grid-cell').classList.add('selected');
+  if (cell) { cell.classList.add('selected'); }
 }
 document.addEventListener('DOMContentLoaded', function(){
   document.querySelectorAll('.grid-cell').forEach(function(cell){
