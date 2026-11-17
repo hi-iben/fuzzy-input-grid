@@ -49,6 +49,8 @@ tags: [概念建模, 实体, 角色, 关系, 边界条件, 实例化, fuzzy-inpu
 | E5 | 终端用户 | 模糊输入的提出者与澄清结果的选择者 | — |
 | E6 | 平台 Agent | WorkBuddy / CodeBuddy 的执行代理 | — |
 
+> **现行口径订正（2026-11-18，D1 收口）**：上表 E3 行的真值源路径与契约版本为 D 类迁移存量（历史不回改）。现行字段真源＝`~/.workbuddy/skills/foggy-requirement-disambiguator/contract.json`（`pc-ui/2.0`），仓内规格镜像＝`docs/design/pc-ui-contract.md`；MUST NOT 依 E3 旧行判定现落点或契约版本。
+
 ## 四、三元组与边界条件（§6 步骤 3–5，最小建模单元）
 
 | # | 实体 | 角色（随关系变） | 关系 | 边界条件（何时成立/不成立） |

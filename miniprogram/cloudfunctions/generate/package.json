@@ -1,0 +1,6 @@
+{
+  "name": "generate",
+  "version": "1.0.0",
+  "description": "本地云函数 generate（T3；未上传，S6 另走审批）",
+  "main": "index.js"
+}

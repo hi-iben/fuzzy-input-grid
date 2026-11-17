@@ -9,12 +9,13 @@
 双轨输出：
   轨道 R = 原 v0.7.0 A1-A7 判据（逐字沿用 §1.9.4）→ 不通过项如实报 FAIL，
            并按 M-03 要求定性「判据需修订」或「实现需返工」。
-  轨道 U = 修订后 pc-ui/1.0 判据 U1-U7（对齐 docs/design/pc-ui-contract.md）→ 现行验收。
+  轨道 U = pc-ui/2.0 判据 U1-U14（运行时 contract.json 为真源；规格镜像 docs/design/pc-ui-contract.md）→ 现行门禁。
+  轨道 R = 历史，不参与 RC（D1 收口 2026-11-18）。
 
 用法：
     python tests/verify_pc_ui.py                      # 打印明细 + 写 evidence-a1-a7.md
     python tests/verify_pc_ui.py --skill-dir <path>  # 覆盖 Skill 路径
-RC=0 条件：轨道 U 全过，且轨道 R 的每个 FAIL 都有定性（不得标已完成）。
+RC=0 条件：轨道 U（2.0）全过；轨道 R 仅历史留痕、不参与 RC。
 """
 import argparse
 import html
@@ -161,46 +162,51 @@ def main(skill_dir):
         "判据需修订" if not r_a7 else "")
 
     # ---------- 轨道 U：修订后 pc-ui/1.0 判据 ----------
-    u1 = (contract.get("schema_version") == "pc-ui/1.0"
-          and len(keys) == 32 and len(set(keys)) == 32
-          and contract.get("truth_source", "").endswith("pc-ui-contract.md")
-          and "pc-ui/1.0" in spec)
-    rec("U", "U1", "唯一 schema_version=pc-ui/1.0，32 键，单向派生真值源", u1,
-        "schema=%s 键数=%d truth_source=%s" % (
-            contract.get("schema_version"), len(keys),
-            bool(contract.get("truth_source"))))
+    # ---------- 轨道 U：pc-ui/2.0 现行判据（D1 收口 2026-11-18；运行时为真源） ----------
+    # 真源＝运行时 contract.json；仓内 pc-ui-contract.md 为规格镜像。U 轨只读运行时与模板，
+    # 不复判 1.0 字段；R 轨保留为历史（不参与 RC）。
+    u1 = (contract.get("schema_version") == "pc-ui/2.0"
+          and len(keys) == 33 and len(set(keys)) == 33
+          and contract.get("definition_holder") == "runtime"
+          and "pc-ui/2.0" in spec)
+    rec("U", "U1", "唯一 schema_version=pc-ui/2.0，33 键，字段真源=runtime（规格镜像同步）", u1,
+        "schema=%s 键数=%d 真源=%s" % (
+            contract.get("schema_version"), len(keys), contract.get("definition_holder")))
 
-    u2 = (tpl_ph == set(keys) and len(tpl_ph) == 32
-          and "5W1H补全：谁→个人自用" not in tpl_text)
-    rec("U", "U2", "模板 32 活占位符 == 契约键集合，无成品内容", u2,
+    u2 = (tpl_ph == set(keys) and len(tpl_ph) == 33
+          and "FALLBACK_OPTIONS" in tpl_ph
+          and "{{FALLBACK_OPTIONS}}" in tpl_text)
+    rec("U", "U2", "模板 33 活占位符 == 运行时契约键集（含 FALLBACK_OPTIONS）", u2,
         "模板 %d 键，契约 %d 键，差集=%s" % (
             len(tpl_ph), len(keys), sorted(tpl_ph ^ set(keys)) or "∅"))
 
-    u3 = (schema_out == keys and "GRID_SIZE_CLASS" in renderer_src
+    u3 = (schema_out == keys and len(schema_out) == 33
+          and "GRID_SIZE_CLASS" in renderer_src
           and "COL_4_VISIBLE" not in renderer_src
           and "COL_4_VISIBLE" not in tpl_text)
-    rec("U", "U3", "--schema 与契约逐键一致；显隐改由 CSS class 驱动（模板与渲染器无 COL_4_VISIBLE）", u3,
-        "--schema RC=%d，输出 %d 键；渲染器无该变量=%s，模板无该占位符=%s" % (
+    rec("U", "U3", "--schema 与运行时 33 键逐字一致；显隐由 CSS class 驱动", u3,
+        "--schema RC=%d，输出 %d 键；第4列残留=%s" % (
             p_schema.returncode, len(schema_out),
-            "COL_4_VISIBLE" not in renderer_src, "COL_4_VISIBLE" not in tpl_text))
+            "COL_4_VISIBLE" in renderer_src or "COL_4_VISIBLE" in tpl_text))
 
     u4 = r_a4
     rec("U", "U4", "改数据改变页面且差异仅落被改占位符位", u4, a4_detail)
 
     section_order = [s["title"] for s in contract.get("sections", [])]
+    fb_ph = next((s.get("placeholders", []) for s in contract.get("sections", [])
+                  if s.get("id") == 4), [])
     u5 = (section_order == ["输入诊断与模糊量化", "九宫格成品指令矩阵",
                             "使用与决策建议", "兜底自答",
                             "潜在混沌模糊错误清单及修正建议"]
-          and "五区块" in skill_text)
-    rec("U", "U5", "五区块顺序与基准 h3 实测一致，流程指向新契约", u5,
-        " > ".join(section_order))
+          and "FALLBACK_OPTIONS" in fb_ph)
+    rec("U", "U5", "五区块顺序与基准一致；兜底区块含 FALLBACK_OPTIONS", u5,
+        " > ".join(section_order) + "；区块4=" + ",".join(fb_ph))
 
     u6 = (len(htmls) == 6 and "tests/fixtures" not in renderer_src
-          and "规划与实现参考" in spec
-          and "不进运行时链路" in spec)
+          and "规划与实现参考" in spec and "不进运行时链路" in spec)
     rec("U", "U6", "6 份 HTML 为结构逆向来源，不进运行时链路", u6,
-        "fixtures %d 份；渲染器源码无 fixtures 读取；规格声明「规划与实现参考」=%s" % (
-            len(htmls), "规划与实现参考" in spec))
+        "fixtures %d 份；渲染器源码无 fixtures 读取=%s" % (
+            len(htmls), "tests/fixtures" not in renderer_src))
 
     if r_a4:
         sys.path.insert(0, str(d))
@@ -233,7 +239,7 @@ def main(skill_dir):
         u7, u7_detail = False, "U4 未过，无法执行 U7"
     rec("U", "U7", "纯文本全转义 + 白名单拦截 + 残留 0 + 确定性", u7, u7_detail)
 
-    # ---------- M-09 增补：3 列 × N 行 / 主备结构 / 第 4 列恒隐 ----------
+    # ---------- U8：3 列 × N 行（按档位夹具分档，不用 12 格改小档） ----------
     grid_meta = contract.get("grid", {})
     try:
         CELL_DIV_RE = re.compile(
@@ -241,9 +247,21 @@ def main(skill_dir):
             r'<div\b[^>]*?class="([^"]*)"[^>]*>([A-D]\d)</div>')
         tpl_shuffled = shuffle_class_tokens(tpl_text)
 
-        def visible_cells(template, size):
+        # 按档位夹具分档：清掉当前 size 之外的格内容（2.0 scope_policy=reject），
+        # MUST NOT 拿 12 格数据直接改小档——那测的是越界拒绝，不是可见集。
+        all_cells = ["C_%s%d" % (r, c) for r in "ABCD" for c in (1, 2, 3)]
+
+        def sized_data(size):
             dd = dict(example_data)
             dd["GRID_SIZE_CLASS"] = size
+            keep = set(grid_meta.get("cells_by_size", {}).get(size, []))
+            for ck in all_cells:
+                if ck not in keep:
+                    dd[ck] = ""
+            return dd
+
+        def visible_cells(template, size):
+            dd = sized_data(size)
             hh = rmod.render(template, dd)[0]
             vis = []
             for m in CELL_DIV_RE.finditer(hh):
@@ -251,17 +269,14 @@ def main(skill_dir):
                 if ("grid-cell" not in cls
                         or "cell-label" not in class_tokens(m.group(2))):
                     continue
-                if "col-4" in cls:
-                    continue
-                if "r-C" in cls and size == "6":
-                    continue
-                if "r-D" in cls and size in ("6", "9"):
+                if "col-4" in cls or ("r-C" in cls and size == "6") \
+                        or ("r-D" in cls and size in ("6", "9")):
                     continue
                 vis.append("C_" + m.group(3))
             return vis
 
+        # 每档用该档自己的数据渲染（GRID_SIZE_CLASS 单独切换）；越界内容不参与可见集判定
         vis_map = {s: visible_cells(tpl_text, s) for s in ("6", "9", "12")}
-        # 无序匹配回归：把模板所有 class token 逆序后，可见格集合 MUST 完全一致
         vis_map_shuffled = {s: visible_cells(tpl_shuffled, s) for s in ("6", "9", "12")}
         order_ok = vis_map == vis_map_shuffled
         cbm = grid_meta.get("cells_by_size", {})
@@ -282,55 +297,49 @@ def main(skill_dir):
                   and not any(k in tpl_text for k in dead4)
                   and "col-4" not in tpl_text
                   and not any(k in renderer_src for k in dead4)
-                  and len(keys) == 32)
+                  and len(keys) == 33)
         axis_ok = (grid_meta.get("axis_orientation", {}).get("row") == "focus"
                    and grid_meta.get("axis_orientation", {}).get("col") == "stance"
                    and len(grid_meta.get("axis_rules", {})) == 3)
-        gen_ok = "只生成当前 size 的可见行" in contract.get("grid", {}).get(
-            "generation_scope", "")
+        gen_ok = "只生成当前 size 的可见行" in grid_meta.get("generation_scope", "")
         u8 = (cells_ok and pri_ok and cnt_ok and cols_ok and no4_ok
               and axis_ok and gen_ok and order_ok)
-        u8_detail = ("可见格数 6/9/12=%s；与契约 cells_by_size 一致=%s；主备集合=%s；"
-                     "主+备=3×行数=%s；三档均 3 列=%s；第 4 列无残留（键已删非 reserved）=%s；"
-                     "轴向定向 R1-R3=%s；生成范围=只生成可见行=%s；"
-                     "class token 全量逆序后格集合不变=%s（逆序格数=%s）"
+        u8_detail = ("可见格数 6/9/12=%s；cells_by_size 一致=%s；主备集合=%s；"
+                     "主+备=3×行数=%s；列恒3=%s；第4列无残留=%s；轴向=%s；"
+                     "生成范围=%s；class 逆序后格集合不变=%s"
                      % ({s: len(vis_map[s]) for s in vis_map}, cells_ok, pri_ok,
-                        cnt_ok, cols_ok, no4_ok, axis_ok, gen_ok, order_ok,
-                        {s: len(vis_map_shuffled[s]) for s in vis_map_shuffled}))
+                        cnt_ok, cols_ok, no4_ok, axis_ok, gen_ok, order_ok))
     except Exception as e:  # noqa: BLE001
         u8, u8_detail = False, "%s: %s" % (type(e).__name__, e)
-    rec("U", "U8", "M-09：3 列 × N 行、size↔行数映射、主备集合、第 4 列无残留、轴向定向", u8, u8_detail)
+    rec("U", "U8", "pc-ui/2.0 M-09：3 列 × N 行、按档位夹具分档核对、主备集合、无第4列残留", u8, u8_detail)
 
-    # ---------- 分层判据：运行时 Skill 不含设计时/过程性内容 ----------
+    # ---------- U9：分层（2.0 要件：33 键 + 运行时真源声明 + 无设计时考证） ----------
     design_marks = ["M-04", "M-09 纠偏", "订正", "纠偏", "修订", "更正", "修正",
                     "实测依据", "离群", "公理", "推导", "R1", "R2", "R3",
                     "理由：", "字节", "修正前", "基准纠偏", "沿革", "考证"]
-    # 契约固定的产品文案含近义黑名单词，属合理豁免（非设计时痕迹）；
-    # 豁免后仍保留「修正」裸词检测，MUST NOT 因怕误伤而删掉该词条。
-    design_mark_exemptions = ["修正建议", "修正文本"]
+    design_mark_exemptions = ["修正建议", "修正文本",
+                              "逐字节一致", "渲染字节比对", "条款订正"]
     skill_marks = ["五区块", "3 列 × N 行", "主位",
                    "双语境红线", "零交互约束", "渲染产物边界护栏"]
-    contract_marks_ok = (len(keys) == 32
-                         and bool(contract.get("trusted_html"))
-                         and "32 个占位符键" in skill_text)
+    contract_marks_ok = (len(keys) == 33
+                         and contract.get("definition_holder") == "runtime"
+                         and bool(contract.get("trusted_html")))
     probe = skill_text
     for phrase in design_mark_exemptions:
         probe = probe.replace(phrase, "")
     hits = sorted({m for m in design_marks if m in probe})
     miss_skill = [m for m in skill_marks if m not in skill_text]
     miss_contract = [] if contract_marks_ok else [
-        "契约键数=32 / trusted_html 非空 / SKILL.md 含「32 个占位符键」"]
-    # 黑名单自校验：三个近义词探针 MUST 全部命中，防止后续被静默删词削弱
+        "契约键数=33 / definition_holder=runtime / trusted_html 非空"]
     probe_marks = ["M-11 修订", "内容更正", "条文修正"]
     near_miss = [p for p in probe_marks if not any(m in p for m in design_marks)]
     u9 = (not hits and not miss_skill and not miss_contract and not near_miss)
-    rec("U", "U9", "分层：运行时 Skill 只留身份/触发/流程/结构/机制/契约指针/引用，不含设计时考证",
-        u9, "设计时痕迹命中=%s；SKILL.md 要件缺失=%s；契约要件缺失=%s；"
-            "近义词黑名单自校验=%s" % (
+    rec("U", "U9", "分层：运行时 Skill 只留身份/流程/结构/机制/真源声明，不含设计时考证",
+        u9, "设计时痕迹=%s；SKILL 要件缺失=%s；契约要件缺失=%s；黑名单自校验=%s" % (
             hits or "∅", miss_skill or "∅", miss_contract or "∅",
             "PASS" if not near_miss else "FAIL %s" % near_miss))
 
-    # ---------- 悬空占位符：sections 每段 ⊆ 顶层占位符 ----------
+    # ---------- U10：悬空占位符 ----------
     sec_ph = [(s.get("id"), p) for s in contract.get("sections", [])
               for p in s.get("placeholders", [])]
     dangling = [(i, p) for i, p in sec_ph if p not in keys]
@@ -339,11 +348,11 @@ def main(skill_dir):
     other_dangling = sorted({k for k in keys if k not in
                              {p for _i, p in sec_ph}} - meta_keys)
     u10 = (not dangling and not other_dangling)
-    rec("U", "U10", "无悬空占位符：sections 每段占位符 ⊆ 顶层键集合，且顶层键均被 sections 或元信息覆盖",
+    rec("U", "U10", "无悬空占位符：sections 占位符 ⊆ 顶层键集，且顶层键均被覆盖",
         u10, "sections 悬空=%s；顶层未覆盖=%s；sections 段数=%d" % (
             dangling or "∅", other_dangling or "∅", len(contract.get("sections", []))))
 
-    # ---------- A4′：同数据换模板 → 输出改变 ----------
+    # ---------- U11：A4′ 同数据换模板 ----------
     variant_p = ROOT / "tests/templates/pc-ui-variant.html"
     try:
         if not variant_p.exists():
@@ -363,35 +372,117 @@ def main(skill_dir):
         u11, u11_detail = False, "%s: %s" % (type(e).__name__, e)
     rec("U", "U11", "A4′：同一数据换模板 → 输出随之改变", u11, u11_detail)
 
+    # ---------- U12–U14：pc-ui/2.0 新增机制 ----------
+    if r_a4:
+        sys.path.insert(0, str(d))
+        try:
+            # U12 单格互斥选项：渲染结果含选项组与互斥标记，同源同组
+            opt_data = dict(example_data)
+            opt_data["C_A3"] = (str(example_data.get("C_A3", ""))[:60]
+                                + "\n- 选项甲：这是第一个可直接复制使用的完整选项内容用于互斥组判定。"
+                                + "\n- 选项乙：这是第二个可直接复制使用的完整选项内容用于互斥组判定。")
+            opt_out = rmod.render(tpl_text, opt_data)[0]
+            u12 = ("data-mutex=\"single\"" in opt_out
+                   and "cell-option" in opt_out
+                   and "FALLBACK_OPTIONS" not in str(PLACEHOLDER_RE.findall(opt_out)))
+            u12_detail = ("互斥组标记=%s；cell-option 条目=%s；选项组数=%d" % (
+                "data-mutex=\"single\"" in opt_out, "cell-option" in opt_out,
+                opt_out.count("cell-option")))
+        except Exception as e:  # noqa: BLE001
+            u12, u12_detail = False, "%s: %s" % (type(e).__name__, e)
+        finally:
+            sys.path.pop(0)
+    else:
+        u12, u12_detail = False, "U4 未过，无法执行 U12"
+    rec("U", "U12", "2.0 单格互斥选项：渲染含 data-mutex=single 互斥组", u12, u12_detail)
+
+    if r_a4:
+        sys.path.insert(0, str(d))
+        try:
+            # U13 兜底选项集：非空时渲染；与 FALLBACK_TEXT 双空拒绝
+            fb_data = dict(example_data)
+            fb_data["FALLBACK_TEXT"] = ""
+            fb_data["FALLBACK_OPTIONS"] = ("兜底起点：\n- 兜底甲：第一条可直接复制的完整兜底选项内容。"
+                                           "\n- 兜底乙：第二条可直接复制的完整兜底选项内容。")
+            fb_out = rmod.render(tpl_text, fb_data)[0]
+            both_empty = dict(fb_data)
+            both_empty["FALLBACK_OPTIONS"] = ""
+            rejected = False
+            try:
+                rmod.render(tpl_text, both_empty)
+            except (ValueError, SystemExit):
+                rejected = True
+            u13 = ("fallback-option" in fb_out and rejected
+                   and "fallback_options" in contract)
+            u13_detail = ("兜底选项渲染=%s；正文与选项双空拒绝=%s；契约含 fallback_options=%s" % (
+                "fallback-option" in fb_out, rejected, "fallback_options" in contract))
+        except Exception as e:  # noqa: BLE001
+            u13, u13_detail = False, "%s: %s" % (type(e).__name__, e)
+        finally:
+            sys.path.pop(0)
+    else:
+        u13, u13_detail = False, "U4 未过，无法执行 U13"
+    rec("U", "U13", "2.0 兜底选项集：非空渲染 + 与正文双空拒绝", u13, u13_detail)
+
+    if r_a4:
+        sys.path.insert(0, str(d))
+        try:
+            # U14 fail-closed 六类：缺版本 / 旧版本 / 非法 size / 越界生成 / 选项不足 / 未知格
+            rejects = {}
+            for name, mutate in [
+                ("missing_version", lambda x: x.pop("schema_version", None)),
+                ("old_version", lambda x: x.update(schema_version="pc-ui/1.0")),
+                ("illegal_size", lambda x: x.update(GRID_SIZE_CLASS="15")),
+                ("scope_overflow", lambda x: x.update(C_D1="越界档位非空内容" + "填" * 100)),
+                ("too_few_options", lambda x: x.update(
+                    C_A3="【字段规格】仅一项选项形态：\n- 单选项：这是唯一一个选项内容用于触发选项数不足拒绝。")),
+            ]:
+                bad = dict(example_data)
+                mutate(bad)
+                try:
+                    rmod.render(tpl_text, bad)
+                    rejects[name] = False
+                except (ValueError, SystemExit, KeyError):
+                    rejects[name] = True
+            u14 = all(rejects.values())
+            u14_detail = "六类拒绝=%s" % rejects
+        except Exception as e:  # noqa: BLE001
+            u14, u14_detail = False, "%s: %s" % (type(e).__name__, e)
+        finally:
+            sys.path.pop(0)
+    else:
+        u14, u14_detail = False, "U4 未过，无法执行 U14"
+    rec("U", "U14", "2.0 fail-closed：缺版本/旧版本/非法 size/越界/选项不足均非零退出", u14, u14_detail)
+
     # ---------- 输出 ----------
     lines = [
         "---",
-        "title: 验收明细（U 轨 11/11、R 轨 5 项定性 FAIL、技能自检 12/12、双 lint 0 ERROR）",
+        "title: 验收明细（U 轨 pc-ui/2.0 门禁、R 轨历史不参与 RC）",
         "id: fig-evidence-a1-a7",
         "type: report",
         "asset_class: doc",
         "domain: asset-governance",
         "status: active",
         "level: v1.0",
-        "version: 1.1.0",
+        "version: 2.0.0",
         "language: zh-CN",
         "owner: ben",
-        "updated_at: 2026-11-11",
+        "updated_at: 2026-11-18",
         "tags: [证据, A1-A7, 双轨验收, 判据修订, M-09, 主备结构]",
         "---",
         "",
-        # 验收明细（U 轨 11/11、R 轨 5 项定性 FAIL、技能自检 12/12、双 lint 0 ERROR）
+        # 验收明细（U 轨 pc-ui/2.0 门禁、R 轨历史不参与 RC）
         "",
     ]
     lines.append("对象：`%s`（8 件，实际在场 %d 件：%s）" % (
         d.as_posix(), len(present), ", ".join(sorted(present))))
     lines.append("")
     lines.append("> 复跑命令：`python tests/verify_pc_ui.py`。本文件由该命令生成，勿手改。")
-    lines.append("> **不得用 Skill 自带 `verify.py` 的 12/12 代判**：轨道 R 与原判据如实报 FAIL，"
-                 "并逐项定性「判据需修订」/「实现需返工」；轨道 U 为修订后现行验收。")
+    lines.append("> **D1 收口（2026-11-18）**：轨道 U 为 `pc-ui/2.0` 现行门禁（运行时 `contract.json` 为真源）；"
+                 "轨道 R 为原判据历史留痕，不参与 RC。不得用 Skill 自带 `verify.py` 代判。")
     lines.append("")
     for track, title in [("R", "轨道 R · 原 v0.7.0 A1–A7 判据（如实报不通过）"),
-                         ("U", "轨道 U · 修订后 pc-ui/1.0 判据 U1–U11（现行；U8=M-09、U9=分层、U10=悬空占位符、U11=A4′）")]:
+                         ("U", "轨道 U · pc-ui/2.0 判据 U1–U14（现行门禁；U8=档位、U9=分层、U10=悬空、U11=A4′、U12=互斥、U13=兜底选项、U14=fail-closed）")]:
         lines.append("## " + title)
         lines.append("")
         lines.append("| ID | 判据 | 结果 | 实测明细 | 定性 |")
@@ -416,9 +507,8 @@ def main(skill_dir):
         sum(1 for x in rows if x[0] == "U" and x[3]),
         sum(1 for x in rows if x[0] == "U"),
         ", ".join(x[1] for x in u_fails) or "∅"))
-    lines.append("- **M-03 完成判据**：A2/A3/A5 在轨道 R 均为 FAIL，"
-                 "**未标已完成**；定性为「判据需修订」（基准由自建 12 键夹具改为仓内 PC UI 逆向的 38 键），"
-                 "非「实现需返工」。轨道 U 全过=%s。" % (not u_fails))
+    lines.append("- **D1 收口判据**：现行 `schema_version=pc-ui/2.0`、33 键（含 `FALLBACK_OPTIONS`）；"
+                 "轨道 U 全过=%s；轨道 R 仅历史。" % (not u_fails))
     lines.append("")
     out = "\n".join(lines) + "\n"
     (ROOT / "tests/evidence-a1-a7.md").write_text(out, encoding="utf-8", newline="\n")

@@ -6,14 +6,16 @@ asset_class: doc
 domain: asset-governance
 status: accepted
 level: v1.0
-version: 1.1.0
+version: 1.2.0
 language: zh-CN
 owner: ben
-updated_at: 2026-11-10
+updated_at: 2026-11-18
 tags: [ADR, 真值源, 四层解耦, 垂直切片, 形态①, D6]
 ---
 
 # ADR-002 · 形态① 四层资产落点与可复现验证夹具
+
+> **v1.2.0 现行口径订正（2026-11-18，D1 收口 · ben 裁定选 A）**：本 ADR 的落点决策（D6 留壳换芯、四层资产落技能目录域、本仓不承载运行时）**不变**；但契约版本口径已换版——**现行唯一 `schema_version = pc-ui/2.0`（33 键、`FALLBACK_OPTIONS`、单格互斥、fail-closed），字段真源在运行时 `~/.workbuddy/skills/foggy-requirement-disambiguator/contract.json`（`definition_holder: runtime`）**，仓内 `docs/design/pc-ui-contract.md` 降为规格镜像/决策记录。`pc-ui/1.0`（含更早 `pc-grid/1.0`）标 `superseded`，仅作历史。下方 §一～§四（v1.0.0 决策记录）与 §五中「现行唯一 = pc-ui/1.0」等表述均为**当时口径**，MUST NOT 据此判现行契约；以本订正与 `pc-ui-contract.md` v2.0.0 为准。D1 四步与五项判据见 `docs/design/form2-module-organization.md` §7。
 
 > **结论前置（2026-11-10，ben 发令；v1.1.0 补订）**：形态① 的**四层运行时资产落在技能目录域**，本仓不承载引擎实现。本仓持有三类非运行时资产：① **规格真值源** `docs/design/pc-ui-contract.md`（`pc-ui/1.0`，已取代 `pc-grid/1.0`，见 §五补充条款）；② **可复现验收资产** `tests/verify_pc_ui.py` + `tests/evidence-a1-a7.md`；③ **决策与指针**（本 ADR、`engine/README.md`、`docs/design/asset-pointer-inventory.md`）。D-B 改为 P1/P2 优先级，D-D 验证资产入 `tests/`。**D6 已按事实裁定为留壳换芯**（技能名 `foggy-requirement-disambiguator` 未变、原位重建），具体落点登记于 §五；不重开 ADR。
 

@@ -5,7 +5,7 @@
 
 ## Status
 
-私有 / 未授予许可阶段。形态① 运行时资产位于**技能目录域** `~/.workbuddy/skills/foggy-requirement-disambiguator/`（D6 已裁定留壳换芯、原位重建），本仓 [engine/](engine/) 只持指针、不承载实现。PC 端唯一现行契约 **`pc-ui/1.0`** 见 [docs/design/pc-ui-contract.md](docs/design/pc-ui-contract.md)，落点与换版决策见 [ADR-002](docs/decisions/ADR-002-pc-skill-asset-placement.md) §五，指针清单见 [docs/design/asset-pointer-inventory.md](docs/design/asset-pointer-inventory.md)，验收与证据见 [tests/INDEX.md](tests/INDEX.md)。本仓为本地单仓、**无远程**（`git remote -v` 空输出）；闭口状态见 [INSTANCE.md](INSTANCE.md) §五。
+私有 / 未授予许可阶段。形态① 运行时资产位于**技能目录域** `~/.workbuddy/skills/foggy-requirement-disambiguator/`（D6 已裁定留壳换芯、原位重建），本仓 [engine/](engine/) 只持指针、不承载实现。PC 端唯一现行契约 **`pc-ui/2.0`**（33 键、`FALLBACK_OPTIONS`、单格互斥、fail-closed），**字段真源在运行时 `contract.json`**；仓内 [docs/design/pc-ui-contract.md](docs/design/pc-ui-contract.md) 是规格镜像/决策记录（D1 选 A 已收口，2026-11-18）。落点与换版决策见 [ADR-002](docs/decisions/ADR-002-pc-skill-asset-placement.md) §五，指针清单见 [docs/design/asset-pointer-inventory.md](docs/design/asset-pointer-inventory.md)，验收与证据见 [tests/INDEX.md](tests/INDEX.md)。本仓为本地单仓、**无远程**（`git remote -v` 空输出）；闭口状态见 [INSTANCE.md](INSTANCE.md) §五。
 
 ## Quick start
 
@@ -34,7 +34,7 @@ fuzzy-input-grid/
 - [docs/INDEX.md](docs/INDEX.md) — `docs/` 全部资产索引（K2 唯一入口）
 - [INSTANCE.md](INSTANCE.md) — 实例化蓝图、真值源落点、待裁定项
 - [docs/design/](docs/design/) — 引擎抽象模型 + 项目概念模型 + [miniprogram-ui-spec.md](docs/design/miniprogram-ui-spec.md)（v0.9.0，四层解耦唯一真源）
-- [docs/design/pc-ui-contract.md](docs/design/pc-ui-contract.md) — `pc-ui/1.0` 唯一规格真值源（32 键、五区块、3 列 × N 行主备结构、`trusted_html` 安全判据）
+- [docs/design/pc-ui-contract.md](docs/design/pc-ui-contract.md) — `pc-ui/2.0` 规格镜像/决策记录（33 键、五区块、单格互斥、`FALLBACK_OPTIONS`、fail-closed；**字段真源＝运行时 `contract.json`**）
 - [docs/design/asset-pointer-inventory.md](docs/design/asset-pointer-inventory.md) — 真值源指针全量台账（实测 12 处）
 - [docs/decisions/ADR-002-pc-skill-asset-placement.md](docs/decisions/ADR-002-pc-skill-asset-placement.md) — 形态① 落点与可复现验证夹具决策
 - [docs/research/](docs/research/) — 对标评估与工作区史；`external/` 四篇为**历程档案**，真值源见各篇文首指针

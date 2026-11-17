@@ -41,9 +41,9 @@ tags: [实例化, PFA, 实例边界, 真值源, fuzzy-input-grid]
 
 | 实体 | 真值源 | 本仓落点 |
 |---|---|---|
-| E1 GFICP 协议方法 | `~/.workbuddy/skills/foggy-requirement-disambiguator/`、`docs/design/gficp-abstraction-model.md` | 规格文档（指针）；现行契约 `pc-ui/1.0` 见 `docs/design/pc-ui-contract.md` |
+| E1 GFICP 协议方法 | `~/.workbuddy/skills/foggy-requirement-disambiguator/contract.json`（字段真源）、`docs/design/gficp-abstraction-model.md` | 规格文档（镜像/指针）；现行契约 `pc-ui/2.0` 见 `docs/design/pc-ui-contract.md`（D1 选 A 收口 2026-11-18） |
 | E2 本仓 | 本文件 + 根 `README.md` | 仓根 |
-| E3 Skill `foggy-requirement-disambiguator` | `~/.workbuddy/skills/foggy-requirement-disambiguator/`（不在本仓） | `engine/` 初始化期持指针；D6 留壳换芯已裁定、契约换版 `pc-ui/1.0`，见 ADR-002 §五 |
+| E3 Skill `foggy-requirement-disambiguator` | `~/.workbuddy/skills/foggy-requirement-disambiguator/`（不在本仓） | `engine/` 初始化期持指针；D6 留壳换芯已裁定、现行契约 `pc-ui/2.0`（D1 收口），见 ADR-002 §五 |
 | E4 微信小程序 | **已裁定：仓内交付物**（决策项 7，2026-11-12 ben 发令） | `docs/compliance/`（P2 待补四件套）；形态②规格与 plan 已同仓；**S2 工程目录已落定＝仓根 `miniprogram/`**（自包含小程序工程，与 `docs/`/`tests/`/`engine/` 并列，不新建顶层域） |
 | 决策记录 | `docs/decisions/ADR-001-license-posture.md` | 同左 |
 

@@ -6,7 +6,7 @@ asset_class: doc
 domain: process-governance
 status: active
 level: v1.0
-version: 1.0.3
+version: 1.0.4
 language: zh-CN
 owner: ben
 updated_at: 2026-11-13
@@ -92,3 +92,10 @@ tags: [执行复盘, 根因溯源, 影响面, 人工介入点, 偏差纠正, 形
 - **边界**：框架 §七 缺口 #3 按 §七 L108「不得在 E 阶段顺手做」保持未收口，须另立 P 阶段契约；本轮只订正陈述与登记现场事实，**不实施工程收口、不改本机私有配置**。真机 4 项结果、最低通过档位与最终裁决属 V 阶段人工保留项，MUST NOT 由机器编造或代跑。
 - **档位清单与日志扫描（2026-11-13 补）**：本机 `WeappVendor/cfg.json` 的 `libs`／`notGrayList` 无 `2.20.0`、亦无 `2.20.0.wxvpkg` ⇒ A 窗写入 public 的 `2.20.0` 虽位置正确但**档位值本身无效**，须在 V 阶段改为选定值；本机可选最低 `2.23.4`（非灰度，0.01%），`3.17.6` 为非灰度主流档（63.35%）。主进程日志 11-13 共 2,103 行／ERROR 80，归类为插件 manifest(47)、云控制台插件(30)、档位配置刷新(1)、编译子进程退出(2)，**无小程序业务级异常、无编译失败**；DevTools Console/Network 缓冲区未落盘且 `wechatide` CLI 本会话不可用，4 项判据 MUST NOT 由日志扫描代填。客观证据与取值口径已落 S3 清单 §5（工作目录，不进仓）。
 - **V 阶段一次裁定与收口（2026-11-13）**：ben 给出 7 步执行清单并一次裁定 `libVersion` 取 `3.17.6`（判据由「最低通过档位」改述为「选用档位＋理由」）、最终决定「**做**」；真机 4 项与 REQ-04/05 由 ben 现场确认为通过，机器未代判、未编造。机器侧把 public／private 两份 `libVersion` 由无效 `2.20.0`／现场 `3.16.3` 统一为 `3.17.6`（private 原值备份于 `.workbuddy/audit/`，可逆），JSON 校验通过。补充证据：`exthost/` 目录为 IDE 扩展宿主／插件日志（小程序运行时关键词命中 0），不能佐证 4 项；`tests/verify_form2_ui.py` **早已包含** REQ-02 结构与 REQ-07 网络静态扫描，实跑 `F2-FAIL=0 RC=0`，故「静态扫描没做」的评估不成立，但脚本自述 `DEVICE-SIDE PENDING`，静态 MUST NOT 等同运行时；`miniprogram-automator` 属新依赖且 `wechatide` CLI 不可用，按框架 §七 L108 不在 V 阶段顺手引入。四栏回填与证据分层见 S3 清单 §5／§6。
+- **配置对齐的入仓边界（2026-11-13 补记）**：`miniprogram/project.private.config.json` 已被 `.gitignore` 忽略，两份 `libVersion` 的 `3.17.6` 对齐**仅作用于本地磁盘与 `.workbuddy/audit/private-config-before-libversion-align.json` 备份，不进仓、不随提交回写**；提交 `9e49681` 仅含 `project.config.json` 与审计文档。MUST NOT 将「两份统一」解读为两份均已提交。
+
+## 十、V 阶段收口后的审计补记（2026-11-13）
+
+- **工作树残留处置**：`miniprogram/.cloudbase/` 为开发者工具打开工程即自动生成的空壳云开发容器产物，`container/debug.json` 内容为 `{"containers":[],"config":{}}`；已加入 `.gitignore`（不删文件，删除后仍会再生）。
+- **仓外证据固化**：`WeappVendor/cfg.json`、主进程日志、exthost 与 crash-report 日志的时点快照已复制到 `.workbuddy/audit/_external-log-snapshot-20261113/`，文件清单、字节数、敏感字段统计与回溯方式见其 `_manifest.md`。该目录随 `.workbuddy/` 被忽略，MUST NOT 入仓。快照为晚间时点态，与 S3 清单 §5 记录的 02:0x 时点数字可能因日志追加而不同，差异属正常，不作数据不一致判读。
+- **缺口 #3 已立项**：`libVersion` 公私有配置优先级机制已在框架 §七 登记为 P 阶段立项 `P-LIBV-01`；本件只持指针，不复制立项条文。立项不等于开工，仍受 FR-01 与框架 §七 尾注约束。§九 中「保持未收口，须另立 P 阶段契约」为 V 阶段当时状态留痕，按 append-only 不回改；**当前状态以本条为准**。

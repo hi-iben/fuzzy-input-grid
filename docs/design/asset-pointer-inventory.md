@@ -34,19 +34,19 @@ Get-ChildItem -Recurse -File -Include *.md,*.json,*.html |
 
 | # | 位置 | 处置（**D6 已裁定：路线 1 留壳换芯**） | 已落地标注（可 grep 命中） | 状态 |
 |---|---|---|---|---|
-| A1 | `engine/README.md:18` | 不改指，标注契约换版 | `pc-ui/1.0`、`docs/design/pc-ui-contract.md`、`ADR-002 §五`、旧版全量归档 | ✅ 已标注 |
-| A2 | `engine/README.md` 指针表 | 不改指，标注版本与落点 | `E3 Skill foggy-requirement-disambiguator（v1.0.0 重建）` / `现行运行时契约 pc-ui/1.0` | ✅ 已标注 |
-| A3 | `README.md:8` + Asset map + 目录树 | 不改指，换链并标注 | `pc-ui/1.0`、`pc-ui-contract.md`、`D6 已裁定留壳换芯` | ✅ 已标注 |
-| A4 | `INSTANCE.md:44` | 仅加行末注（存量正文不改） | `现行契约 pc-ui/1.0 见 docs/design/pc-ui-contract.md` | ✅ 已标注 |
-| A5 | `INSTANCE.md:46` | 仅加行末注 | `D6 留壳换芯已裁定、契约换版 pc-ui/1.0，见 ADR-002 §五` | ✅ 已标注 |
-| A6 | `docs/design/concept-model.md:47` | 仅加行末注（迁移存量不改） | `现行契约已换版 pc-ui/1.0（见 pc-ui-contract.md / ADR-002 §五）` | ✅ 已标注 |
+| A1 | `engine/README.md` 结论前置 | 不改指，版本升 2.0 | `pc-ui/2.0`、字段真源在运行时、`pc-ui-contract.md` 为镜像 | ✅ 已同步（D1） |
+| A2 | `engine/README.md` 指针表 | 不改指，版本升 2.0 | `E3 现行运行时契约 pc-ui/2.0`、字段真源 `contract.json` | ✅ 已同步（D1） |
+| A3 | `README.md` Status + Asset map | 不改指，版本升 2.0 | `pc-ui/2.0`（33 键）、`pc-ui-contract.md` 规格镜像 | ✅ 已同步（D1） |
+| A4 | `INSTANCE.md` E1 行 | 存量正文改现行标注 | `现行契约 pc-ui/2.0 见 docs/design/pc-ui-contract.md` | ✅ 已同步（D1） |
+| A5 | `INSTANCE.md` E3 行 | 存量正文改现行标注 | `现行契约 pc-ui/2.0（D1 收口）` | ✅ 已同步（D1） |
+| A6 | `docs/design/concept-model.md:47` 表后 | 存量正文不改，加订正注 | `现行口径订正 2026-11-18：pc-ui/2.0，字段真源在运行时` | ✅ 已同步（D1） |
 
-> A 类共 **6 处，全部已标注、0 处改指**。D6 裁定依据：ben 发令「硬删 Skill，新建 Skill」且执行结果为「技能名未变、原位重建」→ 事实即留壳换芯；登记于 `ADR-002` §五补充条款 A.1。**MUST NOT 改指为不存在的退壳落点**。对账明细与三消费方语义比对见 `tests/evidence-pointer-audit.md`。
+> A 类共 **6 处，全部已标注、0 处改指**（路径未变，仅版本/真源归属随 D1 选 A 更新）。D6 裁定依据：ben 发令「硬删 Skill，新建 Skill」且执行结果为「技能名未变、原位重建」→ 事实即留壳换芯；登记于 `ADR-002` §五补充条款 A.1。**MUST NOT 改指为不存在的退壳落点**。对账明细与三消费方语义比对见 `tests/evidence-pointer-audit.md`。
 
-复跑核对：
+复跑核对（D1 后应命中 2.0 与订正注，`pc-ui/1.0` 仅余历史档）：
 
 ```powershell
-Select-String -Path engine\README.md,README.md,INSTANCE.md,docs\design\concept-model.md -Pattern 'pc-ui/1.0|pc-ui-contract.md'
+Select-String -Path engine\README.md,README.md,INSTANCE.md,docs\design\concept-model.md -Pattern 'pc-ui/2.0|pc-ui/1.0|pc-ui-contract.md'
 ```
 
 ## 三、史实引用（B 类：记录旧版位置／版本基线，不改）
@@ -86,4 +86,4 @@ Select-String -Path engine\README.md,README.md,INSTANCE.md,docs\design\concept-m
 ## 七、引用关系
 
 - 上位：`docs/decisions/ADR-002-pc-skill-asset-placement.md` §五（D6 已裁定留壳换芯、契约换版）、`engine/README.md`（真值源指针）。
-- 同类互引：`docs/INDEX.md`（K2）、`docs/design/pc-ui-contract.md`（唯一规格真值源）、`tests/INDEX.md`（验证资产台账）、`tests/evidence-pointer-audit.md`（对账明细）。
+- 同类互引：`docs/INDEX.md`（K2）、`docs/design/pc-ui-contract.md`（`pc-ui/2.0` 规格镜像；字段真源在运行时 `contract.json`）、`tests/INDEX.md`（验证资产台账）、`tests/evidence-pointer-audit.md`（对账明细）。
