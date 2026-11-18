@@ -112,7 +112,7 @@ T('REQ-08', function () {
   const negatives = [
     ['SCHEMA_VERSION_MISMATCH', function (d) { d.schema_version = 'other/1'; }],
     ['BAD_SLOTS', function (d) { d.grid.slots = ['a', 'b', 'c']; }],
-    ['CARD_COUNT_MISMATCH', function (d) { d.grid.primary_count = 2; }],
+    ['CARD_COUNT_MISMATCH', function (d) { d.cells.pop(); }],
     ['MISSING_CELL', function (d) { d.cells[0].slot = 'unknown_slot'; }],
     ['MISSING_FULL_INPUT', function (d) { d.cells[0].full_input = ''; }],
     ['CONTENT_KIND_MISMATCH', function (d) { d.cells[0].content_kind = 'summary'; }],
@@ -141,7 +141,9 @@ T('REQ-10', function () {
 process.stdout.write(JSON.stringify(out));
 '''
 
-REL_FILES = [
+# G1 扩项（2026-11-19）：核心路径保留为基线，另按目录发现纳入 app 层与所有页面文件，
+# 使新增页面自动进入 all_text / REQ-07 / REQ-09 扫描，防「白名单外新页绕过门禁」。
+CORE_REL_FILES = [
     "miniprogram/app.js",
     "miniprogram/app.json",
     "miniprogram/app.wxss",
@@ -156,6 +158,31 @@ REL_FILES = [
     "miniprogram/pages/index/selection.js",
     "miniprogram/pages/index/sample.js",
 ]
+
+
+def discover_rel_files():
+    """目录发现：app 层 + pages/* + cloudfunctions/* 全部文件（新增页自动纳入）。
+
+    过滤：隐藏目录（含 .cloudbase 残留）与 private 配置（敏感且非判据对象）。
+    白名单外的可见新页 MUST 进入 all_text / REQ-07 / REQ-09 扫描。
+    """
+    found = set(CORE_REL_FILES)
+    for base in ("miniprogram", os.path.join("miniprogram", "pages"),
+                 os.path.join("miniprogram", "cloudfunctions")):
+        abs_base = os.path.join(ROOT, base)
+        if not os.path.isdir(abs_base):
+            continue
+        for dirpath, dirs, names in os.walk(abs_base):
+            dirs[:] = [d for d in dirs if not d.startswith(".")]
+            for name in names:
+                if name.startswith(".") or "private.config" in name:
+                    continue
+                rel = os.path.relpath(os.path.join(dirpath, name), ROOT).replace(os.sep, "/")
+                found.add(rel)
+    return sorted(found)
+
+
+REL_FILES = discover_rel_files()
 
 PC_FIELD_RE = re.compile(
     r"RAW_INPUT|DIAGNOSIS_TEXT|FALLBACK_TEXT|RISK_TEXT|GUIDE_TABLE|DEFAULT_CELL|"
@@ -224,14 +251,16 @@ def main():
     r07 = (buttons == 1 and "复制当前内容" in wxml and "下一步" not in wxml
            and not network)
     rec("REQ-07", r07,
-        "buttons=%d; copyButton=%s; noNext=%s; networkHits=%s" % (
-            buttons, "复制当前内容" in wxml, "下一步" not in wxml, network or "∅"))
+        "buttons=%d; copyButton=%s; noNext=%s; networkHits=%s; scannedFiles=%d" % (
+            buttons, "复制当前内容" in wxml, "下一步" not in wxml, network or "∅",
+            len(REL_FILES)))
 
     pc_hits = sorted(set(PC_FIELD_RE.findall(all_text)))
     ui_forbidden = ["诊断", "决策建议", "兜底", "误读风险", "模糊度徽章"]
-    ui_hits = [w for w in ui_forbidden if w in code_text]
+    ui_hits = [w for w in ui_forbidden if w in all_text]
     rec("REQ-09", not pc_hits and not ui_hits,
-        "pcFieldHits=%s; uiHits=%s" % (pc_hits or "∅", ui_hits or "∅"))
+        "pcFieldHits=%s; uiHits=%s; scannedFiles=%d" % (
+            pc_hits or "∅", ui_hits or "∅", len(REL_FILES)))
 
     r10_runtime, r10_err = runtime("REQ-10")
     r10_static = (not re.search(r"emitSelection\s*\(", index_js)

@@ -101,6 +101,23 @@ T('D10', function () {
   return norm.normalize(p).length === 3;
 });
 
+// D12 C2 契约不变量：传 6（PC 档位）必须在 M7 与 M3 双端拒绝
+T('D12', function () {
+  let genRejected = false, normRejected = false;
+  try { gen.generate({raw_input:'x', primaryCount:6}); }
+  catch (e) { genRejected = true; }
+  try {
+    norm.normalize({
+      schema_version:'gfig-ui/2.0',
+      grid:{primary_count:6, slots:['left_alt','primary','right_alt']},
+      cells:[]
+    });
+  } catch (e) { normRejected = true; }
+  if (!genRejected) throw new Error('M7 must reject primaryCount=6');
+  if (!normRejected) throw new Error('M3 must reject primary_count=6');
+  return true;
+});
+
 Promise.all([p1, p2, p3, p4]).then(function () {
   // D1/D2 的校验在 then 里补，避免异步顺序问题
   process.stdout.write(JSON.stringify(out));
@@ -145,6 +162,7 @@ NAMES = {
     "D8": "provider cloud 未授权不静默换源",
     "D9": "M6 不静默回退：provider 失败上抛",
     "D10": "generated 9 卡链路（3×3）过 M3",
+    "D12": "C2 契约不变量：primaryCount/primary_count=6 被 M7 与 M3 双端拒绝",
 }
 
 REMOTE_TOKENS = ["wx.cloud", "wx.request", "wx.navigateTo", "wx.redirectTo",

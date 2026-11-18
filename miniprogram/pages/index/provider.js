@@ -13,8 +13,8 @@
 const errors = require('./errors.js');
 
 const SLOTS = ['left_alt', 'primary', 'right_alt'];
-const PRIMARY_COUNT_MIN = 1;
-const PRIMARY_COUNT_MAX = 4;
+const PRIMARY_COUNT_MIN = 3;
+const PRIMARY_COUNT_MAX = 3;
 
 function buildCells(rawInput, primaryCount) {
   const cells = [];
@@ -62,7 +62,7 @@ function generateLocal(request) {
   if (count === undefined || count === null) count = 3;
   if (!Number.isInteger(count) || count < PRIMARY_COUNT_MIN || count > PRIMARY_COUNT_MAX) {
     throw errors.make(errors.CODES.INVALID_REQUEST,
-      'primaryCount 必须为 1..4 的整数', 'M7', false);
+      'primaryCount 仅允许 3（3 主×3 位＝9 卡；6/9/12 属 PC 契约，不得映射）', 'M7', false);
   }
   return {
     schema_version: 'gfig-ui/2.0',
