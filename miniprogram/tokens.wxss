@@ -1,0 +1,47 @@
+/* tokens.wxss — 形态②视觉 token 唯一落点（spec §四 4.1）
+ * 样式层集中定义；页面 wxss MUST @import 本文件，MUST NOT 硬编码色值/字号。
+ * 设计值真源＝tokens.js（可机检），本文件为其样式投影，两处 MUST 同源。
+ */
+page {
+  --c-primary: #185FA5;
+  --c-text: #1F2329;
+  --c-text-sub: #5F6368;
+  --c-text-hint: #8A8F98;
+  --c-surface: #FFFFFF;
+  --c-card: #F7F8FA;
+  --c-border: #D9DCE1;
+  --c-error: #B3261E;
+  --c-success: #1A6B57;
+
+  --fs-hint: 11px;
+  --fs-label: 12px;
+  --fs-body: 14px;
+  --fs-title: 16px;
+  --fs-display: 20px;
+
+  --r-card: 12px;
+  --r-btn: 8px;
+  --r-chip: 16px;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-6: 24px;
+
+  --tap-min: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  page {
+    --c-primary: #7FB0E8;
+    --c-text: #E8EAED;
+    --c-text-sub: #9AA0A6;
+    --c-text-hint: #8A8F98;
+    --c-surface: #12141A;
+    --c-card: #1C1F26;
+    --c-border: #3A3F4A;
+    --c-error: #F2B8B5;
+    --c-success: #7BD0BC;
+  }
+}

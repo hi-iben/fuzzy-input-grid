@@ -1,7 +1,16 @@
-.ui-root { height: 100vh; }
-.ui-gesture { height: 100%; }
+@import "../../tokens.wxss";
+
+.ui-root { height: 100vh; background: var(--c-surface); }
+.ui-gesture { height: calc(100% - 60px); }
 .ui-gesture swiper { height: 100%; }
-.ui-card { height: 100%; display: flex; flex-direction: column; box-sizing: border-box; }
-.ui-card__head, .ui-card__foot { flex: none; }
+.ui-card { height: 100%; display: flex; flex-direction: column; box-sizing: border-box; padding: var(--sp-4); }
+.ui-card__head { flex: none; display: flex; justify-content: space-between; font-size: var(--fs-label); color: var(--c-text-sub); }
+.ui-card__foot { flex: none; }
 .ui-card__body { flex: 1; min-height: 0; }
-.ui-card__text { display: block; word-break: break-all; }
+.ui-card__text { display: block; font-size: var(--fs-body); color: var(--c-text); word-break: break-all; }
+.ui-card__foot button { color: var(--c-surface); background: var(--c-primary); border-radius: var(--r-btn); min-height: var(--tap-min); }
+
+/* 九格缩略导航条（可点选位置指示，spec §四 4.1） */
+.ui-nav { flex: none; height: 60px; display: flex; align-items: center; justify-content: space-around; }
+.ui-nav__item { flex: 1; margin: var(--sp-1); padding: var(--sp-2) 0; text-align: center; font-size: var(--fs-hint); color: var(--c-text-sub); border-radius: var(--r-chip); min-height: var(--tap-min); }
+.ui-nav__item--active { color: var(--c-primary); background: var(--c-card); }

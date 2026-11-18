@@ -26,4 +26,12 @@
       </swiper-item>
     </swiper>
   </view>
+
+  <!-- 九格缩略导航条：可点选的位置指示，项数＝cells.length（spec §四 4.1） -->
+  <view class="ui-nav" wx:if="{{navCells.length > 0}}">
+    <view wx:for="{{navCells}}" wx:key="id" wx:for-item="nav"
+          class="ui-nav__item {{nav.active ? 'ui-nav__item--active' : ''}}"
+          data-primary="{{nav.primaryIndex}}" data-slot="{{nav.slotIndex}}"
+          bindtap="onNavTap">{{nav.label}}</view>
+  </view>
 </view>

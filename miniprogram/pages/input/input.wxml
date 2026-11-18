@@ -1,0 +1,22 @@
+<view class="ui-root input-view">
+  <view class="input-view__head">
+    <text class="input-view__title">模糊输入</text>
+    <text class="input-view__tier">{{tierLabel}}</text>
+  </view>
+
+  <textarea class="input-view__area" maxlength="{{maxLen}}" value="{{rawInput}}"
+            bindinput="onInput" placeholder="输入需求原文（最多 {{maxLen}} 字）"
+            user-select disabled="{{phase === 'loading'}}" />
+  <view class="input-view__count">{{charCount}} / {{maxLen}}</view>
+
+  <view wx:if="{{phase === 'error'}}" class="input-view__error">
+    <text>{{error.message}}</text>
+    <button bindtap="onRetry">重试</button>
+  </view>
+
+  <button class="input-view__submit" disabled="{{submitDisabled}}" bindtap="onSubmit">
+    {{phase === 'loading' ? '生成中…' : '生成九宫格'}}
+  </button>
+
+  <view wx:if="{{phase === 'result'}}" class="input-view__hint">已生成，请查看结果页</view>
+</view>

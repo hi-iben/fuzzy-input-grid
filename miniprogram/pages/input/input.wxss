@@ -1,0 +1,11 @@
+@import "../../tokens.wxss";
+
+.input-view { height: 100vh; box-sizing: border-box; padding: var(--sp-4); display: flex; flex-direction: column; }
+.input-view__head { flex: none; display: flex; justify-content: space-between; align-items: center; }
+.input-view__title { font-size: var(--fs-title); color: var(--c-text); }
+.input-view__tier { font-size: var(--fs-label); color: var(--c-text-sub); }
+.input-view__area { flex: 1; min-height: 0; margin: var(--sp-4) 0; padding: var(--sp-3); font-size: var(--fs-body); color: var(--c-text); background: var(--c-card); border: 1px solid var(--c-border); border-radius: var(--r-card); }
+.input-view__count { flex: none; text-align: right; font-size: var(--fs-hint); color: var(--c-text-hint); }
+.input-view__error { flex: none; margin: var(--sp-3) 0; color: var(--c-error); font-size: var(--fs-body); }
+.input-view__submit { flex: none; margin-top: var(--sp-4); color: var(--c-surface); background: var(--c-primary); border-radius: var(--r-btn); min-height: 44px; }
+.input-view__hint { flex: none; margin-top: var(--sp-3); font-size: var(--fs-label); color: var(--c-text-sub); }
