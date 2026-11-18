@@ -5,15 +5,17 @@ type: spec
 asset_class: doc
 domain: process-governance
 status: active
-level: v1.0
-version: 1.2.1
+level: v1.1
+version: 1.3.0
 language: zh-CN
 owner: ben
-updated_at: 2026-11-13
+updated_at: 2026-11-19
 tags: [人机边界, 阶段契约, 正向设计, 事件驱动, 通用框架, 跨项目复用]
 ---
 
 # 「人退出执行链路」通用框架（跨项目复用模板）
+
+> **v1.3.0 单一源订正（2026-11-19）**：本件自本版起**降为 FR-01～17 条款锚**，机制表述的唯一真源迁至 `docs/design/human-out-of-loop-tripartite-contract.md`（学术定位／三面契约／交接契约／落地路线／验收底线）。FR 编号继续在本件可达，**历史引用不悬空**；但条款正文若与新源冲突，以新源为准。本件不复制三面、学术定位内容——那会构成多源。
 
 > **结论前置**：诉求不是「把人的介入挪个位置」，而是把**人的介入次数压到 2 次**——入口一次（定方向、担责、给齐资料、划授权）、终点一次（对**可执行最终交付物**做测试与最终裁决），**执行链内 0 次**。框架＝三层结构（人机边界判据／阶段契约／交付与裁决）＋两条工程原则（**正向设计优先**、**事件驱动自动执行**）。本件为**通用层模板**：形态②（`docs/design/form2-ui-implementation-plan.md`）是其参考实例，跨项目复用见 §六，无需改动用户级法层即可落地。
 
@@ -52,7 +54,7 @@ tags: [人机边界, 阶段契约, 正向设计, 事件驱动, 通用框架, 跨
 |---|---|---|---|
 | FR-05 | 人提供 | 客观事实且不可推导（凭据、AppID、主体信息、环境路径） | 入口一次给齐 |
 | FR-06 | 人裁定 | 真价值判断（战略接受、许可、发布、范围取舍） | 入口一次裁决，链内不再出现 |
-| FR-07 | **机器可裁** | 判据机械可算 ＋ 否决权兜底（可逆）＋ 同型先例存在 | **直取默认值并留痕**，事后抽查；不得写「请确认」 |
+| FR-07 | **机器可裁** | 判据机械可算 ＋ 否决权兜底（可逆）＋ 同型先例存在 | **直取默认值并留痕**，事后抽查；不得写「请确认」。「必然执行项不占闸位」的裁决边界条款见 `human-out-of-loop-tripartite-contract.md` §七（持指针，不复制） |
 | FR-08 | 实操凭证注入 | 平台身份鉴权（扫码、密钥导入） | 属 V 的现场操作，**不是入口资料、不是审批闸**（不做方向或结果判断） |
 
 > 三要件与人工闸四项（push／硬删／跨仓移动／公开发布）持指针 `local-git-toolchain` 纯净规则 `commit-event-driven-no-gate`；本文不复制条文。
@@ -91,7 +93,7 @@ tags: [人机边界, 阶段契约, 正向设计, 事件驱动, 通用框架, 跨
 
 **复用边界**：框架提供判据与结构，**不提供任何项目的领域契约**；项目真值源仍各归各仓。跨项目共享的闸模板不携带项目字段，仅携带机制。
 
-**参考实例**：形态②＝`docs/design/human-out-of-loop-instantiation.md`（实例化规范）、`docs/design/human-out-of-loop-execution-audit.md`（执行复盘与缺口清单）、`docs/design/form2-ui-implementation-plan.md`（P 阶段产物与阶段映射）、`docs/design/人退出执行链路的 MVP 方案.md`（系统实现层承重墙，FR-16 的引用源）。
+**参考实例与真源**：机制表述唯一真源＝`docs/design/human-out-of-loop-tripartite-contract.md`；形态②＝`docs/design/human-out-of-loop-execution-audit.md`（执行复盘与缺口清单）、`docs/design/form2-ui-implementation-plan.md`（P 阶段产物与阶段映射）、`docs/design/人退出执行链路的 MVP 方案.md`（系统实现层承重墙，FR-16 的引用源）。旧实例化 `human-out-of-loop-instantiation.md` 已归档至 `_archive/20261119-human-out-of-loop-instantiation/`，不与活跃件互索引。
 
 ## 七、缺口与归属（建议要么当次落地，要么当次显式标为非主线）
 

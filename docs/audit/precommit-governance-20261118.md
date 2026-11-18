@@ -87,3 +87,52 @@ tags: [提交前治理, local-git-toolchain, 双闸, 资产准入, FIG-001]
 | 3 | 提交分组口径 | **按建议三条分组** | G1–G3 源组 → G4 派生组 → 报告/索引组（索引刷新排最后，符合 `solution-landing-sequence`）；三条信息均过 Conventional Commits 正则预检 |
 
 **执行纪律**：每组提交前重跑全功能闸刷新预跑凭据（HEAD 推进后旧凭据失效），显式路径 `git add`（MUST NOT `add -A`），钩子自动执行只读闸，`--post` 自检；退出码单独测量不经管道。
+
+---
+
+## 八、第二轮提交前治理前序（2026-11-19，append-only）
+
+> 本节为 11-19 订正轮（总纲单一源＋裁决边界条款落盘＋instantiation 归档）的提交前前序记录。§一–§七为 11-18 时点留痕，不回改。本轮**只做前序，未 add／commit／push**。
+
+### 8.1 契约遵循核对（`local-git-toolchain`）
+
+| 契约条款 | 本仓实例 | 判定 |
+|---|---|---|
+| 钩子安装 MUST·全量强制（§一） | `core.hooksPath=tests/hooks`，`tests/hooks/pre-commit` 存在 | 通过 |
+| 薄壳／fail-loud（§一） | 钩子 `exec python tests/precommit_gate.py --hook`，无判定逻辑 | 通过 |
+| 双闸序列（§二） | `--mode full`（add 前主动写盘）→ `git add` → 钩子只读闸 → commit；本轮只跑到前两道中的只读校验 | 通过 |
+| 预跑强制（§二） | 闸账 `epoch=1795039674 > head_ts=1794962948`，`mode=full/PASS` | 通过 |
+| staged-set 分离（见 §三） | 闸脚本含 `staged_stale()`；**派生路径真源缺失**（见 §9.9，未实现），本轮靠显式路径人工保证 | 已知缺口，不阻塞 |
+| 退出码禁管道测量（§二） | 全部命令单独测量 `EXIT` | 通过 |
+
+### 8.2 双闸实跑证据
+
+- 全功能闸 `python tests/precommit_gate.py --mode full` → **EXIT=0**，五道门禁全绿，预跑凭据写入闸账。
+- 只读闸 `python tests/precommit_gate.py --hook` → **EXIT=0**，「预跑凭据有效／快照未陈旧／形态②回归全绿」。
+- 五道＝`lint_docs`／`verify_pc_ui`／`verify_form2_ui`／`verify_form2_data_path`／`verify_form2_e2e`；`lint --snapshot` 另测 `RC=0 / 0 ERROR / 0 WARN`，K2 44=44=44，悬空链接 0。
+
+### 8.3 资产准入归类与提交分组预拟
+
+| 组 | 内容 | 依据 |
+|---|---|---|
+| G1 机制源组 | `human-out-of-loop-tripartite-contract.md`（新，v1.1.0）＋`ADR-003`（新）＋`docs/INDEX.md`（改） | 单一源＋决策档＋索引，同一逻辑闭环 |
+| G2 指针订正组 | `form2-ui-implementation-plan.md`、`miniprogram-ui-spec.md`、`human-out-of-loop-framework.md`、`MVP 方案.md`、`form2-module-organization.md`（均改） | 持指针／规格回写／条款锚，与 G1 同闭环，可合并 |
+| G3 归档组 | `instantiation.md` 删除 ＋`_archive/20261119-…/`（Manifest＋归档件，新） | 归档治理，与 G1/G2 同闭环 |
+| G4 派生组 | `tests/lint-output.snapshot.md`（改） | 门禁重生成派生件，**MUST 与源分批** |
+
+> **建议两条分组提交**：① 源组＝G1＋G2＋G3（一次性单一源收口）；② 派生组＝G4（快照重生成）。索引同批源组，符合 `solution-landing-sequence`。
+>
+> **派生/源同批风险**：无派生路径真源（见 §9.9，未实现），须显式路径 `git add`，MUST NOT `add -A`；G4 单独一批保证分离。
+
+### 8.4 预拟提交信息（Conventional Commits）
+
+- 源组：`docs(governance): 统一人退出执行链路为三面契约单一源并补裁决边界条款`
+- 派生组：`chore(evidence): 重生成 lint 快照至不动点`
+
+### 8.5 边界声明
+
+- 本轮**未执行** `git add`／`git commit`／`git push`；工作树变更原样保留、无暂存内容。
+- 未改 `CONTRIBUTING.md`／`FULL_CHECKS`／钩子登记台账等真值源。
+- 未改仓外 Skill 任何文件（含 `.codebuddy/skills/local-git-toolchain`）；只读引用。
+- 归档件 `_archive/20261119-human-out-of-loop-instantiation/` 标「可删」，硬删须 ben 单独确认（不可逆动作）。
+- 实际提交时每组前 MUST 重跑全功能闸刷新预跑凭据（HEAD 推进后旧凭据失效），钩子自动只读闸，`--post` 自检。

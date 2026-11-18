@@ -39,16 +39,16 @@ tags: [索引, K2, 资产台账, docs]
 | 16 | `research/external/ext-benchmark-fix-retrieval-eval.md` | 存在性裁决节点多维评估 V3 | report（迁移存量） |
 | 17 | `research/external/ext-benchmark-fix-selfsearch.md` | ext-benchmark-fix 框架级狗食自检索 | report（迁移存量） |
 | 18 | `P0-CLOSEOUT-EVIDENCE.md` | P0 闭口复核证据包（lint / 扫描 / 取证 / 核验 / 剩余清单） | report / active |
-| 19 | `design/miniprogram-ui-spec.md` | 前端 UI 可开发规范 **v0.9.0**（形态②小程序规格；四层解耦与 A1–A7 判据按 `pc-ui/1.0` 修订为历史，D1 后形态① 现行 `pc-ui/2.0` 见文首订正注） | spec / draft |
+| 19 | `design/miniprogram-ui-spec.md` | 前端 UI 可开发规范 **v1.0.0**（形态②规格唯一真源；v1.0.0 回写单卡结果视图／缩略导航／独立输入视图与视觉 token，§三/§四 4.1/§八 REQ-11～13；4.1 为「是什么」唯一落点，plan §10 只持指针；形态① 现行 `pc-ui/2.0` 见文首订正注） | spec / active |
 | 20 | `decisions/ADR-002-pc-skill-asset-placement.md` | 形态① 落点决策 **v1.2.0**（落点决策不变；v1.2.0 订正：现行 `pc-ui/2.0`、字段真源在运行时；§五 `pc-ui/1.0` 为历史） | decision / accepted |
 | 21 | `design/pc-ui-contract.md` | PC 端九宫格契约 **`pc-ui/2.0`** 规格镜像/决策记录 v2.0.0（33 键含 `FALLBACK_OPTIONS`、单格互斥、兜底选项集、fail-closed）；**字段真源＝运行时 `contract.json`**（D1 选 A 收口 2026-11-18） | spec / active |
 | 22 | `design/asset-pointer-inventory.md` | GFICP 真值源指针全量台账（12 处路径字面；A 类 6 处已按 D6 标注契约换版） | reference / active |
 | 23 | `design/pc-ui-primary-scheme.md` | PC 端九宫格**主位与方案组规格**（M-09）：3 列 × N 行、轴向定向 R1–R3、量化三档、主备语义、公理映射；`pc-ui/2.0` 增补规格（D1 后口径） | spec / active |
 | 24 | `technical-debt.md` | 项目侧**技术债务唯一登记处**（TD-01 渲染过程可复现性／TD-02 A 窗产物形态）；含 `work-mgmt` 退役冻结后管理层通道关闭的口径订正 | reference / active |
-| 25 | `design/form2-ui-implementation-plan.md` | 形态②（移动端／小程序）**运行实例与本地云函数落地实现计划 v2.2.0（active）**：三段任务 T1/T2/T3、§2.3 入口闸 A/B/C 已批准冻结、D3 本地优先、S4–S6 执行段、**T1 与 T2 已落盘（各 4/4 PASS）**、D1 收口闸阻断 T3、FOGGY 与小程序两个运行实例与 SUT、归档/硬删三分 | spec / active |
-| 26 | `design/human-out-of-loop-instantiation.md` | **「人退出执行链路」实例化规范 v3.4.0（superseded）**：2026-11-18 由 `form2-ui-implementation-plan.md` v2.x §2.3 A／B／C 裁决取代；现行口径（本地云函数、D3 本地优先、基础库 `3.17.6`）见该 plan；本文保留 2026-11-12 历史实例记录 | spec / superseded |
+| 25 | `design/form2-ui-implementation-plan.md` | 形态②（移动端／小程序）**运行实例与本地云函数落地实现计划 v2.7.0（active）**：三段任务 T1/T2/T3、§2.3 入口闸 A/B/C 已批准冻结、D3 本地直连完整模型 API（key 注入）、S4–S6 执行段、T1/T2 已落盘、D1 closed、S4/S5 完成且五道门禁全绿、FOGGY 与小程序两个 SUT、当前态唯一表见 §9.11、UI 改造「是什么」已回写 spec v1.0.0（本 plan §10 只持指针＋缺口登记） | spec / active |
+| 26 | `design/human-out-of-loop-tripartite-contract.md` | **人退出执行链路总纲 v1.1.0（单一真源）**：学术工程定位（HOTL+HIC／科学依据）＋三面契约架构（控制面/执行面/证据面）＋三份交接契约＋落地路线＋验收底线八条＋§七裁决边界条款＋§八落点规则；六块承重墙持指针到 MVP 方案，FR 条款锚在 framework。BR-01 归档件 `human-out-of-loop-instantiation.md` 已消费并移出活跃目录 | spec / active |
 | 27 | `design/human-out-of-loop-execution-audit.md` | **执行复盘与审计件**：影响面量化、根因链、已执行纠正机制、**人工介入点台账（剩余 ≤ 1）**；MUST NOT 以报告代替执行 | report / active |
-| 28 | `design/human-out-of-loop-framework.md` | **「人退出执行链路」通用框架（跨项目复用模板）**：三层框架 ＋ P/E/V 阶段契约 ＋ **正向设计优先** ＋ 事件驱动自动执行 ＋ **FR-16／FR-17 不可逆动作走持久化异步审批** ＋ 移植 4 步；缺口与归属唯一真源 | spec / active |
+| 28 | `design/human-out-of-loop-framework.md` | **FR-01～17 条款锚 v1.3.0（active，机制表述已降为指针）**：P/E/V 阶段契约、四类归口、正向设计、事件驱动的**编号锚**保留可达；机制表述唯一真源已迁至 `design/human-out-of-loop-tripartite-contract.md`（第 26 项），本件不复制三面/学术内容；缺口与归属唯一真源 | spec / active |
 | 29 | `design/人退出执行链路的 MVP 方案.md` | **系统实现层承重墙（ben 原文）**：持久化审批状态机、不可逆点闸门、`proposal_hash` 版本绑定、不可变快照＋Revalidate、超时 fail-closed、不持等待终端；有不可逆动作者 MUST 采用 | spec / active |
 | 30 | `audit/refactor-six-baseline-review-20261116.md` | **重构六基准执行复核（审计件）**：六项基准逐项进展判定、17 条问题按阻断/高/中/低分级、15 项未完成事项与可执行下一步、实跑证据与边界声明 | report / active |
 | 31 | `audit/refactor-planning-coverage-review-20261116.md` | **重构方案规划覆盖复核（审计件）**：六项规划覆盖判定、20 条规划缺口/口径冲突分级、**规范符合性 10 条对照（FR-16/FR-17/入口闸/承重墙/介入计量）**、18 项补齐动作（含验收脚本换轨、P 阶段入口闸、不可逆动作接入承重墙） | report / active |
@@ -64,10 +64,11 @@ tags: [索引, K2, 资产台账, docs]
 | 41 | `design/form2-module-organization.md` | **T2 模块组织 v1.0.0（active）**：M1–M8＋C1 模块清册、8 条边无环 DAG、运行与数据流、共享契约、8 类失败边界、B1–B12 边界问题、D1 四步收口闸＋五项判据 | design / active |
 | 42 | `design/form2-s5-sut-comparison.md` | **S5 本地 SUT 与对标记录 v1.0.0**：三类被测对象实跑矩阵、FOGGY 缺口对照、真实输入 5 条指针（Stage C）、设备侧/S6 边界 | report / active |
 | 43 | `audit/precommit-governance-20261118.md` | **提交前 Git 治理前序工作报告 v1.0.0**：local-git-toolchain 契约 instance 核对、双闸实跑证据、42→43 项资产准入归类与建议提交分组、3 项待 ben 决定缺口 | report / active |
+| 44 | `decisions/ADR-003-form2-ui-view-decision.md` | **形态② UI 改造决策 v1.0.0**（轻量 ADR）：单卡＋九格导航／独立输入视图／补齐视觉层的「为什么」——七维评估矩阵、四替代方案比选、分端差异化理由、三条门槛自证；「是什么」以 `design/miniprogram-ui-spec.md` §四 4.1／§八为唯一真源（2026-11-19 C1 订正） | decision / accepted |
 
 ## 二、计数与覆盖
 
-- 登记条目：**43**；`docs/` 下 `.md` 资产：**43**（含本索引）。
+- 登记条目：**44**；`docs/` 下 `.md` 资产：**44**（含本索引）。
 - 判据：`find docs -type f -name "*.md" | wc -l` = 41，索引条目数 ≥ 41，K2 通过；机检见 `tests/lint_docs.py` L03 与 `tests/verify_pc_ui.py`（A1–A7 双轨）。
 - `pc-grid/1.0` 规格与 12 键切片资产已整体移入 `_archive/20261110-pc-grid-v070/`（标 `superseded`），**不属于本索引管辖范围**；`tests/` 下验证与证据资产由 `tests/INDEX.md` 独立登记。第 21 项为替换登记，非新增计数。
 - 第 19 项为 2026-11-10 UI 规范新增补登；K0 准入闸对目标目录 `design/` 报「无索引归属」属启发式误报（仅扫同级目录，未识别上级本索引），按单一事实源纪律**补登本台账，MUST NOT 新建 `design/INDEX.md` 造成双源**。
@@ -77,6 +78,7 @@ tags: [索引, K2, 资产台账, docs]
 - 第 41 项为 **2026-11-18 T2 补登**：`design/form2-module-organization.md` 为 T2 段产出，只做模块组织与边界，不含实现；登记后计数 40→41。
 - 第 42 项为 **2026-11-18 S5 补登**：`design/form2-s5-sut-comparison.md` 为 T3/S5 对标记录，只记实跑证据与 FOGGY 缺口对照，不含实现；登记后计数 41→42。
 - 第 43 项为 **2026-11-18 提交前治理补登**：`audit/precommit-governance-20261118.md` 为提交前前序工作报告，只记技能遵循核对与资产归类，不含实现；登记后计数 42→43。
+- 第 44 项为 **2026-11-18 ADR 补登**：`decisions/ADR-003-form2-ui-view-decision.md` 为 UI 改造「为什么」的轻量决策档，「是什么」真源已按 C1 回写 `design/miniprogram-ui-spec.md` §四 4.1／§八（2026-11-19 订正）；登记后计数 43→44。
 - 迁移存量文档（第 4、10–17 项）**正文与 frontmatter 不改**；P3 仅按 D 类迁移约定给 `research/external/` 4 篇补文首真值源指针（正文零改动，已逐篇校验）。P0 `CMP_DIFF=0` 为迁移时点历史结论，此后不适用于这 4 篇。
 - **P3 交叉引用状态**：`compliance/` 四份由「规划」改为「已落位」（台账第 6–9 项）；仓外初始化方案按 G1-B 不迁仓、不代改，仓内以本索引为唯一状态源。
 - **P3 链接校验（2026-11-09）**：全仓 markdown 相对链接 **21 条 / 悬空 0**；反引号路径 76 条中，11 条为 `文件:行号` 证据引用、1 条为 `context-analysis-2026-08-26.md:156` 的历史备选路径（非资产指针），**真实资产指针悬空 0**。`engine/` 由 `engine/README.md` 入库，指针在提交内可达。
