@@ -7,7 +7,7 @@
 本文件是**实例**，持有本仓绑定字段（三道门禁命令、日志落点），MUST NOT 复制契约条文为第二真源。
 
 形态：
-  --mode full   add 前主动调用：跑六道门禁（含快照刷新写盘）→ 写全功能闸账（预跑凭据）
+  --mode full   add 前主动调用：跑七道门禁（含快照刷新写盘）→ 写全功能闸账（预跑凭据）
   --hook        pre-commit 钩子调用：只读。校验预跑凭据 + staged 快照陈旧 + 形态②只读回归
   --post        提交后自检：最近一条提交信息 Conventional + 暂存清空
 
@@ -27,6 +27,20 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AUDIT = os.path.join(ROOT, ".workbuddy", "audit")
 GATE_LOG = os.path.join(AUDIT, "precommit-gate-log.jsonl")
 HOOK_LOG = os.path.join(AUDIT, "_hook-runs", "precommit-gate-hook-log.jsonl")
+DERIVED_PATHS_FILE = os.path.join(ROOT, "tests", "derived-paths.json")
+
+
+def derived_paths():
+    """§9.9 派生路径单一真源；缺失/坏损 fail-loud（MUST NOT 静默放行）。"""
+    try:
+        with open(DERIVED_PATHS_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+        paths = data.get("derived")
+        if not isinstance(paths, list) or not paths:
+            return None
+        return set(paths)
+    except (OSError, ValueError, TypeError):
+        return None
 
 FULL_CHECKS = [
     ["python", "tests/lint_docs.py", "--snapshot"],
@@ -35,6 +49,7 @@ FULL_CHECKS = [
     ["python", "tests/verify_form2_data_path.py"],
     ["python", "tests/verify_form2_e2e.py"],
     ["python", "tests/verify_form2_input.py"],
+    ["python", "tests/verify_form2_api.py"],
 ]
 CC_RE = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|chore|ci|audit)(\([^)]+\))?: .+")
 
@@ -85,7 +100,7 @@ def full_mode():
     if not ok:
         sys.stderr.write("[BLOCK] 全功能闸未通过，MUST 修复后重跑至 EXIT=0 再提交\n")
         return 1
-    print("[OK] 全功能闸通过：六道门禁全绿，预跑凭据已写入闸账")
+    print("[OK] 全功能闸通过：七道门禁全绿，预跑凭据已写入闸账")
     return 0
 
 
@@ -128,6 +143,20 @@ def staged_stale():
     return [p for p in staged if p in dirty]
 
 
+def derived_mixed():
+    """检出同批暂存的派生件与源件；返回 (派生数, 源数) 或 None（环境错）。"""
+    a = run(["git", "diff", "--cached", "--name-only"])
+    if a.returncode != 0:
+        return None
+    staged = [x.strip() for x in a.stdout.splitlines() if x.strip()]
+    derived = derived_paths()
+    if derived is None:
+        return None
+    d = [p for p in staged if p in derived]
+    s = [p for p in staged if p not in derived]
+    return (len(d), len(s))
+
+
 def hook_mode():
     pre = prerun_ok()
     if pre is None:
@@ -145,6 +174,21 @@ def hook_mode():
         append_log(HOOK_LOG, {"ts": iso, "epoch": epoch, "mode": "hook",
                               "result": "BLOCK", "exit": 1, "stale": stale})
         return 1
+    mixed = derived_mixed()
+    if mixed is None:
+        sys.stderr.write("[BLOCK] 派生路径真源缺失/坏损: %s\n" % DERIVED_PATHS_FILE)
+        append_log(HOOK_LOG, {"ts": iso, "epoch": epoch, "mode": "hook",
+                              "result": "BLOCK", "exit": 1, "reason": "derived_source_bad"})
+        return 1
+    dcount, scount = mixed
+    if dcount > 0 and scount > 0:
+        sys.stderr.write("[BLOCK] 派生/源同批暂存（derived=%d source=%d），MUST 分批提交\n" % (
+            dcount, scount))
+        append_log(HOOK_LOG, {"ts": iso, "epoch": epoch, "mode": "hook",
+                              "result": "BLOCK", "exit": 1,
+                              "reason": "derived_source_mixed", "derived": dcount,
+                              "source": scount})
+        return 1
     r = run(["python", "tests/verify_form2_ui.py"])
     if r.returncode != 0:
         sys.stderr.write("[BLOCK] 形态②只读回归失败 rc=%d\n%s\n" % (
@@ -154,7 +198,7 @@ def hook_mode():
         return 1
     append_log(HOOK_LOG, {"ts": iso, "epoch": epoch, "mode": "hook",
                           "result": "PASS", "exit": 0, "head_ts": head_ts()})
-    print("[OK] pre-commit 只读闸通过：预跑凭据有效 / 快照未陈旧 / 形态②回归全绿")
+    print("[OK] pre-commit 只读闸通过：预跑凭据有效 / 快照未陈旧 / 派生源分离 / 形态②回归全绿")
     return 0
 
 

@@ -1,12 +1,14 @@
 /**
- * provider.js — M7 AI 提供者适配（T3 §9.2）
+ * provider.js — M7 AI 提供者适配（T3 §9.2；§9.2.1 S4 新口径）
  *
- * 本地阶段：createProvider('local') 返回确定性模板生成器替身（无网络、可复现），
- *   用于验证数据路径与 gfig-ui/2.0 契约；与 Stage A「模型配假替身」先例一致。
- * 云端阶段：createProvider('cloud') 仅暴露接口形状，MUST NOT 在本地启用；
- *   真 API 接入属 S6（未授权），本文件不含任何平台云调用、网络请求或远程地址字面量。
+ * 目标态：createProvider('api') 直连完整模型 API（key 注入），为默认生成来源；
+ *   适配器 provider-api.js 按需加载，key 缺失显式报错、MUST NOT 静默换源。
+ * 测试态：createProvider('local') 返回确定性模板替身（无网络、可复现），
+ *   用于 E2E/机测（key 在 E2E 全绿之后才注入，见 §9.2.1 注入时机）。
+ * createProvider('cloud') 为 S6 云端函数入口，本地未授权不得调用。
  *
- * M7 不得静默换源：provider 不可用即抛 ProviderUnavailableError，交由 M6 上抛。
+ * 默认链路（local）不含网络字面量；REQ-07/D11/E10 禁的是结果页下游消费层，
+ * 生成层 API 调用属 M7 职责、不在禁令内。M7 MUST NOT 静默换源。
  */
 'use strict';
 
@@ -76,6 +78,11 @@ function generateLocal(request) {
 function createProvider(kind) {
   if (kind === 'local') {
     return { kind: 'local', generate: generateLocal };
+  }
+  if (kind === 'api') {
+    // 目标态：直连完整模型 API；按需加载，默认 local 链路不引入网络依赖。
+    const api = require('./provider-api.js');
+    return api.createApiProvider();
   }
   if (kind === 'cloud') {
     // 接口形状占位；S6 未授权，调用即报错，不在本地静默降级。

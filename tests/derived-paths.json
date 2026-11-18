@@ -1,0 +1,12 @@
+{
+  "$schema": "fig-derived-paths/v1",
+  "description": "派生路径单一来源定义（§9.9；local-git-toolchain 契约 §三 staged-set 分离闸读取本文件）。派生件 MUST NOT 与源件同批暂存。",
+  "derived": [
+    "tests/lint-output.snapshot.md",
+    "tests/evidence-a1-a7.md",
+    "tests/evidence/pc-ui-a.html",
+    "tests/evidence/pc-ui-b.html",
+    "tests/evidence/pc-ui-a-variant.html"
+  ],
+  "note": "路径相对 repo root；新增派生产物 MUST 同步本文件，否则同批拦截不覆盖。源/派生分离仍以显式路径 git add 为主，本定义为机检兜底。"
+}
