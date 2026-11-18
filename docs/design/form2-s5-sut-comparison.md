@@ -52,6 +52,8 @@ Stage C 证据 `docs/audit/refactor-stage-c-evidence-20261117.md` §4.1：5 条�
 ## 六、设备侧 4 项的机测细化（2026-11-18，ben 指令「先机测，仅留必须人工项」）
 
 > append-only 追加；§五第 47 行为当时（S5 完成时）留痕，本节为后续细化，不回改。
+>
+> **时序定性（ben 复盘裁定）**：E2E 跑在 S4 本地实现提交（`1e80942`）**之后**，测真实已落地 `index.js`，定位为 **S4 实现后验收**、S5「小程序实例」SUT 的机器可证层。权威登记见 `form2-ui-implementation-plan.md` §9.10；MUST NOT 解读为未实现前空跑。
 
 **新增机测**：`tests/verify_form2_e2e.py`（E1–E12，全部 PASS / RC=0）。方法＝Node mock 微信运行时（全局 `Page` + `wx.*` trap），require 真实 `index.js`，驱动 onLoad→手势→复制全链路，无新依赖。
 
