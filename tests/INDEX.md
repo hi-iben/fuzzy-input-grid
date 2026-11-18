@@ -6,7 +6,7 @@ asset_class: doc
 domain: asset-governance
 status: active
 level: v1.0
-version: 3.0.0
+version: 4.0.0
 language: zh-CN
 owner: ben
 updated_at: 2026-11-18
@@ -15,7 +15,7 @@ tags: [验证资产, A1-A7, 证据锚, 单向派生, 口径声明]
 
 # tests/ 验证与证据资产台账
 
-> **结论前置（v1.0.0，T3 增补）**：本台账登记 `tests/` 下全部验证与证据资产，与 `docs/INDEX.md`（K2，只索引 `docs/` 下 `.md`）**边界互斥**。形态① 现行门禁＝`tests/verify_pc_ui.py` U 轨（`pc-ui/2.0`，U1–U14，RC=0），R 轨仅历史；`pc-grid/1.0`、`pc-ui/1.0` 均 `superseded`。形态② 两套独立验收：**`verify_form2_ui.py`**（REQ 模块/静态）＋ **`verify_form2_data_path.py`**（T3 数据路径 D1–D11），互不代判、MUST NOT 用形态①代判。字段唯一真源＝运行时 `~/.workbuddy/skills/foggy-requirement-disambiguator/contract.json`；仓内 `docs/design/pc-ui-contract.md` 为 `pc-ui/2.0` 规格镜像。
+> **结论前置（v1.1.0，E2E 增补）**：本台账登记 `tests/` 下全部验证与证据资产，与 `docs/INDEX.md`（K2，只索引 `docs/` 下 `.md`）**边界互斥**。形态① 现行门禁＝`tests/verify_pc_ui.py` U 轨（`pc-ui/2.0`，U1–U14，RC=0），R 轨仅历史；`pc-grid/1.0`、`pc-ui/1.0` 均 `superseded`。形态② 三套独立验收：**`verify_form2_ui.py`**（REQ 模块/静态）＋ **`verify_form2_data_path.py`**（T3 数据路径 D1–D11）＋ **`verify_form2_e2e.py`**（设备侧 4 项机器可证层 E1–E12），互不代判、MUST NOT 用形态①代判；E2E MUST NOT 冒充真机目视/触屏/跨应用粘贴/抓包。字段唯一真源＝运行时 `~/.workbuddy/skills/foggy-requirement-disambiguator/contract.json`；仓内 `docs/design/pc-ui-contract.md` 为 `pc-ui/2.0` 规格镜像。
 
 ## 一、现行资产台账
 
@@ -38,6 +38,7 @@ tags: [验证资产, A1-A7, 证据锚, 单向派生, 口径声明]
 | 20 | `tests/precommit_gate.py` | **提交前硬闸 FIG-001**（`local-git-toolchain` 契约绑定实例）：`--mode full`／`--hook` 只读／`--post` 自检三形态 | 可执行 |
 | 21 | `tests/hooks/pre-commit` | **pre-commit 薄壳钩子**（随仓版本化，`core.hooksPath=tests/hooks`；只透传闸脚本退出码） | 可执行 |
 | 22 | `tests/verify_form2_data_path.py` | **形态②数据路径独立验收**（T3）：M5/M6/M7/errors/本地云函数，D1–D11；MUST NOT 与 `verify_form2_ui.py` 或形态①互相代判 | 可执行 |
+| 23 | `tests/verify_form2_e2e.py` | **设备侧 4 项机器可证层 E2E**：Node mock 微信 Page/wx trap，驱动 onLoad→手势→复制全链路，E1–E12；MUST NOT 冒充真机目视/触屏/跨应用粘贴/抓包 | 可执行 |
 
 > fixtures 计数口径：**6 份 HTML + 1 份 JSON = 7 个文件**。
 

@@ -7,7 +7,7 @@
 本文件是**实例**，持有本仓绑定字段（三道门禁命令、日志落点），MUST NOT 复制契约条文为第二真源。
 
 形态：
-  --mode full   add 前主动调用：跑四道门禁（含快照刷新写盘）→ 写全功能闸账（预跑凭据）
+  --mode full   add 前主动调用：跑五道门禁（含快照刷新写盘）→ 写全功能闸账（预跑凭据）
   --hook        pre-commit 钩子调用：只读。校验预跑凭据 + staged 快照陈旧 + 形态②只读回归
   --post        提交后自检：最近一条提交信息 Conventional + 暂存清空
 
@@ -33,6 +33,7 @@ FULL_CHECKS = [
     ["python", "tests/verify_pc_ui.py"],
     ["python", "tests/verify_form2_ui.py"],
     ["python", "tests/verify_form2_data_path.py"],
+    ["python", "tests/verify_form2_e2e.py"],
 ]
 CC_RE = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|chore|ci|audit)(\([^)]+\))?: .+")
 
@@ -83,7 +84,7 @@ def full_mode():
     if not ok:
         sys.stderr.write("[BLOCK] 全功能闸未通过，MUST 修复后重跑至 EXIT=0 再提交\n")
         return 1
-    print("[OK] 全功能闸通过：四道门禁全绿，预跑凭据已写入闸账")
+    print("[OK] 全功能闸通过：五道门禁全绿，预跑凭据已写入闸账")
     return 0
 
 

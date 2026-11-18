@@ -47,4 +47,19 @@ Stage C 证据 `docs/audit/refactor-stage-c-evidence-20261117.md` §4.1：5 条�
 - 设备侧 4 项（REQ-02 长文目视／REQ-03 真机斜滑／REQ-06 剪贴板实读／REQ-07 抓包）属 V 阶段人工保留项，本轮未代判。
 - 本地内置模型是确定性替身（与 Stage A 先例一致），非真模型；云端 API 与上传属 S6，未授权。
 - S6 上传前须解决云函数相对 require 的打包问题（`provider.js`／`errors.js` 随件或改 npm 依赖），本轮只登记不处理。
-- `tests/verify_form2_data_path.py` 已登记 `tests/INDEX.md` #22；是否纳入提交前强制门禁属流程变更，本轮不擅自改 `CONTRIBUTING.md`，作为建议项报 ben。
+- `tests/verify_form2_data_path.py` 已登记 `tests/INDEX.md` #22；是否纳入提交前强制门禁属流程变更，本轮不擅自改 `CONTRIBUTING.md`，作为建议项报 ben。（后续已裁决纳入第四道门禁，见 `docs/audit/precommit-governance-20261118.md` §七。）
+
+## 六、设备侧 4 项的机测细化（2026-11-18，ben 指令「先机测，仅留必须人工项」）
+
+> append-only 追加；§五第 47 行为当时（S5 完成时）留痕，本节为后续细化，不回改。
+
+**新增机测**：`tests/verify_form2_e2e.py`（E1–E12，全部 PASS / RC=0）。方法＝Node mock 微信运行时（全局 `Page` + `wx.*` trap），require 真实 `index.js`，驱动 onLoad→手势→复制全链路，无新依赖。
+
+| 判据 | 机器已证（E2E 锚点） | 机器不能证 · 仅人工项 |
+|---|---|---|
+| REQ-02 长文目视 | E3 数据层 9 卡全文无省略号；E4 WXML 有「完整原文」+ `scroll-y` + `user-select`、WXSS 无截断 CSS | **真机字体渲染下肉眼是否真无截断**（不同字体/字号/DPI 的实际换行） |
+| REQ-03 45° 斜滑 | E5 45° 输入只改 primaryIndex、slotIndex 归 1；E6 横向只改 slot；E7 锁轴不可变；E8 首末不回绕 | **真实手指触摸的 45° 采样精度**（触点抖动/系统手势冲突） |
+| REQ-06 剪贴板 | E9 遍历 9 卡，`wx.setClipboardData` 入参与当前卡 `full_input` 逐字一致 | **跨应用粘贴的实际结果**（系统剪贴板权限/格式转换） |
+| REQ-07 抓包 | E10 全链路网络/跳转 API 零调用；E11 单按钮 + 复制文案 + 无「下一步」 | **真机 DevTools Network 的平台层流量**（框架心跳/上报，非业务 API） |
+
+**收敛结论**：ben 11-13 现场确认的 4 项「通过」不变（真机证据仍为人侧唯一来源）；机器侧新增的是**结构/逻辑层可复现证据**，把「必须人工」从整项收窄为每项的**真机物理层子项**（上表右栏）。MUST NOT 解读为机器替代真机结论。
