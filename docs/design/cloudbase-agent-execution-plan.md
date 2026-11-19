@@ -5,8 +5,8 @@ type: spec
 asset_class: doc
 domain: devops
 status: active
-level: v1.0
-version: 1.0.0
+level: v1.1
+version: 1.1.0
 language: zh-CN
 owner: ben
 updated_at: 2026-11-19
@@ -15,7 +15,9 @@ tags: [CloudBase, 微信小程序, 自动化测试, 上传, 部署, Agent执行,
 
 # CloudBase 全链路 Agent 执行方案（小程序开发·测试·上传·部署）
 
-> **结论前置**：对「物理上传需微信 IDE GUI、Agent 无法执行」的修正——**部分失效**。实测探查：CloudBase MCP 已具备云函数创建/更新代码/调用/发布/灰度、声明式部署（plan→build→apply）、静态托管、存储、云 API 调用等完整工具链，**云函数上传与部署 Agent 可直接完成**；小程序**前端代码包上传/提审**才依赖微信开发者工具（IDE）GUI。当前真实阻塞不是工具能力，而是**账号/环境授权缺失**（实测 `queryEnv/list` 返回 `user not exist`）——这是前置依赖，须 ben 完成账号授权，不属闸、不属人工验收。
+> **结论前置（v1.1.0，2026-11-19 二次实测订正）**：「账号/环境授权阻塞」判断**推翻**——用户补齐 envId＋两枚凭据后实测：① 环境级 `JWT`（aud＝该 envId、`is_system_admin=true`）对**业务 HTTP 网关鉴权通过**（`auth/v1/signin` 返回业务参数错误、`/v1/functions/generate` 返回 `FUNCTIONS_NOT_FOUND` 而非 401）；② 先前 MCP/CLI 的 `env not found` 是**管控面（DescribeEnvInfo）对 API Key 的权限边界**，非环境不存在。**环境真实可达、凭据有效**。剩余真实前置只剩两项：用 `tcb login --cloudbase-api-key` 走对账号上下文（须能覆盖管控面）、装 `miniprogram-automator`；前端包上传/真机调试仍需 IDE GUI 一次性动作。工具链能力（云函数 MCP 部署＋业务网关 HTTP API）已全备。
+
+> **历史结论（v1.0.0，已被上段推翻，保留作审计留痕）**：对「物理上传需微信 IDE GUI、Agent 无法执行」的修正——**部分失效**。实测探查：CloudBase MCP 已具备云函数创建/更新代码/调用/发布/灰度、声明式部署（plan→build→apply）、静态托管、存储、云 API 调用等完整工具链，**云函数上传与部署 Agent 可直接完成**；小程序**前端代码包上传/提审**才依赖微信开发者工具（IDE）GUI。当时误判真实阻塞为「账号/环境授权缺失」（`queryEnv/list` 返回 `user not exist`），现由 v1.1.0 订正为「管控面 API Key 权限边界，业务网关可达」。
 
 ## 一、探查结论（边界与范围修正）
 
@@ -57,17 +59,50 @@ tags: [CloudBase, 微信小程序, 自动化测试, 上传, 部署, Agent执行,
 
 **结论**：用户提供的 `envId`（prod-yourproject-d1edkf3f389a566，声称上海/生效中/到期 2027-05-12）**不属于当前 MCP 已登录账号**——工具链、CLI、登录态都正常，唯一阻塞是**账号-环境归属/授权**。Agent 无法凭空取得他人环境权限；须 ben 用**拥有该环境的腾讯云账号**完成授权（或确认 envId 是否属当前登录账号）。这是前置依赖，非闸、非人工验收。
 
+### 二·补2 二次实测（2026-11-19 19:22，用户提供密钥＋文档链接后）
+
+**本地资产**（凭据零泄露：仅记路径/形态，不记内容）：
+| 文件 | 形态 | 指纹/元数据 |
+|---|---|---|
+| `D:/03_Softwares/Portable/private.wxf8cafcbd1b29d45e.key` | 小程序代码上传私钥 | 1679 B，sha256 前12位 `8209c1d07e1f` |
+| `D:/03_Softwares/Portable/prod-yourproject.md` | 环境 API Key（AAQ9 开头） | sha256 前12位 `188d7802ca14` |
+| `D:/03_Softwares/Portable/prod-yourproject-d.md` | JWT（aud＝envId，`platform=ApiKey`，`is_system_admin=true`） | sha256 前12位 `bf13100d81b3` |
+
+**链接梳理**（6 条，支撑结论）：
+| 链接 | 关键结论 |
+|---|---|
+| `docs.cloudbase.net/.../ide-setup/workbuddy` | WorkBuddy 内置连接器；**只有环境级 API Key 无扫码账号时改用 CLI `tcb login --cloudbase-api-key <key> -e <envId>`** |
+| `docs.cloudbase.net/.../tutorials/workbuddy-miniprogram` | 全流程：建项目→建集合→写云函数→部署→`wx.cloud.callFunction`→IDE 预览；云函数部署由工具自动完成 |
+| `docs.cloudbase.net/http-api/basic/overview` | 业务网关域名 `https://{envId}.api.tcloudbasegateway.com`；鉴权 `Authorization: Bearer <token>`；**只调文档列明的路径，不试探网关** |
+| `developers.weixin.qq.com/.../wxcloud/basis/getting-started` | 微信云开发：免鉴权、云函数天然鉴权、环境共享；前端 `wx.cloud.init({env})` |
+| `developers.weixin.qq.com/.../wxcloudrun/src/guide/cli/` | 云托管 CLI `@wxcloud/cli`：`wxcloud login -a <appid> -k <私钥>`、`run:deploy`、`run:rollback`、`storage:upload`——**需微信云托管控制台生成的 CLI 密钥（与本仓 .key 用途不同）** |
+| `https://your-envId.api.tcloudbasegateway.com/auth/v1/signin` | HTTP API 登录入口占位（实测 400 参数错误＝网关可达） |
+
+**实测判定链**（关键，推翻上一轮结论）：
+| 探测 | 结果 | 判定 |
+|---|---|---|
+| `tcb login --cloudbase-api-key <AAQ9> -e <envId>` | `authenticated=true` | CLI 登录成功 |
+| `tcb env list --json` | `data=[]`，`NO_ENV_IN_REGION` | 环境级 Key 看不到账号全量列表（正常） |
+| `tcb fn list -e <envId>` | `env not found in list`（管控面 DescribeEnvInfo） | **管控面对 API Key 拒绝**，非环境不存在 |
+| `tcb env info -e <envId>` | `Env Not Exists In Your Account`（DescribeBillingInfo） | 同上，计费管控面拒绝 |
+| HTTP 网关 + AAQ9 Bearer | `401 INVALID_CREDENTIALS` | 该 Key（prod-yourproject.md）对业务网关无效 |
+| HTTP 网关 + JWT Bearer + `/v1/functions` | `404 page not found` | 鉴权通过，路径未文档化（列表接口不存在） |
+| HTTP 网关 + JWT Bearer + `/auth/v1/signin` | `400 INVALID_ARGUMENT`（业务参数错误） | **网关可达** |
+| HTTP 网关 + JWT Bearer + `/v1/functions/generate` | `404 FUNCTIONS_NOT_FOUND` | **鉴权通过**，该环境暂无 generate 函数 |
+
+**结论订正**：上一轮「envId 不属于账号、Agent 无法访问」**错误**——真相是**双平面**：管控面（MCP/CLI env 系列）对 API Key 拒绝，业务网关（HTTP API）对 JWT Key 鉴权通过。环境真实存在且可达；Agent 可经业务网关执行云函数调用/数据库/存储等操作。管控面部署能力（MCP manageFunctions）仍需账号级登录（`auth/start_auth` 扫码或换账号），属**操作通道选择**，非阻塞、非闸。
+
 ## 三、前置依赖（ben 须先完成，非闸）
 
-1. **腾讯云账号/环境授权（硬阻塞）**：实测当前账号零环境、给定 envId 无权访问；须让 MCP 登录账号与 envId 所属账号一致（`auth(start_auth)` 换账号，或 `login_by_api_key` 用该环境 API Key），或确认 envId 填错。未解除前所有云端写操作不可执行。
+1. **操作通道选择（原「硬阻塞」已解除）**：环境经业务网关实测可达（JWT Key 鉴权通过），管控面 API Key 拒绝属权限边界。两条通道：① **业务网关 HTTP API**（JWT Bearer）——已可用，做云函数调用/数据库/存储/认证；② **管控面 MCP/CLI 部署**（manageFunctions/deployApply）——须账号级登录（`auth(start_auth)` 扫码或 `tcb login --flow web`），ben 一次性注入。按操作类型选通道，不是阻塞。
 2. **模型 API key**：`FIG_API_KEY`（及 `FIG_API_ENDPOINT`）——E2E 全绿后注入，MUST NOT 硬编码/进日志；若走云函数服务端调用混元，额度在服务端消耗、来源合规（长文本 §1.3 约束）。
 3. **FR-16 审批**：上传是不可逆动作，执行前须经 `governance/approval-store.js` 审批链（propose→approve→revalidate→commit）；本方案只准备，不跳过审批。
 4. **IDE 服务端口＋automator**：前端代码包上传/真机交互需微信开发者工具开服务端口 9420；`miniprogram-automator` 当前未装，须 `npm i -g miniprogram-automator`。长文本「automator 全权无需人工」的前提是这两项已就绪。
 
 ## 四、执行顺序（Agent 可执行的全部步骤）
 
-0. **（阻塞中）** `auth(status)` 确认账号-环境归属；当前 `env_candidates.total=0`、给定 envId 直绑后实访仍 `env not found`——须 ben 解除依赖 1 后继续。
-1. `queryEnv(action=list, region=ap-shanghai)` 确认环境可见；CLI 等价语法 `tcb env list`（空格，非冒号）；不可见→停在依赖 1，报告阻塞。
+0. **（已通过）** 连通性验证：JWT Bearer 打业务网关 `auth/v1/signin` 得 400 业务错误、`/v1/functions/generate` 得 `FUNCTIONS_NOT_FOUND`——网关可达且鉴权通过；管控面用账号级登录后再操作部署。
+1. 通道选择：业务网关操作（函数调/数据/存储/认证）用 HTTP API（JWT Bearer）；云函数**部署**用 MCP `manageFunctions`／CLI `tcb fn deploy`（须账号级登录，或走 `deployApply`）；CLI 语法 `tcb env list`（空格，非冒号）。
 2. 准备部署配置：为 `miniprogram/cloudfunctions/generate` 建立 `cloudbaserc`（声明 functions/hosting），先 `deployPlan` 预演。
 3. 云函数上传：`manageFunctions(updateFunctionCode)` 用 `functionRootPath=<abs>/miniprogram/cloudfunctions`，或 `deployApply(only=['functions'], confirm=true, yes=true)`；CLI 等价 `tcb fn deploy generate`（空格语法）。
 4. 云端回归：`invokeFunction` 调 `generate`，`queryFunctions/queryLogs` 取结果，比对 `gfig-ui/2.0`（复用 `verify_upload_e2e.py` U1/U2）；CLI 等价 `tcb fn log generate`。
@@ -84,5 +119,6 @@ tags: [CloudBase, 微信小程序, 自动化测试, 上传, 部署, Agent执行,
 ## 六、边界声明
 
 - 本方案是**工具参考与执行路径**，不擅自执行上传/部署（不可逆动作须 FR-16 审批＋ben 授权）。
-- 实测授权缺失是真实阻塞，Agent 不得绕过；报告后等待 ben 完成账号授权。
+- 实测环境经业务网关可达、JWT Key 有效（v1.1.0 订正）；管控面部署须账号级登录，属通道选择非阻塞；Agent 不擅自绕过 FR-16/审批执行不可逆动作。
+- 凭据（私钥/API Key/JWT）只登记路径与指纹，MUST NOT 回显内容；登录命令中的 key 从文件读取、输出脱敏。
 - 机制真源＝`human-out-of-loop-tripartite-contract.md`；FR-16 实现＝`governance/approval-store.js`；本项目 plan 状态＝`form2-ui-implementation-plan.md` §9.11/§9.12。
