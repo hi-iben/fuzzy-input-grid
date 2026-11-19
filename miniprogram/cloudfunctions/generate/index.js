@@ -12,17 +12,27 @@ const provider = require('./vendor/provider.js');
 const errors = require('./vendor/errors.js');
 
 /**
+ * SCF Nodejs Event handler：本地直调用单参 return；云端运行时传 callback（第三参），
+ * 须经 callback 回传，否则同步 return 被 SCF 丢弃（RetMsg=null）。
  * @param {{raw_input:string, primaryCount?:number}} event
+ * @param {object=} context
+ * @param {function=} callback
  * @returns {{code:number, payload?:object, error?:object}}
  */
-function main(event) {
+function main(event, context, callback) {
+  let result;
   try {
     const payload = provider.generateLocal(event || {});
-    return { code: 0, payload: payload };
+    result = { code: 0, payload: payload };
   } catch (e) {
     const fe = errors.fromError(e, 'cloud:generate');
-    return { code: 1, error: fe.toJSON() };
+    result = { code: 1, error: fe.toJSON() };
   }
+  if (typeof callback === 'function') {
+    callback(null, result);
+    return;
+  }
+  return result;
 }
 
 module.exports = { main: main };

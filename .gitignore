@@ -21,3 +21,7 @@ _archive/20261110-pc-grid-v070/fixtures-pc-grid/_out/
 miniprogram/project.private.config.json
 # 云开发容器本地调试产物（开发者工具打开工程即自动生成，空配置、无业务数据；删除后仍会再生，故 MUST NOT 入仓）
 miniprogram/.cloudbase/
+# 工具链本地产物（AI Toolkit / IDE 自动生成的环境占位配置与外部技能副本，非交付物）
+miniprogram/.env.local
+miniprogram/cloudbaserc.json
+wechatide-skill/

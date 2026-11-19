@@ -9,3 +9,4 @@
 .input-view__error { flex: none; margin: var(--sp-3) 0; color: var(--c-error); font-size: var(--fs-body); }
 .input-view__submit { flex: none; margin-top: var(--sp-4); color: var(--c-surface); background: var(--c-primary); border-radius: var(--r-btn); min-height: 44px; }
 .input-view__hint { flex: none; margin-top: var(--sp-3); font-size: var(--fs-label); color: var(--c-text-sub); }
+.input-view__chat-entry { flex: none; margin-top: var(--sp-3); padding: var(--sp-2) 0; text-align: center; font-size: var(--fs-label); color: var(--c-primary); }

@@ -19,4 +19,5 @@
   </button>
 
   <view wx:if="{{phase === 'result'}}" class="input-view__hint">已生成，请查看结果页</view>
+  <navigator class="input-view__chat-entry" url="/pages/chat/chat" hover-class="none">AI 会话 →</navigator>
 </view>

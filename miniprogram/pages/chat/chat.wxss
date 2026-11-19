@@ -1,0 +1,22 @@
+@import "../../tokens.wxss";
+
+.chat { height: 100vh; box-sizing: border-box; padding: var(--sp-4); display: flex; flex-direction: column; }
+.chat__head { flex: none; display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-3); }
+.chat__title { font-size: var(--fs-title); color: var(--c-text); }
+.chat__clear { color: var(--c-text-sub); background: var(--c-card); }
+.chat__messages { flex: 1; min-height: 0; margin-bottom: var(--sp-3); }
+.chat__empty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: var(--fs-body); color: var(--c-text-hint); padding: var(--sp-6); }
+.bubble { display: flex; flex-direction: column; margin-bottom: var(--sp-3); padding: var(--sp-3); border-radius: var(--r-card); max-width: 92%; }
+.bubble.user { align-self: flex-end; background: var(--c-primary); }
+.bubble.assistant { align-self: flex-start; background: var(--c-card); border: 1px solid var(--c-border); }
+.bubble__role { font-size: var(--fs-hint); margin-bottom: var(--sp-1); }
+.bubble.user .bubble__role { color: var(--c-surface); }
+.bubble.assistant .bubble__role { color: var(--c-text-sub); }
+.bubble__content { font-size: var(--fs-body); white-space: pre-wrap; word-break: break-all; }
+.bubble.user .bubble__content { color: var(--c-surface); }
+.bubble.assistant .bubble__content { color: var(--c-text); }
+.chat__error { flex: none; margin-bottom: var(--sp-3); color: var(--c-error); font-size: var(--fs-label); }
+.chat__bar { flex: none; display: flex; align-items: flex-end; gap: var(--sp-2); }
+.chat__input { flex: 1; min-height: var(--tap-min); max-height: 120px; padding: var(--sp-3); font-size: var(--fs-body); color: var(--c-text); background: var(--c-card); border: 1px solid var(--c-border); border-radius: var(--r-card); }
+.chat__send { flex: none; min-height: var(--tap-min); color: var(--c-surface); background: var(--c-primary); border-radius: var(--r-btn); }
+.chat__count { flex: none; text-align: right; margin-top: var(--sp-1); font-size: var(--fs-hint); color: var(--c-text-hint); }

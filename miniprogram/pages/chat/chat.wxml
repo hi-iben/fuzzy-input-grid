@@ -1,0 +1,39 @@
+<view class="chat">
+  <view class="chat__head">
+    <text class="chat__title">AI 会话（内测）</text>
+    <button class="chat__clear" size="mini" bindtap="onClear" wx:if="{{messages.length}}">清空</button>
+  </view>
+
+  <scroll-view scroll-y class="chat__messages" scroll-into-view="{{scrollToId}}" wx:if="{{messages.length}}">
+    <view
+      wx:for="{{messages}}"
+      wx:key="index"
+      id="msg-{{index}}"
+      class="bubble {{item.role}}"
+    >
+      <text class="bubble__role">{{item.role === 'user' ? '我' : 'AI'}}</text>
+      <text class="bubble__content">{{item.content || '…'}}</text>
+    </view>
+  </scroll-view>
+  <view class="chat__empty" wx:else>
+    <text>输入问题，开始对话。鉴权随云开发环境，前端不持有密钥。</text>
+  </view>
+
+  <view class="chat__error" wx:if="{{error}}">{{error}}</view>
+
+  <view class="chat__bar">
+    <textarea
+      class="chat__input"
+      value="{{draft}}"
+      bindinput="onInput"
+      placeholder="问点什么"
+      maxlength="{{maxLen}}"
+      disabled="{{loading}}"
+      auto-height
+    />
+    <button class="chat__send" bindtap="onSubmit" disabled="{{loading || !draft.trim()}}">
+      {{loading ? '生成中' : '发送'}}
+    </button>
+  </view>
+  <view class="chat__count">{{charCount}}/{{maxLen}}</view>
+</view>

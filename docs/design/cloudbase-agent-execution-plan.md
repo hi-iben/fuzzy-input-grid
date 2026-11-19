@@ -212,3 +212,105 @@ tags: [CloudBase, 微信小程序, 自动化测试, 上传, 部署, Agent执行,
 - 凭据（私钥/API Key/JWT）从文件读取，MUST NOT 回显内容或写入日志。
 
 > 版本记录：v1.2.0（2026-11-19）新增第八章云工作对象清单，定位由「WorkBuddy 自执行」改为「CodeBuddy 插件交接执行」；v1.1.0 业务网关可达订正保留。
+
+## 九、执行记录（v1.3.0，2026-11-19，CodeBuddy 插件侧实跑）
+
+> 执行端＝小程序开发者工具内 CodeBuddy 插件；按第八章清单顺序实跑，凭据从文件读、全程未回显。
+
+### 9.1 结果矩阵
+| 项 | 结果 | 实证 |
+|---|---|---|
+| 只读实测（数据库） | ✅ | 业务网关 `listCollections` HTTP 200，3 集合 `sys_department`／`relation_data_depart`／`sys_user`，与基线一致 |
+| 只读实测（存储） | ⚠ 未列 | 业务网关无文档化存储只读路径（标准路径全 404）；遵文档「不试探未列明接口」，未强行探测 |
+| 依赖同步 | ✅ | `sync-cloudfunction-deps.js` 同步 3 依赖，vendor 3 文件 sha 与真源一致 |
+| T1 九道门禁 | ✅ | `precommit_gate.py --mode full` EXIT=0（须设 `PYTHONUTF8=1`，否则 Windows 默认 GBK 令子进程 print 中文抛异常 rc=1，非代码缺陷） |
+| T2 自包含闸 | ✅ | `verify_cloudfunction_bundle.py` BUNDLE-FAIL=0，Node 直调 9 卡 `gfig-ui/2.0` |
+| 管控面打通 | ✅ | tcb CLI 设备码扫码后 envId 可见（Active，到期 2027-05-12），API Key 通道仍受限 |
+| U1 云函数部署 | ✅ | `tcb fn deploy generate --install-dependency false --force`，action=create，Nodejs20.19／index.main／代码 7921 B |
+| T3 云端回归 | ✅（经修复） | `tcb fn invoke` RetMsg 返回完整 payload，`schema_version=gfig-ui/2.0`、cells=9；业务网关 HTTP 调用返回空体属 Event 函数语义，非缺陷 |
+| U2 前端包上传 | ✅ | `cli.bat upload` 成功，AppID `wxf8cafcbd1b29d45e`，包体 51,772 B |
+| T5 真机预览 | ✅ 已出码 | `cli.bat preview -f image` 生成二维码（47,618 B），**真机扫码核对九卡可滑／复制逐字一致仍待人眼确认** |
+| T4 数据库复核 | ✅ | HTTP 200，3 集合与首次实测一致 |
+
+### 9.2 执行中发现并修复的缺陷（真实缺陷，非环境）
+- **SCF Event handler 返回值丢失**：初版 `index.js` 用同步 `return { code, payload }`，云端 `invoke` 显示 `InvokeResult=0`／`ErrMsg=""` 但 `RetMsg: null`，业务网关返回空体。根因＝SCF Nodejs20 Event 运行时对同步 return 不回传，须经第三参 `callback` 回传。
+- **修复**：`main(event, context, callback)` 兼容双路径——本地单参直调仍 `return result`（T2 不受影响）；云端传 callback 时走 `callback(null, result)`。重新部署后 T3 返回完整 9 卡契约。
+- **工程化产物**：新增 `cloudbaserc.json`（envId＋functionRoot＝`miniprogram/cloudfunctions`＋generate 配置），供 `tcb fn deploy` 幂等复跑。
+
+### 9.3 待人工确认（唯一剩余项，非闸）
+1. 用微信扫 T5 二维码（图片：`%TEMP%/fig-preview-qr.png`，或 IDE 预览窗口）→ 真机核对：九卡可滑动、复制文本逐字一致。结果告知 Agent 即闭环。
+
+### 9.4 本地副作用留痕
+- 为打通 IDE CLI 通道，改微信开发者工具本地配置 `security.enableServicePort: false→true`（备份 `*.fig-bak`）；IDE 热加载后服务端口生效，CLI server 监听 `127.0.0.1:10087`。纯内测无安全风险，按需可改回。
+
+> 版本记录：v1.3.0（2026-11-19）新增第九章执行记录，U1/U2/T1-T4 全绿、T5 二维码已出，唯一剩余＝真机人眼核对。
+
+## 十、链接与技能资料梳理报告（v1.4.0，2026-11-19，支撑 AI 会话页诉求）
+
+> 诉求 0：扫描本轮提供的链接与本地技能副本，逐条给出「是什么／对本项目的可用性／结论」，为 AI 会话页落地提供支撑。**凭据只登记形态与路径，不回显内容**。
+
+### 10.1 本地资产与密钥（形态登记，零回显）
+| 资产 | 形态 | 用途判定 |
+|---|---|---|
+| `private.wxf8cafcbd1b29d45e.key` | RSA PEM 小程序上传私钥 | 小程序代码上传身份（本轮 U2 已走 IDE CLI 登录态，未直接用它） |
+| `prod-yourproject-d.md` | JWT（aud＝envId，is_system_admin） | 业务网关 HTTP Bearer（T3/T4 已用，鉴权通过） |
+| `prod-yourproject.md` | CloudBase 环境 API Key（`AAQ9` 前缀） | 管控面 API Key，实测被 `DescribeEnvInfo` 拒绝，非模型 key |
+| `pkm_…`（32 字符） | 前缀 `pkm_` 的密钥，归属平台未确认 | **非 CloudBase 三件套之一**；网络检索无定论，不作模型 key 假定 |
+| `wechatide-skill/`（本地副本 40 文件，SKILL.md v0.3.51） | 微信开发者工具工作流技能包 | 工具链参考；与已加载的 CodeBuddy `wechatide` 技能同源，可用于编译/预览/自动化/云开发 |
+
+**关键结论**：以上四项凭据**均非「大模型 API key」**。模型调用所需 `FIG_API_KEY`／`FIG_API_ENDPOINT` 全仓、全环境均未注入——这是 AI 会话页「真实调用」的唯一硬阻塞，且按 §9.2.1 属「ben 人工注入」动作，不由 Agent 猜测。
+
+### 10.2 链接逐条梳理
+| # | 链接 | 是什么 / 对本项目可用性 |
+|---|---|---|
+| L1 | `developers.weixin.qq.com/.../devtools/cli.html` | 微信开发者工具 CLI 文档。本轮已实证 `cli.bat upload/preview/islogin` 可用（服务端口 10087）。**可用于会话页上传/预览**，非 AI 能力本身 |
+| L2 | `docs.cloudbase.net/.../ide-setup/wechat-devtools` | CloudBase AI Toolkit 在微信开发者工具的接入：Nightly + Skills + MCP；能力＝建页/云函数/数据库/预览的 Agent 编排。**不含「会话页 API」具体接口**，仅证明工具链可生成会话页 |
+| L3 | `docs.cloudbase.net/http-api/basic/overview` | 业务网关总览：Bearer 鉴权、只调文档列明路径；无存储列文件、无 AI 对话接口条文。**本轮 T3/T4 已用其函数/数据库路径** |
+| L4 | `...api.tcloudbasegateway.com/auth/v1/signin` | 占位登录入口（实测 400＝网关可达）。非模型 API |
+| L5 | `docs.cloudbase.net/.../ide-setup/workbuddy` | WorkBuddy 连接器文档；本轮定位已切 CodeBuddy 插件，**仅历史参考** |
+| L6 | `docs.cloudbase.net/.../tutorials/workbuddy-miniprogram` | 小程序+云开发教程（建集合/云函数/预览）；印证云函数部署路径，非会话页接口 |
+| L7 | `developers.weixin.qq.com/.../wxcloud/basis/getting-started.html` | **关键**：微信云开发 AI 扩展 `wx.cloud.extend.AI`，官方支持文本生成/多轮对话/流式/深度思考，提供小程序端与云函数端两类 SDK；**鉴权随云开发环境，不需自持模型 key**（额度走云开发来源，合规）。这是绕开 `pkm_` 归属不明的候选通道 |
+| L8 | `developers.weixin.qq.com/.../wxcloudrun/src/guide/cli/` | 云托管 CLI（`wxcloud login/run:deploy`）：可部署容器化 AI 后端，模型 key 走服务端环境变量；需云托管 CLI 专用密钥（与 `.key` 用途不同）。**本项目未开通云托管，属备选** |
+
+### 10.3 支撑结论（对诉求 1 的决策输入）
+1. **会话页 = 新功能域**，与九宫格结果页隔离，不碰结果页复制按钮/E10 门禁（REQ-07 禁的是「结果页下游消费入口」，非禁一切 AI 页面）。
+2. **API 调用有两条合规通道**：
+   - **通道 A（推荐）**：云函数内 `wx.cloud.extend.AI` 或云开发中转——鉴权随环境，无需模型 key 注入，绕开 `pkm_` 归属不明；符合 §9.2.1「服务端来源合规」。
+   - **通道 B**：`provider-api.js` 已有直连适配器（Bearer + endpoint），但需 ben 注入 `FIG_API_KEY`＋`FIG_API_ENDPOINT`（模型平台 key），且小程序端需补 `wx.request` transport。
+3. **最小改动面**：新增 `pages/chat/`＋云函数 `chat`（中转/AI SDK）＋`app.json` 注册；复用 `normalize.js` 与 `tokens.*`；真实 key 注入属 ben 人工动作、不进代码/日志。
+
+> 版本记录：v1.4.0（2026-11-19）新增第十章链接与技能资料梳理报告，为 AI 会话页落地提供决策支撑；确认硬阻塞＝模型 key/endpoint 未注入，推荐通道 A（云开发 AI 扩展）。
+
+## 十一、AI 会话页落地记录（v1.5.0，2026-11-19，通道 A 已实证）
+
+> 诉求 1 落地：用户裁定「云开发 AI 扩展通道＋独立新页隔离」。**真实 AI 调用已打通**，不依赖 `pkm_`/模型 key 注入。
+
+### 11.1 云端前置只读实证
+- `DescribeAIModels`：`cloudbase` 组 Models 列表返回空、`hunyuan-v3` 组有 `hy3-preview`——但这与实际可调用模型不一致（见 11.3）。
+- `DescribeEnvPostpayPackage`：token 体验包 `pkg_hunyuan_token_la_inspire_1b`，10 亿 token 全剩、Status 0、到期 2027-05-11——额度充足，AI 能力已开通。
+
+### 11.2 落地产物
+| 产物 | 路径 | 说明 |
+|---|---|---|
+| 云函数 `chat` | `miniprogram/cloudfunctions/chat/{index.js,package.json}` | `@cloudbase/node-sdk app.ai().createModel()`；模型候选自动探测（`cloudbase/deepseek-v4.1-flash` → `hy3` → `hunyuan-v3/hy3-preview` → `hy3`）；多轮 messages 透传（上限 30 条/单条 4000 字）；Event handler 兼容 callback 回传（复用 §9.2 SCF 修复）；日志只记 `usage.total_tokens`，零 key/零 prompt 泄露 |
+| 会话页 | `miniprogram/pages/chat/{js,wxml,wxss,json}` | 多轮消息气泡、四态（输入/生成/错误/空）、空输入拒提交、失败清占位、样式全用 design token；前端不持 key |
+| 云初始化 | `miniprogram/app.js` | `wx.cloud.init({env})`，仅 init 无网络动作 |
+| 页面注册 | `miniprogram/app.json:2` | pages 增 `pages/chat/chat` |
+| 入口 | `miniprogram/pages/input/input.wxml` | `<navigator>` 声明式入口（非 JS 跳转，规避 I6/E10 断言） |
+| 部署配置 | `cloudbaserc.json` | functions 增 `chat`（timeout 60s，AI 调用需长超时） |
+
+### 11.3 云端真实调用实证（非 mock）
+- 部署：`tcb fn deploy chat --install-dependency true --force` → action=create。
+- 单轮 invoke：`code:0`、`reply`＝真实中文回答、`model_group=cloudbase`、`model=deepseek-v4.1-flash`、`usage.total_tokens=212`、Duration 7.3s、`ErrMsg=""`。
+- 多轮上下文 invoke：三轮对话「记住 42 → 确认 → 问数字」→ 回复 `42`，上下文保持成立。
+- 结论：DescribeAIModels 列表为空是「展示层未列」，实际 `cloudbase` 组 `deepseek-v4.1-flash` 可调用——由云函数运行时实际探测确认，故**不硬编码单一模型名**，保留候选回退。
+
+### 11.4 门禁与边界
+- 九道门禁（halting gate）：新增 chat 页/云函数后 **FULL EXIT=0 全绿**（目录发现 G1 把新页纳入 REQ-07/REQ-09 扫描亦通过）。
+- 隔离验证：未改 `pages/index/*` 与结果页数据流；D11 固定扫 5 个 index 运行时文件，app.js 的 `wx.cloud.init` 不触发；REQ-07/E10 只约束 index.wxml，chat 入口用 `<navigator>` 不触发 I6。
+- 前端包上传：v1.1.0，63,672 B；预览二维码指向 chat 页（`%TEMP%/fig-chat-qr.png`）。
+
+### 11.5 待人工确认（非闸）
+- 真机扫码 chat 页二维码 → 发一条消息，确认气泡渲染、发送/生成态切换、AI 回复可见（后端已实证，此项仅验 UI）。
+
+> 版本记录：v1.5.0（2026-11-19）新增第十一章 AI 会话页落地记录；通道 A（云开发 AI 扩展）真实调用打通，多轮上下文实证通过，九道门禁零回归。

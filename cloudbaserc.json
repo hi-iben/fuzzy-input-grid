@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
+  "envId": "prod-yourproject-d1edkf3f389a566",
+  "functionRoot": "miniprogram/cloudfunctions",
+  "functions": [
+    {
+      "name": "generate",
+      "handler": "index.main",
+      "timeout": 20
+    },
+    {
+      "name": "chat",
+      "handler": "index.main",
+      "timeout": 60
+    }
+  ]
+}
