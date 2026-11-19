@@ -114,3 +114,42 @@
   status: active
   mutation_verified: true
   last_pass_commit: null
+
+# ---- 正向设计测试实例（独立 oracle）：从规格 §2.1/§2.3 推演，不 require SUT ----
+# 与 SPEC-001 互补：SPEC-001 判预设字段层；SPEC-008 判设计意图层（达成度矩阵）。
+- id: SPEC-008
+  title: gfig-ui/2.0 载荷须满足规格推演的设计意图（独立 oracle）
+  source: system_property
+  scope: contract_intent
+  description: >
+    用 tests/spec/spec_oracle.py 从 miniprogram-ui-spec.md §2.1 字段契约与 §2.3
+    六条不变量推演的 9 条意图（schema/primary_count/slots/长度/full_input/id规则/
+    索引一致性/3主6备/PC切断）判定本地与云端 payload。此 oracle 为规格推演规则
+    （spec/rule-derived），非 golden master（不冻结 SUT 行为）。oracle 必须先自证
+    （合规 fixture 全绿+违规负例必红）方可用于测 SUT；禁止 require miniprogram/
+    运行时模块，禁止从现有实现反推期望。达成度矩阵写入 status.json detail。
+  invariant: oracle.self_test() green THEN all 9 intents PASS on local AND cloud payload
+  assertion: tests/spec/test_golden_intent.py::test_intent_achievement
+  mutation_case: tests/spec/mutations/golden_intent_drift.py
+  status: active
+  mutation_verified: true
+  last_pass_commit: null
+
+# ---- 架构意图 oracle：从 T2 §三 DAG 与 plan §9.1 映射推演，不 require SUT ----
+# 验证模块依赖结构是否符合设计意图，而非用 SUT 源码文本/输出自证语义。
+- id: SPEC-009
+  title: 模块依赖结构须符合规格推演的架构意图（独立 oracle）
+  source: system_property
+  scope: arch_intent
+  description: >
+    用 tests/spec/architecture_oracle.py 从 form2-module-organization.md §三 依赖 DAG
+    与 form2-ui-implementation-plan.md §9.1 物理映射推演的 5 条架构意图（依赖无环/
+    UI不越层/数据流单向/允许边集/云函数自包含）判定 SUT 模块依赖图。期望边来自文档，
+    实测边来自 require 结构，二者独立比对；oracle 不 require 运行时模块、先自证后判 SUT。
+    达成度矩阵写入 status.json detail。
+  invariant: oracle.self_test() green THEN all 5 arch intents PASS on SUT dep graph
+  assertion: tests/spec/test_architecture_intent.py::test_arch_intent
+  mutation_case: tests/spec/mutations/architecture_leak.py
+  status: active
+  mutation_verified: true
+  last_pass_commit: null
