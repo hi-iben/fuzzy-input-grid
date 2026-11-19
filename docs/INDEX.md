@@ -45,7 +45,7 @@ tags: [索引, K2, 资产台账, docs]
 | 22 | `design/asset-pointer-inventory.md` | GFICP 真值源指针全量台账（12 处路径字面；A 类 6 处已按 D6 标注契约换版） | reference / active |
 | 23 | `design/pc-ui-primary-scheme.md` | PC 端九宫格**主位与方案组规格**（M-09）：3 列 × N 行、轴向定向 R1–R3、量化三档、主备语义、公理映射；`pc-ui/2.0` 增补规格（D1 后口径） | spec / active |
 | 24 | `technical-debt.md` | 项目侧**技术债务唯一登记处**（TD-01 渲染过程可复现性／TD-02 A 窗产物形态）；含 `work-mgmt` 退役冻结后管理层通道关闭的口径订正 | reference / active |
-| 25 | `design/form2-ui-implementation-plan.md` | 形态②（移动端／小程序）**运行实例与本地云函数落地实现计划 v2.8.0（active）**：三段任务 T1/T2/T3、§2.3 入口闸 A/B/C 已批准冻结、D3 本地直连完整模型 API（key 注入）、S4–S6 执行段、D1 closed、本地段 E 全量落地（S4 新口径/输入页/派生真源/H1 影响面判据）、七道门禁全绿、两闸不变量见 §9.12（入口闸＋终点裁决；S6 异步审批非闸）、当前态唯一表见 §9.11、UI 规格真源见 spec v1.0.0 | spec / active |
+| 25 | `design/form2-ui-implementation-plan.md` | 形态②（移动端／小程序）**运行实例与本地云函数落地实现计划 v2.9.0（active）**：三段任务 T1/T2/T3、§2.3 入口闸已冻结、D3 直连 API（key 注入）、S4–S6、D1 closed、**Agent 可执行任务全量落地**（S4 新口径/FR-16 六块/上传后 E2E 可执行部分/输入页/派生真源/H1）、八道门禁全绿、两闸不变量见 §9.12（闸1 入口闸＋闸2 全量完成 Agent 任务≈plan 可归档/删除；人工验收非闸）、当前态唯一表见 §9.11、UI 规格真源见 spec v1.0.0 | spec / active |
 | 26 | `design/human-out-of-loop-tripartite-contract.md` | **人退出执行链路总纲 v1.1.0（单一真源）**：学术工程定位（HOTL+HIC／科学依据）＋三面契约架构（控制面/执行面/证据面）＋三份交接契约＋落地路线＋验收底线八条＋§七裁决边界条款＋§八落点规则；六块承重墙持指针到 MVP 方案，FR 条款锚在 framework。BR-01 归档件 `human-out-of-loop-instantiation.md` 已消费并移出活跃目录 | spec / active |
 | 27 | `design/human-out-of-loop-execution-audit.md` | **执行复盘与审计件**：影响面量化、根因链、已执行纠正机制、**人工介入点台账（剩余 ≤ 1）**；MUST NOT 以报告代替执行 | report / active |
 | 28 | `design/human-out-of-loop-framework.md` | **FR-01～17 条款锚 v1.3.0（active，机制表述已降为指针）**：P/E/V 阶段契约、四类归口、正向设计、事件驱动的**编号锚**保留可达；机制表述唯一真源已迁至 `design/human-out-of-loop-tripartite-contract.md`（第 26 项），本件不复制三面/学术内容；缺口与归属唯一真源 | spec / active |
