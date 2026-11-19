@@ -1,0 +1,63 @@
+{
+  "generated_at": "2026-11-19T23:32:24+08:00",
+  "generated_by": "CI:tests/spec/spec_gate.py",
+  "head_commit": "e68374b",
+  "specs": {
+    "SPEC-001": {
+      "assertion": "tests/spec/test_local_cloud_schema.py::test_schema",
+      "last_pass_commit": "e68374b",
+      "status": "pass",
+      "delta": null,
+      "mutation_verified": true,
+      "detail": "local=PASS(ok) cloud=PASS(ok)"
+    },
+    "SPEC-002": {
+      "assertion": "tests/spec/test_cross_page_data.py::test_no_loss_no_mismatch",
+      "last_pass_commit": "e68374b",
+      "status": "pass",
+      "delta": null,
+      "mutation_verified": true,
+      "detail": "deep-equal + one-shot + raw_input consistent"
+    },
+    "SPEC-003": {
+      "assertion": "tests/spec/test_default_state.py::test_generated_not_sample",
+      "last_pass_commit": "e68374b",
+      "status": "pass",
+      "delta": null,
+      "mutation_verified": true,
+      "detail": "raw_input matches + generated_at non-sample + cells derived"
+    },
+    "SPEC-005": {
+      "assertion": "tests/spec/test_page_reachability.py::test_all_pages_reachable",
+      "last_pass_commit": "e68374b",
+      "status": "pass",
+      "delta": null,
+      "mutation_verified": true,
+      "detail": "3 pages all reachable (home=pages/input/input)"
+    },
+    "SPEC-006": {
+      "assertion": "tests/spec/test_chat_contract.py::test_chat_contract",
+      "last_pass_commit": "e68374b",
+      "status": "pass",
+      "delta": null,
+      "mutation_verified": true,
+      "detail": "cloud fields {code,reply,error} match frontend consumption"
+    },
+    "SPEC-007": {
+      "assertion": "tests/spec/test_chat_no_false_success.py::test_no_false_success",
+      "last_pass_commit": "e68374b",
+      "status": "pass",
+      "delta": null,
+      "mutation_verified": true,
+      "detail": "success branch guards empty reply"
+    },
+    "SPEC-004": {
+      "assertion": "tests/spec/test_first_screen_input.py::test_first_screen_editable",
+      "last_pass_commit": "e68374b",
+      "status": "pass",
+      "delta": null,
+      "mutation_verified": true,
+      "detail": "first page=pages/input/input editable+submit present"
+    }
+  }
+}
