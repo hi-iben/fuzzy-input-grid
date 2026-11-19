@@ -43,22 +43,37 @@ tags: [CloudBase, 微信小程序, 自动化测试, 上传, 部署, Agent执行,
 | 自动化测试 | `@skill:weapp-automated-testing` | 启动 IDE／导航／点击／截图／控制台 | **批处理**：一个 Python 脚本用 `WeappTestRunner` 批量跑，一次 `python` 调用；前置需 IDE 服务端口 9420 开启 |
 | 全栈编程 | `@skill:dev-expert-pro`／`@skill:dev-expert` | 实现／根因调试／审查／重构／测试 | 继承既有授权；外部部署按目标授权执行 |
 
+## 二·补 实测评测记录（2026-11-19 17:47，含用户提供的 envId）
+
+| 步骤 | 工具/命令 | 结果 |
+|---|---|---|
+| 账号登录态 | `auth(status)` | `READY`／`credential_scope=account`／`current_region=ap-shanghai`——**登录已通** |
+| 环境列表 | `auth(status).env_candidates` | `total=0`、`current_env_id=null`、`env_status=NONE`——**当前账号下零环境** |
+| 用户给定 envId 详情 | `queryEnv(info, envId=prod-yourproject-d1edkf3f389a566)` | `env not found in list`——云端拒绝 |
+| 绑定环境 | `auth(set_env, envId=同)` | 表面 `ENV_READY`，但注明「未在探测地域确认，按唯一 ID 直绑」 |
+| 绑定后实访 | `queryFunctions(listFunctions)` | 仍 `env not found in list`——**直绑无效，账号无权访问该环境** |
+| CLI | `which tcb` | 可用（`/c/Users/ben/.workbuddy/binaries/node/cli-connector-packages/tcb`） |
+| 自动化依赖 | `npm ls -g miniprogram-automator` | 未安装（empty）——须 `npm i -g miniprogram-automator` |
+
+**结论**：用户提供的 `envId`（prod-yourproject-d1edkf3f389a566，声称上海/生效中/到期 2027-05-12）**不属于当前 MCP 已登录账号**——工具链、CLI、登录态都正常，唯一阻塞是**账号-环境归属/授权**。Agent 无法凭空取得他人环境权限；须 ben 用**拥有该环境的腾讯云账号**完成授权（或确认 envId 是否属当前登录账号）。这是前置依赖，非闸、非人工验收。
+
 ## 三、前置依赖（ben 须先完成，非闸）
 
-1. **腾讯云账号/环境授权**：实测 `user not exist`；须授权一个可访问的 CloudBase 环境（或用 `callCloudApi` CreateEnv 创建，需账号权限）。
-2. **模型 API key**：`FIG_API_KEY`（及 `FIG_API_ENDPOINT`）——E2E 全绿后注入，MUST NOT 硬编码/进日志。
+1. **腾讯云账号/环境授权（硬阻塞）**：实测当前账号零环境、给定 envId 无权访问；须让 MCP 登录账号与 envId 所属账号一致（`auth(start_auth)` 换账号，或 `login_by_api_key` 用该环境 API Key），或确认 envId 填错。未解除前所有云端写操作不可执行。
+2. **模型 API key**：`FIG_API_KEY`（及 `FIG_API_ENDPOINT`）——E2E 全绿后注入，MUST NOT 硬编码/进日志；若走云函数服务端调用混元，额度在服务端消耗、来源合规（长文本 §1.3 约束）。
 3. **FR-16 审批**：上传是不可逆动作，执行前须经 `governance/approval-store.js` 审批链（propose→approve→revalidate→commit）；本方案只准备，不跳过审批。
-4. **（可选）IDE 服务端口**：前端代码包上传/真机交互需微信开发者工具开启服务端口 9420。
+4. **IDE 服务端口＋automator**：前端代码包上传/真机交互需微信开发者工具开服务端口 9420；`miniprogram-automator` 当前未装，须 `npm i -g miniprogram-automator`。长文本「automator 全权无需人工」的前提是这两项已就绪。
 
 ## 四、执行顺序（Agent 可执行的全部步骤）
 
-1. `queryEnv(action=list)` 确认环境可见；不可见→停在依赖 1，报告阻塞。
+0. **（阻塞中）** `auth(status)` 确认账号-环境归属；当前 `env_candidates.total=0`、给定 envId 直绑后实访仍 `env not found`——须 ben 解除依赖 1 后继续。
+1. `queryEnv(action=list, region=ap-shanghai)` 确认环境可见；CLI 等价语法 `tcb env list`（空格，非冒号）；不可见→停在依赖 1，报告阻塞。
 2. 准备部署配置：为 `miniprogram/cloudfunctions/generate` 建立 `cloudbaserc`（声明 functions/hosting），先 `deployPlan` 预演。
-3. 云函数上传：`manageFunctions(updateFunctionCode)` 用 `functionRootPath=<abs>/miniprogram/cloudfunctions`，或 `deployApply(only=['functions'], confirm=true)`。
-4. 云端回归：`invokeFunction` 调 `generate`，`queryFunctions/queryLogs` 取结果，比对 `gfig-ui/2.0`（复用 `verify_upload_e2e.py` U1/U2）。
-5. 静态托管（如适用）：`deployBuild`→`deployPlan`→`deployApply(only=['hosting'])`。
-6. 前端代码包上传/提审：IDE 或 `weapp-automated-testing` 批量脚本（依赖 4）——Agent 半自动，人只做 IDE 登录授权。
-7. 全程受 FR-16 审批约束；任何删除/覆盖走 `confirm=true` 且先 plan。
+3. 云函数上传：`manageFunctions(updateFunctionCode)` 用 `functionRootPath=<abs>/miniprogram/cloudfunctions`，或 `deployApply(only=['functions'], confirm=true, yes=true)`；CLI 等价 `tcb fn deploy generate`（空格语法）。
+4. 云端回归：`invokeFunction` 调 `generate`，`queryFunctions/queryLogs` 取结果，比对 `gfig-ui/2.0`（复用 `verify_upload_e2e.py` U1/U2）；CLI 等价 `tcb fn log generate`。
+5. 静态托管（如适用）：`deployBuild`→`deployPlan`→`deployApply(only=['hosting'])`；CLI 等价 `tcb hosting deploy ./dist -e <envId>`。
+6. 前端包上传/真机调试（仅内测、不提审不发布）：先 `npm i -g miniprogram-automator`＋开 IDE 服务端口 9420，再用 `weapp-automated-testing` 批量脚本；人只做扫码登录与点「预览/真机调试」（一次性、非闸）。
+7. 全程受 FR-16 审批约束；任何删除/覆盖走 `confirm=true` 且先 plan；回滚＝重部署上一版本产物。
 
 ## 五、与两闸不变量的关系
 
