@@ -15,7 +15,7 @@ tags: [形态②, 小程序, 运行实例, 本地云函数, 三段任务, 入口
 
 # 形态②（移动端／小程序）运行实例与本地云函数落地实现计划
 
-> **当前口径（v2.9.0，2026-11-19 Agent 可执行任务全量落地后）**：本文件是**重构落地实现的 plan**。T1／T2 完成、D1 closed、T3 发令完成；**Agent 可执行任务全量落地**——S4 新口径（A-FAIL=0）、FR-16 六块承重墙（F1–F7）、上传后 E2E 可执行部分（U1–U6）、§9.9 派生真源、H1 影响面判据、§10 UI 视图、G1/C2/K2 均闭。**八道门禁全绿**。当前态唯一源＝§9.11；**两闸不变量见 §9.12：闸1 入口闸已冻结、闸2＝全量完成 Agent 可执行任务（≈plan 可归档/删除）已达成；仅剩人工验收（真机 4 项／物理上传按钮／真 key 注入），它不是闸**。UI 规格真源＝`miniprogram-ui-spec.md` v1.0.0；机制真源＝`human-out-of-loop-tripartite-contract.md`；决策推理见 ADR-003。
+> **当前口径（v2.9.0，2026-11-19 Agent 可执行任务全量落地后）**：本文件是**重构落地实现的 plan**。T1／T2 完成、D1 closed、T3 发令完成；**Agent 可执行任务全量落地**——S4 新口径（A-FAIL=0）、FR-16 六块承重墙（F1–F7）、上传后 E2E 可执行部分（U1–U6）、§9.9 派生真源、H1 影响面判据、§10 UI 视图、G1/C2/K2 均闭。**八道门禁全绿**。当前态唯一源＝§9.11；**两闸不变量见 §9.12：闸1 入口闸已冻结、闸2＝全量完成 Agent 可执行任务（≈plan 可归档/删除）已达成；仅剩人工动作（真机 4 项／真 key 注入／可选 IDE 登录；账号授权是前置依赖），均非闸；云函数上传/部署 Agent 可经 CloudBase MCP 执行，工具参考见 `cloudbase-agent-execution-plan.md`**。UI 规格真源＝`miniprogram-ui-spec.md` v1.0.0；机制真源＝`human-out-of-loop-tripartite-contract.md`；决策推理见 ADR-003。
 >
 > **历史版本注**：v2.0.0–v2.6.0 的各次订正（结论前置重写、T2 完成、D1 closed、三条纠偏、ADR 指针）全部保留在 §七修订记录，本处不再复列（P1 精简，2026-11-19）；冲突处以 §七最新行与 §9.11 为准。
 >
@@ -425,7 +425,7 @@ M1.onLoad → M5.load({mode})
 | 门禁 | ✅ 全绿（**八道**，真值源 `CONTRIBUTING.md`；新增 `verify_fr16.py`（FR-16 六块）与 `verify_upload_e2e.py`（上传后 E2E 可执行部分）；派生/源分离机检已入钩子） | `CONTRIBUTING.md` 门禁条款＋`tests/precommit_gate.py` `FULL_CHECKS`＋闸账（`full/PASS`） | 历史「三道/五道/六道/七道」为旧值 |
 | 提交 | ✅ 七条完成（`1e80942`／`10df76c`／`d22cf28`／`4c87858`／`771b929`／`9b406e2`／`aa31dc0`） | `git log` | §8.2 第 8 项「待发令（本轮未提交）」为旧值 |
 | FR-16 异步审批承重墙 | ✅ 已实现（`governance/approval-store.js` 六块＋`verify_fr16.py` F1–F7 PASS，验收五条全覆盖） | `人退出执行链路的 MVP 方案.md`／F1–F7 | 原「零代码实现」为旧值 |
-| S6 上传（可执行部分） | ✅ 已实现（云端同契约回归＋FR-16 审批链＋可回滚机检 U1–U6 PASS）；物理上传按钮＝人工验收、非闸 | §9.12／`tests/verify_upload_e2e.py` | 原「⛔ 未授权未启动」为旧值；物理动作属人工验收 |
+| S6 上传（可执行部分） | ✅ 已实现（云端同契约回归＋FR-16 审批链＋可回滚机检 U1–U6 PASS）；**云函数上传/部署 Agent 可经 CloudBase MCP 直做**（账号授权后，见 `cloudbase-agent-execution-plan.md`）；仅小程序前端包上传/提审需 IDE GUI | §9.12／`tests/verify_upload_e2e.py`／`docs/design/cloudbase-agent-execution-plan.md` | 原「物理上传按钮＝人工验收」为过时判断，已修正 |
 | 设备侧 4 项人工物理层 | 人工验收（非闸）：真机 45° 斜滑／长文目视／剪贴板实读／运行时抓包；机器可证层已由 E2E 覆盖 | §9.12／§9.10 | 原「⬜ 待 ben（闸2 后）」为旧值；人工验收不计闸数 |
 | §9.9 派生路径真源 | ✅ 已实现（`tests/derived-paths.json` 单一源＋闸脚本 `derived_mixed()` 拦截；负例 EXIT=1／正例 EXIT=0 实证） | §9.9 | 原「⬜ 未实现（S6 前必办）」为旧值 |
 | 输入页与结果页导航 | ✅ 已实现（E 段本轮）：`pages/input/` 四态＋事件通道；结果页九格导航条；视觉 token 集中定义（`tokens.wxss`/`tokens.js`）；验收 I-FAIL=0 | §10.3／`tests/verify_form2_input.py` | 历史「输入页未实现」为旧值 |
@@ -442,7 +442,7 @@ M1.onLoad → M5.load({mode})
 |---|---|---|---|
 | 闸1 入口闸 | 恰好 1，已冻结 | §2.3 A/B/C 于 2026-11-18 批准冻结，留痕在案 | ✅ |
 | 闸2 全量完成 Agent 可执行任务 | 恰好 1＝Agent 侧全落地、plan 可归档/删除 | FR-16 六块（F1–F7 PASS）、上传后 E2E 可执行部分（U1–U6 PASS）、S4 新口径（A1–A5）、派生真源、H1、输入页、G1/C2/K2 全闭 | ✅ 已达成 |
-| 仅剩人工验收（非闸） | 不计入闸数 | 真机 4 项／物理上传按钮／真 key 现场注入——人做一次动作，非裁决闸 | ✅ 已界定 |
+| 仅剩人工动作（非闸） | 不计入闸数 | 真机 4 项／真 key 现场注入／（可选）IDE 登录授权；**账号/环境授权＝前置依赖非闸**；云函数上传已可由 Agent 经 MCP 执行，不再列人工验收 | ✅ 已界定（见 `cloudbase-agent-execution-plan.md`） |
 | S6 异步审批非闸 | MUST NOT 当闸 | `FR-16` 走 Proposal→异步 approve→commit，不阻塞执行链 | ✅ 已纠偏 |
 | 等价阻塞＝plan 未全量落地 | MUST 全落地 | §9.11 逐项全闭；无 Agent 可执行的遗留任务 | ✅ 无等价阻塞 |
 

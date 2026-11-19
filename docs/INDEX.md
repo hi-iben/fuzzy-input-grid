@@ -65,10 +65,11 @@ tags: [索引, K2, 资产台账, docs]
 | 42 | `design/form2-s5-sut-comparison.md` | **S5 本地 SUT 与对标记录 v1.0.0**：三类被测对象实跑矩阵、FOGGY 缺口对照、真实输入 5 条指针（Stage C）、设备侧/S6 边界 | report / active |
 | 43 | `audit/precommit-governance-20261118.md` | **提交前 Git 治理前序工作报告 v1.0.0**：local-git-toolchain 契约 instance 核对、双闸实跑证据、42→43 项资产准入归类与建议提交分组、3 项待 ben 决定缺口 | report / active |
 | 44 | `decisions/ADR-003-form2-ui-view-decision.md` | **形态② UI 改造决策 v1.0.0**（轻量 ADR）：单卡＋九格导航／独立输入视图／补齐视觉层的「为什么」——七维评估矩阵、四替代方案比选、分端差异化理由、三条门槛自证；「是什么」以 `design/miniprogram-ui-spec.md` §四 4.1／§八为唯一真源（2026-11-19 C1 订正） | decision / accepted |
+| 45 | `design/cloudbase-agent-execution-plan.md` | **CloudBase 全链路 Agent 执行方案 v1.0.0（工具参考）**：修正「物理上传 Agent 无法执行」——云函数上传/部署经 MCP 可做；账号授权是前置依赖非闸；工具分层表＋执行顺序＋FR-16 审批约束；实测 `queryEnv`→`user not exist` 阻塞如实登记 | spec / active |
 
 ## 二、计数与覆盖
 
-- 登记条目：**44**；`docs/` 下 `.md` 资产：**44**（含本索引）。
+- 登记条目：**45**；`docs/` 下 `.md` 资产：**45**（含本索引）。
 - 判据：`find docs -type f -name "*.md" | wc -l` = 41，索引条目数 ≥ 41，K2 通过；机检见 `tests/lint_docs.py` L03 与 `tests/verify_pc_ui.py`（A1–A7 双轨）。
 - `pc-grid/1.0` 规格与 12 键切片资产已整体移入 `_archive/20261110-pc-grid-v070/`（标 `superseded`），**不属于本索引管辖范围**；`tests/` 下验证与证据资产由 `tests/INDEX.md` 独立登记。第 21 项为替换登记，非新增计数。
 - 第 19 项为 2026-11-10 UI 规范新增补登；K0 准入闸对目标目录 `design/` 报「无索引归属」属启发式误报（仅扫同级目录，未识别上级本索引），按单一事实源纪律**补登本台账，MUST NOT 新建 `design/INDEX.md` 造成双源**。
