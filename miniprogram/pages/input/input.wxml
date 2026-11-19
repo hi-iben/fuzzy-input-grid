@@ -18,6 +18,6 @@
     {{phase === 'loading' ? '生成中…' : '生成九宫格'}}
   </button>
 
-  <view wx:if="{{phase === 'result'}}" class="input-view__hint">已生成，请查看结果页</view>
+  <navigator wx:if="{{phase === 'result'}}" class="input-view__hint" url="/pages/index/index" hover-class="none">已生成，点此查看九宫格结果 →</navigator>
   <navigator class="input-view__chat-entry" url="/pages/chat/chat" hover-class="none">AI 会话 →</navigator>
 </view>
