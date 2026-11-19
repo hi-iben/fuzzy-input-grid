@@ -5,8 +5,8 @@ type: spec
 asset_class: doc
 domain: devops
 status: active
-level: v1.1
-version: 1.1.0
+level: v1.2
+version: 1.2.0
 language: zh-CN
 owner: ben
 updated_at: 2026-11-19
@@ -167,3 +167,48 @@ tags: [CloudBase, 微信小程序, 自动化测试, 上传, 部署, Agent执行,
 5. 云端回归比对本地（复用 `verify_upload_e2e.py` U1/U2）→ 报告结果。
 
 > 内测边界：全程**不提审、不发布、不配体验成员**；预览/真机调试二维码仅你自己扫码验证。
+
+## 八、云工作对象清单（v1.2.0，CodeBuddy 插件交接）
+
+> **定位**：本清单是**交接给小程序开发者工具内 CodeBuddy 插件**的执行对象（该通道已有上传/运行成功先例，本次为版本迭代）。WorkBuddy 侧已完成全部可自动工作并验证工作树干净（HEAD `a1f3668`）；本清单只列「上传什么／测什么／目标参数」，不重述方案。插件侧按本清单执行即可，无需 WorkBuddy 的桌面授权或服务端口。
+
+### 8.1 固定参数（唯一真源＝磁盘，禁凭记忆改）
+| 参数 | 值 | 来源 |
+|---|---|---|
+| 小程序 AppID | `wxf8cafcbd1b29d45e` | `miniprogram/project.config.json` |
+| 云开发环境 ID | `prod-yourproject-d1edkf3f389a566` | 用户提供，业务网关实测可达 |
+| 地域 | `ap-shanghai` | 用户给定 |
+| 小程序工程根 | `D:/03_Softwares/Portable/fuzzy-input-grid/miniprogram` | 仓内 `miniprogram/` |
+| 云函数上传私钥 | `D:/03_Softwares/Portable/private.wxf8cafcbd1b29d45e.key` | 用户提供（RSA PEM，1679 B） |
+| 业务网关 JWT | `D:/03_Softwares/Portable/prod-yourproject-d.md` | 用户提供（aud＝envId，勿回显内容） |
+| 边界 | 纯内测：**不提审、不发布、不配体验成员** | 用户裁定 |
+
+### 8.2 上传对象（两类，均自包含）
+| # | 对象 | 路径 | 说明 |
+|---|---|---|---|
+| U1 | 云函数 `generate` 整目录 | `miniprogram/cloudfunctions/generate/` | **已自包含**：`index.js` require 指向 `./vendor/`；vendor 含 provider/errors/provider-api＋manifest（由 `scripts/sync-cloudfunction-deps.js` 从真源同步）。上传前 MUST 跑 `node scripts/sync-cloudfunction-deps.js` 并过 `tests/verify_cloudfunction_bundle.py` |
+| U2 | 小程序前端代码包 | `miniprogram/` 整目录（含 `app.*`／`pages/`／`tokens.*`／`cloudfunctions/`） | 版本迭代包；含输入页＋结果页＋九格导航＋视觉 token。由 CodeBuddy 插件走其既有上传通道上传 |
+
+### 8.3 测试对象（本地闸＋云端回归）
+| # | 对象 | 命令/入口 | 判据 |
+|---|---|---|---|
+| T1 | 全门禁（九道） | `python tests/precommit_gate.py --mode full` | `EXIT=0`，含云函数自包含闸（BUNDLE-FAIL=0） |
+| T2 | 云函数自包含一致性 | `python tests/verify_cloudfunction_bundle.py` | vendor 与真源 sha256 一致；Node 直调返回 `gfig-ui/2.0` 9 卡 |
+| T3 | 云端函数回归 | HTTP `POST https://{envId}.api.tcloudbasegateway.com/v1/functions/generate`，Bearer＝JWT，body `{"raw_input":"..."}` | 云端返回与本地同契约（`verify_upload_e2e.py` U1/U2 比对）；鉴权失败为 401 `INVALID_CREDENTIALS`，函数缺失为 404 `FUNCTIONS_NOT_FOUND`（部署未生效） |
+| T4 | 数据库只读回归 | `POST /v1/database/instances/(default)/databases/(default)/commands` + `{"commands":[{"listCollections":1,"nameOnly":true}]}` | HTTP 200，集合 `sys_department`／`relation_data_depart`／`sys_user`（已实测基线） |
+| T5 | 真机预览（人工确认项） | CodeBuddy 插件生成预览二维码 → 手机扫码 | 九卡可滑、复制逐字一致；不提审不发布 |
+
+### 8.4 执行顺序（插件侧）
+1. `node scripts/sync-cloudfunction-deps.js`（生成端同步，禁手工改 vendor）。
+2. T1＋T2 本地闸全绿。
+3. 上传 U1 云函数 `generate` 到 envId；失败按错误码定位（401＝凭据、404＝部署未生效）。
+4. T3 云端函数回归通过。
+5. 上传 U2 小程序前端包（版本迭代）；T5 预览二维码真机核对。
+6. T4 数据库只读基线复核；报告结果。
+
+### 8.5 审批与边界
+- 上传属不可逆动作，按 `governance/approval-store.js` 的 FR-16 审批链（propose→approve→revalidate→commit）留痕；本清单是执行对象清单，**不替代审批**。
+- 内测迭代沿用既有授权上下文；若插件侧要求二次确认，按其既有流程确认，不绕。
+- 凭据（私钥/API Key/JWT）从文件读取，MUST NOT 回显内容或写入日志。
+
+> 版本记录：v1.2.0（2026-11-19）新增第八章云工作对象清单，定位由「WorkBuddy 自执行」改为「CodeBuddy 插件交接执行」；v1.1.0 业务网关可达订正保留。
