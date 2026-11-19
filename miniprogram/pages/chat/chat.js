@@ -69,9 +69,9 @@ Page({
       data: { messages: payload }
     }).then(function (res) {
       const r = (res && res.result) || {};
-      if (r.code === 0) {
+      if (r.code === 0 && typeof r.reply === 'string' && r.reply.trim()) {
         self.setData({
-          ['messages[' + assistantIdx + '].content']: r.reply || '',
+          ['messages[' + assistantIdx + '].content']: r.reply,
           loading: false
         });
       } else {
@@ -79,7 +79,8 @@ Page({
         self.setData({
           ['messages[' + assistantIdx + '].content']: '',
           loading: false,
-          error: (err.code ? '[' + err.code + '] ' : '') + (err.message || 'AI 调用失败')
+          error: (err.code ? '[' + err.code + '] ' : '') +
+                 (err.message || (r.code === 0 ? '模型返回空内容，请重试' : 'AI 调用失败'))
         });
         // 失败时移除空的 assistant 占位，避免对话气泡残留
         const msgs = self.data.messages.slice();

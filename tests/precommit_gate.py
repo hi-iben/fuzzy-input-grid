@@ -53,6 +53,7 @@ FULL_CHECKS = [
     ["python", "tests/verify_fr16.py"],
     ["python", "tests/verify_upload_e2e.py"],
     ["python", "tests/verify_cloudfunction_bundle.py"],
+    ["python", "tests/spec/spec_gate.py"],
 ]
 CC_RE = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|chore|ci|audit)(\([^)]+\))?: .+")
 

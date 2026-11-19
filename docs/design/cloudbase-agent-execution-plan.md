@@ -367,3 +367,45 @@ tags: [CloudBase, 微信小程序, 自动化测试, 上传, 部署, Agent执行,
 | 门禁 | — | `precommit_gate.py --mode full` EXIT=0 全绿 |
 
 > 版本记录：v1.6.0（2026-11-19）新增第十二章入口复盘审核与修复记录；定位「启动页＝结果页＋输入页零入口」根因，修复后输入页可达、九道门禁零回归；补充入口契约/数据流判据/真机清单/回滚步骤/风险汇总五项必备项。
+
+## 十三、规格驱动契约治理（v1.7.0，2026-11-19，正向设计）
+
+> 本章把规格治理骨架纳入 plan 的正向设计位，**先立法、缺陷只作规格完备性检验器**。链路：
+> 应然规格 → 可执行断言 → 门禁 → 变异验证 → 状态真源销项；缺陷 → 查规格漏洞 → 补规格/强化断言/接门禁 → 销项。
+
+### 13.1 三工件（本仓落点）
+| 工件 | 路径 | 真源纪律 |
+|---|---|---|
+| 应然规格清单 | `governance/specs.yaml` | 首版零 defect_id；每条必填 id/source/scope/assertion/mutation_case；来源只能是 domain_rule/state_machine/system_property/contract |
+| 缺陷—规格映射 | `governance/defects.yaml` | 流程 C 输入件；无 spec_id/mutation 者不得 closed；同 spec_id≥2 触发机制缺失工单 |
+| 状态真源 | `governance/status.json` | **CI 生成、人不可手改**；已登记为派生产物（derived-paths.json），与源件分批提交；报告只读它、只输出 diff |
+
+### 13.2 CI 链路（接入既有，不另起平行工作流）
+`tests/spec/spec_gate.py` 实现六步：spec-test → property-test → mutation-sample → status-gen → diff-report → gate-self-test。
+已作为第 10 道检查接入 `tests/precommit_gate.py` 的 `FULL_CHECKS`，与既有九道门禁同批运行。
+
+### 13.3 规格目录（7 条，含审查补全）
+| spec_id | scope | 应然类 | 来源 |
+|---|---|---|---|
+| SPEC-001 | local_cloud | 本地/云端返回符合 gfig-ui/2.0 schema | contract |
+| SPEC-002 | cross_page | 跨页 payload 不丢失/不错配/一次性 | system_property |
+| SPEC-003 | default_state | 输入提交后结果态不得是样例 | state_machine |
+| SPEC-004 | first_screen | 首页必须可输入 | domain_rule |
+| SPEC-005 | first_screen | 所有注册页必须可达（审查补，DEF-004 第二根因） | system_property |
+| SPEC-006 | local_cloud | chat 云端返回契约与前端消费一致（审查补） | contract |
+| SPEC-007 | default_state | chat 成功态不得空 reply 假成功（审查补，本轮修实现） | state_machine |
+
+### 13.4 审查—订正闭环实证（本轮）
+1. **规格完备性审查**（非缺陷列表）：用四条原规格的应然类扫同类接缝 → 发现 chat 功能域三处裸奔＋入口可达性未入规格＋defects.yaml 缺失＋真值源未登记。
+2. **流程 B 补规格**：SPEC-005/006/007 落 specs.yaml，各配断言＋变异用例；SPEC-007 断言先 RED 暴露 chat 假成功，修 `chat.js` 成功分支加非空 guard 后转 GREEN。
+3. **流程 B 必备件**：补 `defects.yaml` 并用历史四缺陷做完备性抽查（检验器，非生成器）。
+4. **fail-loud 加固**：变异脚本异常不再混同为「变异未变红」，单独标 error 并阻断。
+5. **状态真源销项**：`status.json` 由 CI 生成，SPEC-007 delta `fail→pass`；连续运行输出「状态不变，无动作」。
+
+### 13.5 真值源归属裁决（防二主）
+- `gfig-ui/2.0` 字段定义 owner 仍为 `miniprogram-ui-spec.md §二`（架构真源 §四第 5 行不变）。
+- `specs.yaml` owner＝**应然约束与断言登记**（invariant + assertion + mutation），不重定义字段、不替代契约真源。
+- 九道门禁 owner＝执行判据；第 10 道 spec-gate 消费 specs.yaml，不另立契约。
+- 已在 `form2-runtime-architecture.md` §四真值源矩阵补登记行，消除二主风险。
+
+> 版本记录：v1.7.0（2026-11-19）新增第十三章规格驱动契约治理正向设计；7 条规格断言合规＋变异必红，状态真源 CI 生成、diff 报告就绪。

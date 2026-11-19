@@ -1,0 +1,40 @@
+# defects.yaml — 缺陷→规格映射台账（规格驱动治理骨架必备件，流程 C 输入）
+#
+# 纪律：本文件不是规格生成输入（specs.yaml 首版零 defect_id 引用）。
+# 每条缺陷 MUST 挂 spec_id 与变异用例；无 spec_id/mutation 者 status 不得为 closed。
+# 流程 C：同一 spec_id 累计 >=2 条 -> spec_gate 输出「机制缺失工单」，不直接修实现。
+#
+# 历史四缺陷用于「规格完备性抽查」（方案 §四.5）：检验已立规格是否漏类，
+# 缺陷本身不生成规格。抽查发现漏洞走流程 B 补规格。
+
+- defect_id: DEF-001
+  symptom: 本地好、云端空（SCF Event 同步 return 被丢弃，RetMsg=null）
+  spec_id: SPEC-001
+  action: strengthen_assertion
+  mutation_case: tests/spec/mutations/cloud_schema_violation.py
+  status: closed
+  note: 云端返回 schema 断言已覆盖 gfig-ui/2.0 形状；SCF callback 修复在 index.js
+
+- defect_id: DEF-002
+  symptom: 输入页生成后 payload 滞留内存、结果页拿不到
+  spec_id: SPEC-002
+  action: wire_gate
+  mutation_case: tests/spec/mutations/cross_page_drop.py
+  status: closed
+
+- defect_id: DEF-003
+  symptom: 直接看结果页是固定周报样例、非用户输入
+  spec_id: SPEC-003
+  action: add_spec
+  mutation_case: tests/spec/mutations/default_sample_regression.py
+  status: closed
+
+- defect_id: DEF-004
+  symptom: 两端启动都是旧九卡、找不到输入页（启动页=结果页＋输入页零入口）
+  spec_id: SPEC-004
+  action: strengthen_assertion
+  mutation_case: tests/spec/mutations/first_screen_no_input.py
+  status: closed
+  note: SPEC-004 只覆盖「首页可输入」，未覆盖「注册页可达性」——抽查发现漏洞，见流程 B 补 SPEC-005
+
+# flow C 监控：SPEC-004 当前 1 条；若再出现同类入口缺陷即触发机制缺失工单。

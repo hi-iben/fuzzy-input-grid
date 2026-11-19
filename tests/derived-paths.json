@@ -10,7 +10,8 @@
     "miniprogram/cloudfunctions/generate/vendor/provider.js",
     "miniprogram/cloudfunctions/generate/vendor/errors.js",
     "miniprogram/cloudfunctions/generate/vendor/provider-api.js",
-    "miniprogram/cloudfunctions/generate/vendor/manifest.json"
+    "miniprogram/cloudfunctions/generate/vendor/manifest.json",
+    "governance/status.json"
   ],
   "note": "路径相对 repo root；新增派生产物 MUST 同步本文件，否则同批拦截不覆盖。源/派生分离仍以显式路径 git add 为主，本定义为机检兜底。"
 }

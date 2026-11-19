@@ -1,0 +1,116 @@
+# specs.yaml — 应然规格清单（规格驱动契约治理骨架 v1.0）
+#
+# 立法原则：首版零 defect_id 引用。每条规格只从 domain_rule / state_machine /
+# system_property / contract 推导。缺陷只用来发现规格漏洞，不作规格生成输入。
+#
+# 字段契约：id / source / scope / assertion / mutation_case 为必填；
+# 缺任一必填项者不得登记 active。status_gen 仅生成 governance/status.json，
+# 人 MUST NOT 手改 status.json。
+
+- id: SPEC-001
+  title: 本地与云端返回必须符合 gfig-ui/2.0 schema
+  source: contract
+  scope: local_cloud
+  description: >
+    无论本地 generateLocal 还是云端 generate 云函数，返回必须是 gfig-ui/2.0：
+    code=0 且 payload 含 schema_version=carrier、grid.primary_count=3、cells 恰好 9 张、
+    每格 id/label/full_input 非空；任一缺口即违反规格。
+  invariant: normalized_cells.length === 9 AND schema_version === 'gfig-ui/2.0'
+  assertion: tests/spec/test_local_cloud_schema.py::test_schema
+  mutation_case: tests/spec/mutations/cloud_schema_violation.py
+  status: active
+  mutation_verified: true
+  last_pass_commit: null
+
+- id: SPEC-002
+  title: 跨页数据不得丢失或错配
+  source: system_property
+  scope: cross_page
+  description: >
+    输入页 emitGenerated(payload) 后，结果页 consumeGenerated() 必须取回同一 payload
+    （逐字段相等）；consume 后再次 consume 必须为 null（一次性）；payload 的 raw_input
+    与 cells[].full_input 必须一致，不得错配到他次输入。
+  invariant: consume(emit(p)) deepEqual p AND consume() === null
+  assertion: tests/spec/test_cross_page_data.py::test_no_loss_no_mismatch
+  mutation_case: tests/spec/mutations/cross_page_drop.py
+  status: active
+  mutation_verified: true
+  last_pass_commit: null
+
+- id: SPEC-003
+  title: 用户输入生成后的默认结果态不得是样例
+  source: state_machine
+  scope: default_state
+  description: >
+    状态机：input 提交 → generated payload → 结果页渲染。该链路的结果态必须携带
+    用户本次 raw_input 对应的真实生成数据，MUST NOT 回退 sample.js 的固定样例
+    （周报文案）。直接访问 index（mode=sample）属架构真源 T1 明确允许的展示路径，
+    不在本规格射程；本规格只约束「从输入页提交进入」的状态迁移。
+  invariant: submitted(raw) => rendered.raw_input === raw AND rendered.generated_at !== sample
+  assertion: tests/spec/test_default_state.py::test_generated_not_sample
+  mutation_case: tests/spec/mutations/default_sample_regression.py
+  status: active
+  mutation_verified: true
+  last_pass_commit: null
+
+# ---- 以下三条来自「规格完备性审查」（方案 §四.5 抽查），按流程 B 补规格 ----
+# 来源仍是应然类（contract / system_property / state_machine），非 defect_id 生成。
+
+- id: SPEC-005
+  title: 所有注册页必须可达
+  source: system_property
+  scope: first_screen
+  description: >
+    app.json.pages 中每一页，要么是首页，要么至少有一个 navigator url 指向它。
+    防「注册但不可达」假成功——即使首页恰好可输入，非首页无人可达仍违反可达性性质。
+  invariant: every registered page is home or has an inbound navigator
+  assertion: tests/spec/test_page_reachability.py::test_all_pages_reachable
+  mutation_case: tests/spec/mutations/page_unreachable.py
+  status: active
+  mutation_verified: true
+  last_pass_commit: null
+
+- id: SPEC-006
+  title: chat 云端返回契约必须与前端消费一致
+  source: contract
+  scope: local_cloud
+  description: >
+    chat 云函数成功返回必须含 reply、失败返回必须含 error.code/error.message；
+    前端 pages/chat/chat.js 只消费这些字段，形状漂移即静默失败。
+    与 SPEC-001 同属「云端出口跨边界被前端消费」应然类。
+  invariant: cloud fields {code,reply,error} == frontend consumed fields
+  assertion: tests/spec/test_chat_contract.py::test_chat_contract
+  mutation_case: tests/spec/mutations/chat_contract_drift.py
+  status: active
+  mutation_verified: true
+  last_pass_commit: null
+
+- id: SPEC-007
+  title: chat 成功态不得假成功（code=0 但空 reply）
+  source: state_machine
+  scope: default_state
+  description: >
+    状态迁移：callFunction 返回 code=0 时，必须写入非空 reply 才能进入成功态；
+    空 reply 属失败迁移，MUST NOT 退出 loading 后渲染空占位。
+    与 SPEC-003 同属「结果态不得是样例/假成功」应然类。
+  invariant: code===0 AND nonEmpty(reply) => success; else => failure branch
+  assertion: tests/spec/test_chat_no_false_success.py::test_no_false_success
+  mutation_case: tests/spec/mutations/chat_false_success.py
+  status: active
+  mutation_verified: true
+  last_pass_commit: null
+
+- id: SPEC-004
+  title: 首屏必须可输入
+  source: domain_rule
+  scope: first_screen
+  description: >
+    小程序启动页（app.json pages 首项）必须是输入页：该页必须存在 textarea/input
+    可编辑控件与提交入口；启动页 MUST NOT 是纯展示的结果页。任何新增页若设为首页，
+    必须满足本规格的可输入判据。
+  invariant: app.json.pages[0] resolves to a page with an editable input control
+  assertion: tests/spec/test_first_screen_input.py::test_first_screen_editable
+  mutation_case: tests/spec/mutations/first_screen_no_input.py
+  status: active
+  mutation_verified: true
+  last_pass_commit: null

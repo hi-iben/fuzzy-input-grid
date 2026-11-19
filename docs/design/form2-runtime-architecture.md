@@ -78,6 +78,7 @@ L4 载体层       PC HTML 产物 │ 小程序九宫格界面
 | 9 | 许可与交付姿态 | `ADR-001-license-posture.md` ＋ `CHANGELOG.md` | 各文档引用 | 另立许可口径 |
 | 10 | 过程资产归档与留存 | `process-asset-governance.mdc` | Plan 的退役条款引用 | 把归档当删除前置状态 |
 | 11 | 执行流程与阶段 | `form2-ui-implementation-plan.md` | T1／T2 只被 Plan 指针引用 | Plan 复制架构／模块条文 |
+| 12 | 应然约束与断言登记 | `governance/specs.yaml`（invariant＋assertion＋mutation） | `status.json` 为 CI 生成状态真源；第 10 道 spec-gate 消费 | specs.yaml 重定义 gfig-ui/2.0 字段（owner 仍是第 5 行）；人手改 status.json |
 
 > **两种归属模式的说明**：形态①是“运行时持有字段、设计文档待同步”；形态②是“规格持有字段、运行时只校验”。模式不同，但都只有一个 owner；不得因为模式不同而把同一字段集复制到第二处。
 >
