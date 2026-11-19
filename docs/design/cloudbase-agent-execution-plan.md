@@ -122,3 +122,48 @@ tags: [CloudBase, 微信小程序, 自动化测试, 上传, 部署, Agent执行,
 - 实测环境经业务网关可达、JWT Key 有效（v1.1.0 订正）；管控面部署须账号级登录，属通道选择非阻塞；Agent 不擅自绕过 FR-16/审批执行不可逆动作。
 - 凭据（私钥/API Key/JWT）只登记路径与指纹，MUST NOT 回显内容；登录命令中的 key 从文件读取、输出脱敏。
 - 机制真源＝`human-out-of-loop-tripartite-contract.md`；FR-16 实现＝`governance/approval-store.js`；本项目 plan 状态＝`form2-ui-implementation-plan.md` §9.11/§9.12。
+
+## 七、人工实操指南（2026-11-19，仅 3 项，逐步骤）
+
+> 前 6 节所有可自动工作已由 Agent 完成（含只读实测成功、云函数自包含改造）。以下 3 项**必须人手**，因为分别需要：桌面授权（系统 UAC）、微信扫码（人的账号）、IDE GUI 开关。每项给出命令/点击路径、预期输出、下一步、常见错误处理。完成后把结果告诉 Agent，Agent 立即接着跑部署与回归。
+
+### 7.1 授权 WorkBuddy 虚拟桌面（为让 Agent 操作 IDE GUI）
+**为什么**：Agent 需在隔离桌面点开微信开发者工具的服务端口，首次使用需一次性系统授权。
+**步骤**：
+1. 看对话输入框上方「请求协助」卡片 → 点「去授权」。
+2. 系统 UAC 确认框 → 点「是」（允许 WorkBuddy 创建虚拟桌面）。
+3. 若弹出「创建 WorkBuddy 虚拟桌面」要求电脑登录密码 → 输入一次本机登录密码。
+4. 若提示需重启 → 点提供的重启按钮，重启后回 WorkBuddy 发任意消息（如「继续」），无需再授权。
+**预期输出**：Agent 侧 `gui_permission_status` 返回 `all_granted:true`／`setup_state:ready`。
+**下一步**：回复「已授权」，Agent 自动开启 IDE 服务端口。
+**错误处理**：卡片没出现→刷新对话重发；UAC 点否→重新触发一次；`requires_reboot`→必须重启一次，不能跳过。
+
+### 7.2 微信开发者工具扫码登录（管控面部署身份）
+**为什么**：云函数部署走腾讯云管控面，环境 API Key 仅业务网关有效（`env not found in list`）；须账号级登录。微信 IDE 登录后其 CLI 可代做云函数部署。
+**步骤**：
+1. 本机已装微信开发者工具：`D:\03_Softwares\微信web开发者工具\`。
+2. 打开该程序 → 首次会显示二维码 → 用你自己的微信扫码 → 在手机点「确认登录」。
+3. 登录后确认该微信号是小程序 `wxf8cafcbd1b29d45e` 的开发者/管理员（否则无部署权限）。
+4. 打开项目：`文件 → 导入项目`，目录选 `D:\03_Softwares\Portable\fuzzy-input-grid\miniprogram`，AppID 自动识别为 `wxf8cafcbd1b29d45e`。
+**预期输出**：IDE 主界面左下显示你的微信头像/昵称，项目正常编译无红错。
+**下一步**：回复「已登录」，Agent 用 CLI 部署。
+**错误处理**：扫码后仍提示未登录→检查网络与微信版本；提示无权限→让小程序管理员在微信公众平台把你加为开发者；编译红错→截图发 Agent。
+
+### 7.3 开启 IDE 服务端口（让 Agent 能用 CLI 部署/上传）
+**为什么**：CLI 报 `IDE service port disabled`；开启后 `cli cloud functions deploy`、上传、预览才可脚本化。
+**步骤**：
+1. 微信开发者工具 → 右上角「设置」→「安全设置」。
+2. 找到「服务端口」（Service Port）→ 把开关打开（ON）。
+3. 若弹出确认→点「确认开启」。
+**预期输出**：安全设置里服务端口显示为已开启；CLI 执行 `cli.bat islogin --project <项目路径>` 不再报 `service port disabled`。
+**下一步**：回复「端口已开」，Agent 执行部署。
+**错误处理**：找不到「安全设置」→确认 IDE 版本（本机 libVersion 3.17.6）；开了仍报错→完全退出 IDE 再重开一次。
+
+### 7.4 三项完成后的自动流程（Agent 执行，无需你操作）
+1. `node scripts/sync-cloudfunction-deps.js` → 同步云函数自包含依赖。
+2. `cli.bat cloud functions deploy generate --project <路径> -e <envId>` → 部署（FR-16 审批后）。
+3. HTTP 网关 `POST /v1/functions/generate` 用 JWT 调用 → 验证云端返回 `gfig-ui/2.0` 9 卡。
+4. `cli.bat upload` / `preview` → 上传内测包、生成预览二维码（仅内测，不提审不发布）。
+5. 云端回归比对本地（复用 `verify_upload_e2e.py` U1/U2）→ 报告结果。
+
+> 内测边界：全程**不提审、不发布、不配体验成员**；预览/真机调试二维码仅你自己扫码验证。

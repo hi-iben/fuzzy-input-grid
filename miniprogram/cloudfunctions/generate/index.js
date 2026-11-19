@@ -2,15 +2,14 @@
  * 本地云函数 generate — 入口（T3 §9.1/§9.2）
  *
  * 本地阶段：可由 Node 直接调用 main(event) 验证同契约返回；
- * 生成逻辑复用 pages/index/provider.js（单一真源，MUST NOT 复制生成器）。
- * 未上传（S6 未授权）；上传前须把被引用的 provider.js/errors.js 随件打包
- * 或改为 npm 依赖，否则云端相对 require 会断——该项属 S6 清单，本轮不处理。
+ * 云端阶段：依赖自包含于 ./vendor/，由 scripts/sync-cloudfunction-deps.js 从真源同步
+ *   （真源＝pages/index/{provider,errors,provider-api}.js，禁手工改 vendor 副本）。
+ * 上传前 MUST 跑同步脚本，部署后云端相对 require 不再断链。
  */
 'use strict';
 
-// 同源复用：本地目录结构与仓内一致；S6 打包时保持相对路径或改依赖
-const provider = require('../../pages/index/provider.js');
-const errors = require('../../pages/index/errors.js');
+const provider = require('./vendor/provider.js');
+const errors = require('./vendor/errors.js');
 
 /**
  * @param {{raw_input:string, primaryCount?:number}} event
