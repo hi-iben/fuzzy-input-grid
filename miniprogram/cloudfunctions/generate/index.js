@@ -8,8 +8,25 @@
  */
 'use strict';
 
-const provider = require('./vendor/provider.js');
-const errors = require('./vendor/errors.js');
+// 冷启动诊断：require 包 try-catch，暴露云端加载真实错误（诊断用，修复后还原）
+let provider = null, errors = null, loadErr = null;
+try {
+  provider = require('./vendor/provider.js');
+  errors = require('./vendor/errors.js');
+} catch (e) {
+  loadErr = String((e && e.stack) || e);
+}
+
+function _loadDiag() {
+  try {
+    const fs = require('fs');
+    const files = fs.readdirSync(__dirname);
+    const vend = fs.readdirSync(__dirname + '/vendor');
+    return { dir_ok: true, files: files, vendor: vend, node: process.version };
+  } catch (e) {
+    return { dir_ok: false, err: String((e && e.stack) || e) };
+  }
+}
 
 /**
  * SCF Nodejs Event handler：本地直调用单参 return；云端运行时传 callback（第三参），
@@ -21,12 +38,16 @@ const errors = require('./vendor/errors.js');
  */
 function main(event, context, callback) {
   let result;
-  try {
-    const payload = provider.generateLocal(event || {});
-    result = { code: 0, payload: payload };
-  } catch (e) {
-    const fe = errors.fromError(e, 'cloud:generate');
-    result = { code: 1, error: fe.toJSON() };
+  if (loadErr) {
+    result = { code: 2, diag: _loadDiag(), error: { message: 'MODULE_LOAD_FAILED', detail: loadErr } };
+  } else {
+    try {
+      const payload = provider.generateLocal(event || {});
+      result = { code: 0, payload: payload };
+    } catch (e) {
+      const fe = errors.fromError(e, 'cloud:generate');
+      result = { code: 1, error: fe.toJSON() };
+    }
   }
   if (typeof callback === 'function') {
     callback(null, result);

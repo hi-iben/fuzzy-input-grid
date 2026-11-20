@@ -15,7 +15,9 @@
 
 const errors = require('./errors.js');
 const SLOTS = ['left_alt', 'primary', 'right_alt'];
-const PRIMARY_COUNT = 3;
+const DEFAULT_PRIMARY_COUNT = 3;
+const PRIMARY_COUNT_MIN = 2;
+const PRIMARY_COUNT_MAX = 4;
 const ENV_KEY = 'FIG_API_KEY';
 
 /** 默认 key 读取：Node 侧环境变量；小程序侧宿主注入的 globalData。 */
@@ -46,8 +48,9 @@ function defaultTransport(endpoint, payload, key) {
   });
 }
 
-/** 从模型响应提取 3 段主结果文本；兼容 choices[].text / content / output。 */
-function extractPrimaryTexts(reply) {
+/** 从模型响应提取 N 段主结果文本；兼容 choices[].text / content / output。 */
+function extractPrimaryTexts(reply, count) {
+  const n = Number.isInteger(count) ? count : DEFAULT_PRIMARY_COUNT;
   let texts = [];
   if (reply && Array.isArray(reply.choices)) {
     texts = reply.choices.map(function (c) {
@@ -60,35 +63,37 @@ function extractPrimaryTexts(reply) {
   }
   texts = texts.filter(function (t) { return typeof t === 'string' && t.trim(); })
                .map(function (t) { return t.trim(); });
-  if (texts.length < PRIMARY_COUNT) {
+  if (texts.length < n) {
     throw errors.make(errors.CODES.GENERATION_ERROR,
-      '模型响应不足 3 段主结果（实际 ' + texts.length + '）', 'M7-api', true);
+      '模型响应不足 ' + n + ' 段主结果（实际 ' + texts.length + '）', 'M7-api', true);
   }
-  return texts.slice(0, PRIMARY_COUNT);
+  return texts.slice(0, n);
 }
 
-/** 把 3 段主文本整形为 gfig-ui/2.0 九卡（每主 3 位：备选左／主／备选右）。 */
+/**
+ * 把 N 段机制产出的主文本整形为 gfig-ui/2.0 卡（每主 3 位）。
+ * v2.0.0：full_input 直接取模型产出文本（机制处理结果），MUST NOT 拼接原始输入/旁注描述。
+ * 若模型只给 n 段主结果，则 3 个位共享该主文本（由请求 prompt 要求模型给出 stance 变体）。
+ */
 function buildPayload(rawInput, primaryTexts) {
   const cells = [];
-  const stances = ['以稳妥优先展开', '以效率优先展开', '以可追溯优先展开'];
-  for (let p = 0; p < PRIMARY_COUNT; p++) {
+  const n = primaryTexts.length;
+  for (let p = 0; p < n; p++) {
     SLOTS.forEach(function (slot, v) {
       const base = primaryTexts[p];
-      const text = '原始输入：' + rawInput + '。' + stances[v] + '。' + base +
-        '（本条为完整可直接使用的方案文本，非摘要、非骨架，含目标、步骤、边界与验收口径。）';
       cells.push({
         id: 'P' + (p + 1) + '-' + slot,
         primary_index: p, slot: slot, slot_index: v,
         is_primary: slot === 'primary',
         label: 'P' + (p + 1) + ' · ' + (slot === 'primary' ? '主结果' : (v === 0 ? '备选左' : '备选右')),
-        content_kind: 'full_input', full_input: text
+        content_kind: 'full_input', full_input: base
       });
     });
   }
   return {
     schema_version: 'gfig-ui/2.0', raw_input: rawInput,
-    generated_at: 'api-live',
-    grid: { primary_count: PRIMARY_COUNT, slots: SLOTS.slice() },
+    generated_at: 'api-live-v2',
+    grid: { primary_count: n, slots: SLOTS.slice() },
     cells: cells
   };
 }
@@ -122,12 +127,17 @@ function createApiProvider(options) {
         return Promise.reject(errors.make(errors.CODES.PROVIDER_UNAVAILABLE,
           '模型 API endpoint 未配置（环境变量 FIG_API_ENDPOINT）', 'M7-api', false));
       }
+      let count = (request && request.primaryCount) || DEFAULT_PRIMARY_COUNT;
+      if (!Number.isInteger(count) || count < PRIMARY_COUNT_MIN || count > PRIMARY_COUNT_MAX) {
+        return Promise.reject(errors.make(errors.CODES.INVALID_REQUEST,
+          'primaryCount 仅允许 2/3/4（9±3 弹性）', 'M7-api', false));
+      }
       return transport(endpoint, {
         model: 'full-model', input: raw,
-        n: PRIMARY_COUNT, schema_hint: 'gfig-ui/2.0'
+        n: count, schema_hint: 'gfig-ui/2.0'
       }, key).then(function (reply) {
         try {
-          return buildPayload(raw, extractPrimaryTexts(reply));
+          return buildPayload(raw, extractPrimaryTexts(reply, count));
         } catch (e) {
           if (errors.isFigError(e)) throw e;
           throw errors.make(errors.CODES.GENERATION_ERROR,

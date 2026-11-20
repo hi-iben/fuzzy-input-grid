@@ -1,0 +1,3 @@
+# command: curl -I https://prod-yourproject-d1edkf3f389a566.api.tcloudbasegateway.com (no credential)
+# time: 2026-11-20 18:59:32
+HTTP=401

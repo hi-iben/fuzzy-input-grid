@@ -6,10 +6,10 @@ asset_class: doc
 domain: asset-governance
 status: active
 level: v1.0
-version: 4.0.0
+version: 4.1.0
 language: zh-CN
 owner: ben
-updated_at: 2026-11-18
+updated_at: 2026-11-20
 tags: [验证资产, A1-A7, 证据锚, 单向派生, 口径声明]
 ---
 
@@ -43,8 +43,9 @@ tags: [验证资产, A1-A7, 证据锚, 单向派生, 口径声明]
 | 25 | `tests/verify_form2_api.py` | **M7 直连 API 验收（S4 新口径）**：注入 mock key/transport 验证 key 缺失显式报错、请求构造、9 卡契约符合性、零泄露、默认 local 未被污染，A1–A5；不发真实网络、不替代真 key 现场联调 | 可执行 |
 | 26 | `tests/verify_fr16.py` | **FR-16 异步审批承重墙验收**：Node 驱动真实 `governance/approval-store.js`，六块＋验收五条 F1–F7（状态机/非闸/版本绑定/快照/Revalidate/超时/幂等）；MUST NOT 用 mock 替身冒充实现 | 可执行 |
 | 27 | `tests/verify_upload_e2e.py` | **S6 上传后 E2E 可执行部分**：云端同契约回归＋FR-16 审批链＋幂等＋可回滚 U1–U6；物理上传按钮/真机 4 项/真 key 注入属人工验收、非闸、不计入 >2 闸 | 可执行 |
-| 28 | `tests/verify_cloudfunction_bundle.py` | **云函数自包含一致性闸**：vendor 三依赖与真源 sha256 一致＋index.js 自包含＋9 卡契约运行；部署前 MUST 先跑 `scripts/sync-cloudfunction-deps.js` | 可执行 |
+| 28 | `tests/verify_cloudfunction_bundle.py` | **云函数自包含一致性闸**：vendor 依赖按同步脚本同变换后 sha256 比对＋engine 齐备＋index.js 自包含＋runtime 6/9/12；部署前 MUST 先跑 `scripts/sync-cloudfunction-deps.js` | 可执行 |
 | 29 | `scripts/sync-cloudfunction-deps.js` | **云函数依赖同步生成端**（FESM L-4.1 同源）：从真源 pages/index 同步到 cloudfunctions/generate/vendor，回读校验＋manifest；部署前置，禁手工改 vendor | 可执行 |
+| 30 | `scripts/verify_cloud_generate_sync.py` | **云端下载包/本地包只读一致性校验器**：支持 strict（9 文件）与 functional（跳过 manifest 时间戳）两模式，检查 require 自包含性；不部署、不读凭据；供 CloudBase 工作包幂等判定与复测使用 | 可执行 |
 
 > fixtures 计数口径：**6 份 HTML + 1 份 JSON = 7 个文件**。
 

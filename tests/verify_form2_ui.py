@@ -238,29 +238,46 @@ def main():
         rec(rid, ok, detail)
 
     r02_runtime, r02_err = runtime("REQ-02")
-    r02_static = ("完整原文" in wxml and "user-select" in wxml and "scroll-y" in wxml
+    r02_static = ("textarea" in wxml and "bindinput=\"onContentEdit\"" in wxml
+                  and "scroll-y" in wxml and "view_axis" in wxml
                   and not re.search(r"line-clamp|text-overflow|ellipsis", code_text))
     rec("REQ-02", r02_runtime and r02_static,
         "data-layer=%s; structure=%s%s" % (
             r02_runtime, r02_static, "" if r02_runtime else " | " + r02_err))
 
     buttons = len(re.findall(r"<button\b", wxml))
+    # v2.0.0（REQ-14）：REQ-07 的「无下游调用/跳转」只约束结果页（index 层），
+    # 输入页生成成功后 wx.redirectTo 到结果页属允许且必需（自动跳转）。
+    result_files = [r for r in REL_FILES if r.startswith("miniprogram/pages/index/")]
+    result_text = "".join(read(r) for r in result_files)
     network = [w for w in ("wx.request", "wx.navigateTo", "wx.redirectTo",
                            "wx.navigateToMiniProgram", "http://", "https://")
-               if w in all_text]
+               if w in result_text]
     r07 = (buttons == 1 and "复制当前内容" in wxml and "下一步" not in wxml
            and not network)
     rec("REQ-07", r07,
-        "buttons=%d; copyButton=%s; noNext=%s; networkHits=%s; scannedFiles=%d" % (
+        "buttons=%d; copyButton=%s; noNext=%s; resultNetworkHits=%s; scannedFiles=%d" % (
             buttons, "复制当前内容" in wxml, "下一步" not in wxml, network or "∅",
             len(REL_FILES)))
+    # REQ-14（v2.0.0 新增）：input 生成成功即自动跳结果页
+    input_js = read("miniprogram/pages/input/input.js")
+    rec("REQ-14", "wx.redirectTo" in input_js and "/pages/index/index" in input_js,
+        "autoRedirect=%s" % ("wx.redirectTo" in input_js))
 
     pc_hits = sorted(set(PC_FIELD_RE.findall(all_text)))
     ui_forbidden = ["诊断", "决策建议", "兜底", "误读风险", "模糊度徽章"]
-    ui_hits = [w for w in ui_forbidden if w in all_text]
+# v3 机制引擎：engine/ 是机制层（诊断/兜底/风险照常运行但不进入视图），
+    # REQ-09 只约束「界面无九宫格之外 UI」，故扫描视图层文件、排除机制层。
+    # 云函数是实现层而非视图层，其源码注释与 vendor/engine 副本不构成界面元素；
+    # 界面约束由 app + pages 视图文件保证，故整体排除 cloudfunctions/。
+    view_files = [r for r in REL_FILES
+                  if not r.startswith("miniprogram/engine/")
+                  and not r.startswith("miniprogram/cloudfunctions/")]
+    view_text = "".join(read(r) for r in view_files)
+    ui_hits = [w for w in ui_forbidden if w in view_text]
     rec("REQ-09", not pc_hits and not ui_hits,
-        "pcFieldHits=%s; uiHits=%s; scannedFiles=%d" % (
-            pc_hits or "∅", ui_hits or "∅", len(REL_FILES)))
+        "pcFieldHits=%s; uiHits=%s; viewFiles=%d" % (
+            pc_hits or "∅", ui_hits or "∅", len(view_files)))
 
     r10_runtime, r10_err = runtime("REQ-10")
     r10_static = (not re.search(r"emitSelection\s*\(", index_js)

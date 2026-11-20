@@ -1,0 +1,24 @@
+# command: python scripts/verify_cloud_generate_sync.py --cloud .tmp/cloud-compare/generate --local miniprogram/cloudfunctions/generate --ignore-manifest
+# time: 2026-11-20 18:59:30
+CLOUD: .tmp/cloud-compare/generate
+LOCAL: miniprogram/cloudfunctions/generate
+MODE: functional
+------------------------------------------------------------------------
+PASS index.js                           cloud=1ded7a2cf7fc local=1ded7a2cf7fc
+PASS package.json                       cloud=ef505cac2798 local=ef505cac2798
+FAIL vendor/provider.js                 cloud=874d34bf5a3d local=64bb2bc963db
+PASS vendor/errors.js                   cloud=aa03e9274ac2 local=aa03e9274ac2
+PASS vendor/provider-api.js             cloud=0e29e1b7989a local=0e29e1b7989a
+FAIL vendor/engine/engine.js            cloud missing
+FAIL vendor/engine/projector.js         cloud missing
+FAIL vendor/engine/selftest.js          cloud missing
+FAIL cloud vendor/provider.js requires=../../engine/engine.js,../../engine/projector.js,./errors.js,./provider-api.js
+PASS local vendor/provider.js requires=./engine/engine.js,./engine/projector.js,./errors.js,./provider-api.js
+------------------------------------------------------------------------
+RESULT: SYNC-FAIL=5 RC=1
+  - drift: vendor/provider.js
+  - cloud missing: vendor/engine/engine.js
+  - cloud missing: vendor/engine/projector.js
+  - cloud missing: vendor/engine/selftest.js
+  - cloud bad requires: ../../engine/engine.js, ../../engine/projector.js
+# RC=1

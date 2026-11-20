@@ -1,0 +1,14 @@
+# command: cli cloud functions info -e prod-yourproject-d1edkf3f389a566 -n generate
+# time: 2026-11-20 18:59:30
+(Use `微信开发者工具 --trace-deprecation ...` to show where the warning was created)
+✔ IDE 已启动，HTTP 服务地址 http://127.0.0.1:10087
+- 查询云函数信息
+- 准备获取云函数信息
+- 获取云函数 generate 的信息
+✔ 查询云函数信息
+
+┌──────────┬──────────┬─────────┬───────────────┐
+│ (index)  │ status   │ timeout │ runtime       │
+├──────────┼──────────┼─────────┼───────────────┤
+│ generate │ 'Active' │ 20      │ 'Nodejs20.19' │
+└──────────┴──────────┴─────────┴───────────────┘

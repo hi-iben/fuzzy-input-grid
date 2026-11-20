@@ -1,0 +1,46 @@
+# repo state at capture time
+# time: 2026-11-20 18:59:32
+c7d38c29768aae6ac1a9f2214f771a970d546744
+ M .gitignore
+ M docs/INDEX.md
+ M docs/design/form2-ui-implementation-plan.md
+ M docs/design/miniprogram-ui-spec.md
+ M governance/specs.yaml
+ M miniprogram/cloudfunctions/generate/index.js
+ M miniprogram/cloudfunctions/generate/vendor/manifest.json
+ M miniprogram/cloudfunctions/generate/vendor/provider-api.js
+ M miniprogram/cloudfunctions/generate/vendor/provider.js
+ M miniprogram/pages/chat/chat.wxss
+ M miniprogram/pages/index/index.js
+ M miniprogram/pages/index/index.wxml
+ M miniprogram/pages/index/index.wxss
+ M miniprogram/pages/index/normalize.js
+ M miniprogram/pages/index/provider-api.js
+ M miniprogram/pages/index/provider.js
+ M miniprogram/pages/input/input.js
+ M miniprogram/pages/input/input.wxml
+ M miniprogram/pages/input/input.wxss
+ M miniprogram/project.config.json
+ M miniprogram/tokens.js
+ M miniprogram/tokens.wxss
+ M scripts/sync-cloudfunction-deps.js
+ M tests/INDEX.md
+ M tests/derived-paths.json
+ M tests/lint-output.snapshot.md
+ M tests/spec/architecture_oracle.py
+ M tests/spec/spec_oracle.py
+ M tests/spec/test_local_cloud_schema.py
+ M tests/verify_cloudfunction_bundle.py
+ M tests/verify_form2_data_path.py
+ M tests/verify_form2_e2e.py
+ M tests/verify_form2_input.py
+ M tests/verify_form2_ui.py
+ M tests/verify_upload_e2e.py
+?? .dumate/
+?? docs/handoff/
+?? miniprogram/cloudfunctions/generate/vendor/engine/
+?? miniprogram/engine/
+?? scripts/verify_cloud_generate_sync.py
+?? tests/spec/meal_oracle.py
+?? tests/spec/mutations/meal_module_missing.py
+?? tests/spec/test_meal_integrity.py

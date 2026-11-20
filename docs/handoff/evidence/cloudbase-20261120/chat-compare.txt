@@ -1,0 +1,4 @@
+# command: sha256 compare chat-after vs local (index.js, package.json)
+# time: 2026-11-20 18:59:43
+index.js SAME c369b915ad5a8919
+package.json SAME d19fd215e0b8c132

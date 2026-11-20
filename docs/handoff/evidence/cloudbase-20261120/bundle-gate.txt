@@ -1,0 +1,13 @@
+# command: python tests/verify_cloudfunction_bundle.py
+# time: 2026-11-20 18:59:30
+PASS vendor/provider.js sha=64bb2bc963db
+PASS vendor/errors.js sha=aa03e9274ac2
+PASS vendor/provider-api.js sha=0e29e1b7989a
+PASS vendor/engine/engine.js sha=733e36dd3d9c
+PASS vendor/engine/projector.js sha=4565ec0ba894
+PASS vendor/engine/selftest.js sha=a017133bd41a
+PASS index.js self-contained
+PASS bundle runtime 6/9/12 gfig-ui/2.0
+----------------------------------------------------------------
+RESULT: BUNDLE-FAIL=0 RC=0
+# RC=0

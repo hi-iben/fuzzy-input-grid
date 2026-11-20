@@ -6,10 +6,10 @@ asset_class: doc
 domain: asset-governance
 status: active
 level: v1.0
-version: 1.0.0
+version: 1.1.0
 language: zh-CN
 owner: ben
-updated_at: 2026-11-10
+updated_at: 2026-11-20
 tags: [索引, K2, 资产台账, docs]
 ---
 
@@ -66,11 +66,12 @@ tags: [索引, K2, 资产台账, docs]
 | 43 | `audit/precommit-governance-20261118.md` | **提交前 Git 治理前序工作报告 v1.0.0**：local-git-toolchain 契约 instance 核对、双闸实跑证据、42→43 项资产准入归类与建议提交分组、3 项待 ben 决定缺口 | report / active |
 | 44 | `decisions/ADR-003-form2-ui-view-decision.md` | **形态② UI 改造决策 v1.0.0**（轻量 ADR）：单卡＋九格导航／独立输入视图／补齐视觉层的「为什么」——七维评估矩阵、四替代方案比选、分端差异化理由、三条门槛自证；「是什么」以 `design/miniprogram-ui-spec.md` §四 4.1／§八为唯一真源（2026-11-19 C1 订正） | decision / accepted |
 | 45 | `design/cloudbase-agent-execution-plan.md` | **CloudBase 全链路 Agent 执行方案 v1.0.0（工具参考）**：修正「物理上传 Agent 无法执行」——云函数上传/部署经 MCP 可做；账号授权是前置依赖非闸；工具分层表＋执行顺序＋FR-16 审批约束；实测 `queryEnv`→`user not exist` 阻塞如实登记 | spec / active |
+| 46 | `handoff/cloudbase-generate-work-package.md` | **CloudBase generate 最小部署工作包 v1.0.0**：把聊天回执升级为可交接执行物；含范围边界、前置条件、幂等判定、仅 generate 部署命令、只读复测、失败处理与证据模板；当前状态快照为 2026-11-20 已同步 | runbook / active |
 
 ## 二、计数与覆盖
 
-- 登记条目：**45**；`docs/` 下 `.md` 资产：**45**（含本索引）。
-- 判据：`find docs -type f -name "*.md" | wc -l` = 41，索引条目数 ≥ 41，K2 通过；机检见 `tests/lint_docs.py` L03 与 `tests/verify_pc_ui.py`（A1–A7 双轨）。
+- 登记条目：**46**；`docs/` 下 `.md` 资产：**46**（含本索引）。
+- 判据：`find docs -type f -name "*.md" | wc -l` = 46，索引条目数 ≥ 46，K2 通过；机检见 `tests/lint_docs.py` L03 与 `tests/verify_pc_ui.py`（A1–A7 双轨）。
 - `pc-grid/1.0` 规格与 12 键切片资产已整体移入 `_archive/20261110-pc-grid-v070/`（标 `superseded`），**不属于本索引管辖范围**；`tests/` 下验证与证据资产由 `tests/INDEX.md` 独立登记。第 21 项为替换登记，非新增计数。
 - 第 19 项为 2026-11-10 UI 规范新增补登；K0 准入闸对目标目录 `design/` 报「无索引归属」属启发式误报（仅扫同级目录，未识别上级本索引），按单一事实源纪律**补登本台账，MUST NOT 新建 `design/INDEX.md` 造成双源**。
 - 第 6–9 项为 **P2 触发的 K2 增量补登**（四份合规文档）；第 18 项为 P0 复核阶段新增资产的补登，均非回改错误。
@@ -80,6 +81,7 @@ tags: [索引, K2, 资产台账, docs]
 - 第 42 项为 **2026-11-18 S5 补登**：`design/form2-s5-sut-comparison.md` 为 T3/S5 对标记录，只记实跑证据与 FOGGY 缺口对照，不含实现；登记后计数 41→42。
 - 第 43 项为 **2026-11-18 提交前治理补登**：`audit/precommit-governance-20261118.md` 为提交前前序工作报告，只记技能遵循核对与资产归类，不含实现；登记后计数 42→43。
 - 第 44 项为 **2026-11-18 ADR 补登**：`decisions/ADR-003-form2-ui-view-decision.md` 为 UI 改造「为什么」的轻量决策档，「是什么」真源已按 C1 回写 `design/miniprogram-ui-spec.md` §四 4.1／§八（2026-11-19 订正）；登记后计数 43→44。
+- 第 46 项为 **2026-11-20 CloudBase 工作包补登**：`handoff/cloudbase-generate-work-package.md` 是跨 Agent 平台交接的执行 runbook，只定义流程与判据，不改变设计真源；登记后计数 45→46。
 - 迁移存量文档（第 4、10–17 项）**正文与 frontmatter 不改**；P3 仅按 D 类迁移约定给 `research/external/` 4 篇补文首真值源指针（正文零改动，已逐篇校验）。P0 `CMP_DIFF=0` 为迁移时点历史结论，此后不适用于这 4 篇。
 - **P3 交叉引用状态**：`compliance/` 四份由「规划」改为「已落位」（台账第 6–9 项）；仓外初始化方案按 G1-B 不迁仓、不代改，仓内以本索引为唯一状态源。
 - **P3 链接校验（2026-11-09）**：全仓 markdown 相对链接 **21 条 / 悬空 0**；反引号路径 76 条中，11 条为 `文件:行号` 证据引用、1 条为 `context-analysis-2026-08-26.md:156` 的历史备选路径（非资产指针），**真实资产指针悬空 0**。`engine/` 由 `engine/README.md` 入库，指针在提交内可达。

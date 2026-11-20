@@ -16,8 +16,15 @@ const crypto = require('crypto');
 
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'miniprogram', 'pages', 'index');
+const SRC_ENGINE = path.join(ROOT, 'miniprogram', 'engine');
 const DST = path.join(ROOT, 'miniprogram', 'cloudfunctions', 'generate', 'vendor');
+// 云端 /var/user/vendor/provider.js 的 require('../../engine/..') 会解析到 /var/engine/
+// （函数根上一级，不可能存在）。故引擎同步到 vendor/engine/ 并在副本中把 require
+// 重写为 './engine/..'（/var/user/vendor/engine/ ✓）。真源不变，仅副本确定变换。
+const DST_ENGINE = path.join(DST, 'engine');
 const DEPS = ['provider.js', 'errors.js', 'provider-api.js'];
+const ENGINE_DEPS = ['engine.js', 'projector.js', 'selftest.js'];
+const ENGINE_REQUIRE_REWRITE = /\.\.\/\.\.\/engine\//g;
 
 function sha256(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
@@ -33,13 +40,28 @@ function main() {
       throw new Error('SOURCE_MISSING: ' + path.relative(ROOT, src));
     }
     const buf = fs.readFileSync(src);
-    fs.writeFileSync(dst, buf);
+    // v3.1 机制引擎：副本内 require('../../engine/..') 重写为 './engine/..'（见上方说明）；
+    // 真源不变，变换由本脚本确定执行，bundle 闸以「同变换后比对」校验一致性。
+    const out = String(buf).replace(ENGINE_REQUIRE_REWRITE, './engine/');
+    fs.writeFileSync(dst, out);
     // 回读验证落盘一致（safety-by-design）
     const written = fs.readFileSync(dst);
-    if (sha256(buf) !== sha256(written)) {
+    if (out !== String(written)) {
       throw new Error('WRITE_MISMATCH: ' + name);
     }
-    manifest.push({ file: name, sha256: sha256(buf), bytes: buf.length });
+    manifest.push({ file: name, sha256: sha256(Buffer.from(out)), bytes: Buffer.byteLength(out),
+                    source_sha256: sha256(buf), rewritten: name === 'provider.js' });
+  });
+  // 同步机制引擎目录到 vendor/engine/（云函数也完整跑 Step0-3 + B0-B9）
+  if (!fs.existsSync(DST_ENGINE)) fs.mkdirSync(DST_ENGINE, { recursive: true });
+  ENGINE_DEPS.forEach(function (name) {
+    const src = path.join(SRC_ENGINE, name);
+    const dst = path.join(DST_ENGINE, name);
+    if (!fs.existsSync(src)) throw new Error('SOURCE_MISSING: ' + path.relative(ROOT, src));
+    const buf = fs.readFileSync(src);
+    fs.writeFileSync(dst, buf);
+    if (sha256(buf) !== sha256(fs.readFileSync(dst))) throw new Error('WRITE_MISMATCH: engine/' + name);
+    manifest.push({ file: 'engine/' + name, sha256: sha256(buf), bytes: buf.length });
   });
   const out = { synced_at: new Date().toISOString(), source: 'miniprogram/pages/index',
                 files: manifest };
