@@ -1,21 +1,42 @@
 {
-  "synced_at": "2026-11-19T12:10:19.190Z",
+  "synced_at": "2026-11-20T10:05:28.297Z",
   "source": "miniprogram/pages/index",
   "files": [
     {
       "file": "provider.js",
-      "sha256": "12af3ecb722980ac3f8ae8a321297341a1ae2cf94aff0778edb67a0a6c31b98e",
-      "bytes": 4302
+      "sha256": "64bb2bc963dbbc0936e165a188cc63d8d29dc1bf6fec2144068f873e37c11c9e",
+      "bytes": 5432,
+      "source_sha256": "874d34bf5a3db063a2c80dd622c8ec1ceee93f765895c5693c869761a09157cb",
+      "rewritten": true
     },
     {
       "file": "errors.js",
       "sha256": "aa03e9274ac2e28bad113f1b5212c114f208b391c7575cb460f201f9c332794c",
-      "bytes": 1601
+      "bytes": 1601,
+      "source_sha256": "aa03e9274ac2e28bad113f1b5212c114f208b391c7575cb460f201f9c332794c",
+      "rewritten": false
     },
     {
       "file": "provider-api.js",
-      "sha256": "91f6c2f771d2d2b5fdb2e512372e4e596dd837613b0ca534e4080b8c45d3604f",
-      "bytes": 5911
+      "sha256": "0e29e1b7989a47a91b833e977c8505cb2ceedbc7520b34d909233f315afac824",
+      "bytes": 6293,
+      "source_sha256": "0e29e1b7989a47a91b833e977c8505cb2ceedbc7520b34d909233f315afac824",
+      "rewritten": false
+    },
+    {
+      "file": "engine/engine.js",
+      "sha256": "733e36dd3d9c42cffb786457c95d5790e0cb4a6eef679171bce80facf4958b8f",
+      "bytes": 30576
+    },
+    {
+      "file": "engine/projector.js",
+      "sha256": "4565ec0ba89425dd93e080f04ca8d8e934fe2b2a64fb83d2a469ea147245c8cb",
+      "bytes": 2906
+    },
+    {
+      "file": "engine/selftest.js",
+      "sha256": "a017133bd41ad0f092247c874212d2f57821100b1eab34a0e38014cf0ffe12d6",
+      "bytes": 829
     }
   ]
 }
