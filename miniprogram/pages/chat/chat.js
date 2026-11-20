@@ -18,9 +18,20 @@ Page({
     maxLen: MAX_LEN,
     loading: false,
     error: null,
-    scrollToId: ''
+    scrollToId: '',
+    // 纯视图状态（方案A）：仅驱动三档容器显隐，不参与任何业务判断
+    focused: false,
+    expanded: false,
+    scrolling: false
   },
   _seq: 0,
+
+  // --- 纯视图事件：只改 focused / expanded / scrolling，不触碰 data 契约与业务逻辑 ---
+  onFocus() { this.setData({ focused: true }); },
+  onBlur() { this.setData({ focused: false }); },
+  onToggleExpand() { this.setData({ expanded: !this.data.expanded }); },
+  onScrollStart() { this.setData({ scrolling: true }); },
+  onScrollEnd() { this.setData({ scrolling: false }); },
 
   onLoad() {
     if (!wx.cloud) {

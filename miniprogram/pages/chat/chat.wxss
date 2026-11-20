@@ -1,22 +1,92 @@
 @import "../../tokens.wxss";
 
-.chat { height: 100vh; box-sizing: border-box; padding: var(--sp-4); display: flex; flex-direction: column; }
-.chat__head { flex: none; display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-3); }
-.chat__title { font-size: var(--fs-title); color: var(--c-text); }
-.chat__clear { color: var(--c-text-sub); background: var(--c-card); }
-.chat__messages { flex: 1; min-height: 0; margin-bottom: var(--sp-3); }
-.chat__empty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: var(--fs-body); color: var(--c-text-hint); padding: var(--sp-6); }
-.bubble { display: flex; flex-direction: column; margin-bottom: var(--sp-3); padding: var(--sp-3); border-radius: var(--r-card); max-width: 92%; }
-.bubble.user { align-self: flex-end; background: var(--c-primary); }
-.bubble.assistant { align-self: flex-start; background: var(--c-card); border: 1px solid var(--c-border); }
-.bubble__role { font-size: var(--fs-hint); margin-bottom: var(--sp-1); }
-.bubble.user .bubble__role { color: var(--c-surface); }
-.bubble.assistant .bubble__role { color: var(--c-text-sub); }
-.bubble__content { font-size: var(--fs-body); white-space: pre-wrap; word-break: break-all; }
-.bubble.user .bubble__content { color: var(--c-surface); }
-.bubble.assistant .bubble__content { color: var(--c-text); }
-.chat__error { flex: none; margin-bottom: var(--sp-3); color: var(--c-error); font-size: var(--fs-label); }
-.chat__bar { flex: none; display: flex; align-items: flex-end; gap: var(--sp-2); }
-.chat__input { flex: 1; min-height: var(--tap-min); max-height: 120px; padding: var(--sp-3); font-size: var(--fs-body); color: var(--c-text); background: var(--c-card); border: 1px solid var(--c-border); border-radius: var(--r-card); }
-.chat__send { flex: none; min-height: var(--tap-min); color: var(--c-surface); background: var(--c-primary); border-radius: var(--r-btn); }
-.chat__count { flex: none; text-align: right; margin-top: var(--sp-1); font-size: var(--fs-hint); color: var(--c-text-hint); }
+/* 卡片深色 token（页级覆盖，不动全局 tokens 真源，避免污染 input/index 页） */
+.chat {
+  --c-bg: #0F0F10; --c-box: #2C2C2E; --c-line: #3A3A3C;
+  --c-ink: #F5F5F5; --c-sub: #8E8E93; --c-accent: #07C160;
+  --c-send-bg: #000000; --c-send-ink: #FFFFFF; --c-send-off: #3A3A3C; --c-send-off-ink: #6E6E73;
+  --c-shadow-card: 0 8px 24px rgba(0,0,0,.28);
+  --r-pill: 28px; --r-card: 20px; --h-tool: 48px; --h-row: 22px; --tap: 48px;
+
+  height: 100vh; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column;
+  background: var(--c-bg); color: var(--c-ink);
+}
+.chat__head { flex: none; display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--c-line); }
+.chat__title { font-size: 16px; font-weight: 600; color: var(--c-ink); }
+.chat__clear { color: var(--c-accent); background: transparent; border: 1px solid var(--c-line); border-radius: 16px; font-size: 12px; padding: 4px 12px; }
+
+.chat__messages { flex: 1; min-height: 0; margin-bottom: 8px; }
+.chat__empty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; color: var(--c-sub); }
+.bubble { display: flex; flex-direction: column; margin-bottom: 12px; padding: 12px; border-radius: 12px; max-width: 92%; }
+.bubble.user { align-self: flex-end; background: var(--c-box); }
+.bubble.assistant { align-self: flex-start; background: var(--c-box); border: 1px solid var(--c-line); }
+.bubble__role { font-size: 11px; margin-bottom: 4px; color: var(--c-sub); }
+.bubble__content { font-size: 16px; line-height: 22px; color: var(--c-ink); white-space: pre-wrap; word-break: break-all; }
+.chat__error { flex: none; margin-bottom: 8px; color: #FF453A; font-size: 12px; }
+
+/* ===== 三档容器 ===== */
+.chat__composer { flex: none; display: flex; flex-direction: column; }
+
+/* A1 专属：快捷行 + 辅助文案 */
+.chat__quickrow { display: flex; gap: 5px; margin-bottom: 8px; overflow: hidden; }
+.chat__quick { font-size: 10px; color: var(--c-sub); background: var(--c-box); border-radius: 9px; padding: 3px 8px; white-space: nowrap; }
+.chat__ai-note { font-size: 10px; color: var(--c-sub); text-align: center; margin-top: 6px; }
+
+/* 输入卡：三档共用底色，形态按档切换 */
+.chat__box { position: relative; background: var(--c-box); border: 1px solid var(--c-line); box-sizing: border-box; }
+
+/* A1：细长全圆角胶囊；+/语音 absolute 叠加于 textarea 行两端，占位文案由 textarea 自身承担 */
+.chat__composer.is-A1 .chat__box { border-radius: var(--r-pill); padding: 8px 40px; }
+.chat__composer.is-A1 .chat__ai-note { visibility: visible; }
+.chat__composer.is-A1 .chat__quickrow { display: flex; }
+.chat__composer.is-A1 .chat__input { padding-left: 2px; }
+.chat__a1-decor { position: absolute; left: 10px; right: 10px; top: 50%; transform: translateY(-50%); display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.chat__a1-plus { font-size: 16px; color: var(--c-ink); }
+.chat__a1-voice { font-size: 12px; color: var(--c-sub); }
+
+/* A2：大圆角卡片（两行），逐行增量至 6 行 */
+.chat__composer.is-A2 .chat__box { border-radius: var(--r-card); padding: 9px 10px; }
+.chat__composer.is-A2 .chat__quickrow,
+.chat__composer.is-A2 .chat__ai-note { display: none; }
+.chat__composer.is-A2 .chat__scroll { max-height: calc(6 * var(--h-row)); }
+
+/* B：长文本全屏态（导航栏以下 top/bottom:16px），右下悬浮发送，滚动条拖拽闪现 */
+.chat__composer.is-B .chat__box {
+  position: fixed; left: 16px; right: 16px; top: 16px; bottom: 16px;
+  border-radius: var(--r-card); padding: 12px; border: 1px solid var(--c-line);
+  box-shadow: var(--c-shadow-card); z-index: 10;
+}
+.chat__composer.is-B .chat__quickrow,
+.chat__composer.is-B .chat__ai-note { display: none; }
+.chat__composer.is-B .chat__scroll { height: 100%; }
+.chat__expand { position: absolute; right: 8px; top: 6px; font-size: 12px; color: var(--c-sub); z-index: 2; padding: 8px; min-width: var(--tap); min-height: var(--tap); text-align: center; }
+/* A2 展开入口避开文本：给文本区右侧留出空间 */
+.chat__composer.is-A2 .chat__scroll { padding-right: 40px; }
+/* 加载期纯视图反馈（复用既有 loading 字段，不改 js） */
+.chat.is-loading .chat__composer { opacity: 0.7; }
+.chat__float-send {
+  position: absolute; right: 8px; bottom: 8px; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--c-send-bg); color: var(--c-send-ink); display: flex; align-items: center; justify-content: center; z-index: 2;
+}
+.chat__scrollbar { position: absolute; right: 3px; top: 10px; bottom: 10px; width: 2.5px; border-radius: 2px; background: rgba(255,255,255,.28); z-index: 1; }
+
+/* 文本区与滚动：内容不限行，>6 行内部滚动 */
+.chat__scroll { width: 100%; }
+.chat__input { width: 100%; min-height: var(--h-row); font-size: 16px; line-height: var(--h-row); color: var(--c-ink); background: transparent; padding: 0; }
+
+/* 工具行（A2）：左 + / 右 语音 + 发送↑ */
+.chat__toolrow { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; min-height: var(--h-tool); }
+.chat__cluster { display: flex; align-items: center; gap: 8px; }
+.chat__plus {
+  width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.1);
+  display: flex; align-items: center; justify-content: center; color: var(--c-ink); font-size: 14px;
+  min-width: var(--tap); min-height: var(--tap);  /* 命中区 ≥48 */
+}
+.chat__voice { font-size: 12px; color: var(--c-sub); min-width: 32px; text-align: center; }
+.chat__send {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--c-send-bg); color: var(--c-send-ink);
+  display: flex; align-items: center; justify-content: center; font-size: 14px;
+  position: relative;
+}
+.chat__send::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: var(--tap); height: var(--tap); }
+.chat__send.is-hidden, .chat__float-send.is-hidden { display: none; }
