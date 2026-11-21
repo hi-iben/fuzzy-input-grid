@@ -1,23 +1,34 @@
-<view class="ui-root input-view">
+<view class="ui-root input-view" style="--kb:{{keyboardHeight}}px">
   <view class="input-view__head">
     <text class="input-view__title">模糊输入</text>
-    <text class="input-view__tier">{{tierLabel}}</text>
   </view>
 
-  <textarea class="input-view__area" maxlength="{{maxLen}}" value="{{rawInput}}"
-            bindinput="onInput" placeholder="输入需求原文（最多 {{maxLen}} 字）"
-            user-select disabled="{{phase === 'loading'}}" />
-  <view class="input-view__count">{{charCount}} / {{maxLen}}</view>
-
+  <!-- 提示区置顶（输入容器下的工具行由 flex 布局固定在容器底部，内容多时发送键常驻） -->
+  <view wx:if="{{overflow}}" class="input-view__overflow">已超出 {{maxLen}} 字上限，多余内容已截断</view>
   <view wx:if="{{phase === 'error'}}" class="input-view__error">
     <text>{{error.message}}</text>
     <button bindtap="onRetry">重试</button>
   </view>
 
-  <button class="input-view__submit" disabled="{{submitDisabled}}" bindtap="onSubmit">
-    {{phase === 'loading' ? '生成中…' : '生成九宫格'}}
-  </button>
+  <!-- 输入容器置底：textarea 直接置于容器内（不嵌 scroll-view——
+       textarea 为原生组件，嵌在 scroll-view 内时 adjust-position 不生效、键盘避让失效，
+       且原生层级会覆盖普通视图元素；高度由 inputHeight 约束，超出部分由 textarea 自身滚动） -->
+  <view class="input-view__box">
+    <textarea class="input-view__area" style="height:{{inputHeight}}px"
+              maxlength="{{maxLen}}" value="{{rawInput}}"
+              bindinput="onInput" placeholder="输入需求原文"
+              user-select disabled="{{phase === 'loading'}}"
+              adjust-position="{{true}}" cursor-spacing="40" confirm-type="send"
+              show-confirm-bar="{{false}}" />
+    <view class="input-view__toolbar">
+      <navigator class="input-view__tool" url="/pages/chat/chat" hover-class="none">AI 会话</navigator>
+      <view class="input-view__submit {{submitDisabled ? 'is-disabled' : ''}}"
+            bindtap="onSubmit" hover-class="input-view__submit--hover" aria-label="发送并生成">
+        <text class="input-view__submit-icon">{{phase === 'loading' ? '…' : '↑'}}</text>
+      </view>
+    </view>
+  </view>
 
-  <navigator wx:if="{{phase === 'result'}}" class="input-view__hint" url="/pages/index/index" hover-class="none">已生成，点此查看九宫格结果 →</navigator>
-  <navigator class="input-view__chat-entry" url="/pages/chat/chat" hover-class="none">AI 会话 →</navigator>
+  <!-- 静态可达性声明（SPEC-005）：index 由 onSubmit 的 wx.redirectTo 自动进入 -->
+  <navigator class="input-view__nav-decl" url="/pages/index/index" hover-class="none" aria-hidden="true">result</navigator>
 </view>

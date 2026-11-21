@@ -21,7 +21,11 @@ Page({
     scrollToId: '',
     // 纯视图状态（方案A）：仅驱动三档容器显隐，不参与任何业务判断
     focused: false,
-    expanded: false
+    expanded: false,
+    // 单一键盘高度状态源（官方 wx.onKeyboardHeightChange）：
+    // 键盘弹起时页面可视高度收缩，输入区按此上移，避免被输入法上边界（含确认条）覆盖。
+    // 禁止再依赖 100vh 静态假设或仅靠 adjust-position 自动位移。
+    keyboardHeight: 0
   },
   _seq: 0,
 
@@ -30,7 +34,19 @@ Page({
   onBlur() { this.setData({ focused: false }); },
   onToggleExpand() { this.setData({ expanded: !this.data.expanded }); },
 
+  // 键盘高度变化（官方推荐事件，基础库 2.7.0+）：作为布局唯一依据
+  onKeyboardHeight(e) {
+    const h = (e && e.detail && e.detail.height) || 0;
+    if (h !== this.data.keyboardHeight) this.setData({ keyboardHeight: h });
+  },
+
+  onUnload() {
+    if (wx.offKeyboardHeightChange) wx.offKeyboardHeightChange(this.onKeyboardHeight);
+  },
+
   onLoad() {
+    // 注册键盘高度监听（单一键盘高度状态源；注销见 onUnload）
+    if (wx.onKeyboardHeightChange) wx.onKeyboardHeightChange(this.onKeyboardHeight);
     if (!wx.cloud) {
       this.setData({ error: '当前基础库不支持云开发，请用 2.2.3+ 基础库' });
       return;

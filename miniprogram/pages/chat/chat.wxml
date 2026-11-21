@@ -1,4 +1,4 @@
-<view class="chat {{loading ? 'is-loading' : ''}}">
+<view class="chat {{loading ? 'is-loading' : ''}}" style="--kb:{{keyboardHeight}}px">
   <view class="chat__head">
     <text class="chat__title">AI 会话（内测）</text>
     <button class="chat__clear" size="mini" bindtap="onClear" wx:if="{{messages.length}}">清空</button>
@@ -38,7 +38,8 @@
       <textarea class="chat__input" value="{{draft}}" bindinput="onInput"
                 bindfocus="onFocus" bindblur="onBlur"
                 placeholder="尽管问，带图也行" maxlength="{{maxLen}}" disabled="{{loading}}"
-                adjust-position="{{true}}" cursor-spacing="16" auto-height="{{!expanded}}" />
+                adjust-position="{{true}}" cursor-spacing="40" confirm-type="send"
+                show-confirm-bar="{{false}}" auto-height="{{!expanded}}" />
 
       <!-- A1 单行：+/语音 由 CSS absolute 叠加于 textarea 行两端（占位文案由 textarea 承担） -->
       <view class="chat__a1-decor" wx:if="{{!expanded && !(focused || draft)}}">
