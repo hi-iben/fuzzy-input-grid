@@ -8,8 +8,9 @@
   --c-shadow-card: 0 8px 24px rgba(0,0,0,.28);
   --r-pill: 28px; --r-card: 20px; --h-tool: 48px; --h-row: 22px; --tap: 48px;
 
-  height: 100vh; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column;
+  min-height: 100vh; box-sizing: border-box; padding: 16px; display: flex; flex-direction: column;
   background: var(--c-bg); color: var(--c-ink);
+  position: relative;  /* B 档浮层定位基准；键盘弹起时随页面整体上移而避让 */
 }
 .chat__head { flex: none; display: flex; justify-content: space-between; align-items: center; padding-bottom: 12px; border-bottom: 1px solid var(--c-line); }
 .chat__title { font-size: 16px; font-weight: 600; color: var(--c-ink); }
@@ -25,11 +26,9 @@
 .chat__error { flex: none; margin-bottom: 8px; color: #FF453A; font-size: 12px; }
 
 /* ===== 三档容器 ===== */
-.chat__composer { flex: none; display: flex; flex-direction: column; }
+.chat__composer { flex: none; display: flex; flex-direction: column; margin-top: auto; }  /* 输入区置底，键盘弹起时避让不被覆盖 */
 
-/* A1 专属：快捷行 + 辅助文案 */
-.chat__quickrow { display: flex; gap: 5px; margin-bottom: 8px; overflow: hidden; }
-.chat__quick { font-size: 10px; color: var(--c-sub); background: var(--c-box); border-radius: 9px; padding: 3px 8px; white-space: nowrap; }
+/* 辅助文案（快捷胶囊行已删除：无效实现） */
 .chat__ai-note { font-size: 10px; color: var(--c-sub); text-align: center; margin-top: 6px; }
 
 /* 输入卡：三档共用底色，形态按档切换 */
@@ -38,55 +37,80 @@
 /* A1：细长全圆角胶囊；+/语音 absolute 叠加于 textarea 行两端，占位文案由 textarea 自身承担 */
 .chat__composer.is-A1 .chat__box { border-radius: var(--r-pill); padding: 8px 40px; }
 .chat__composer.is-A1 .chat__ai-note { visibility: visible; }
-.chat__composer.is-A1 .chat__quickrow { display: flex; }
 .chat__composer.is-A1 .chat__input { padding-left: 2px; }
 .chat__a1-decor { position: absolute; left: 10px; right: 10px; top: 50%; transform: translateY(-50%); display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-.chat__a1-plus { font-size: 16px; color: var(--c-ink); }
-.chat__a1-voice { font-size: 12px; color: var(--c-sub); }
+.chat__a1-plus { font-size: 24px; line-height: 24px; color: var(--c-ink); }
 
-/* A2：大圆角卡片（两行），逐行增量至 6 行 */
+/* A2：大圆角卡片，逐行增量至 6 行封顶（6×22=132），超出由 textarea 自身内部滚动 */
 .chat__composer.is-A2 .chat__box { border-radius: var(--r-card); padding: 9px 10px; }
-.chat__composer.is-A2 .chat__quickrow,
 .chat__composer.is-A2 .chat__ai-note { display: none; }
-.chat__composer.is-A2 .chat__scroll { max-height: calc(6 * var(--h-row)); }
+.chat__composer.is-A2 .chat__input { max-height: calc(6 * var(--h-row)); padding-right: 44px; }
 
-/* B：长文本全屏态（导航栏以下 top/bottom:16px），右下悬浮发送，滚动条拖拽闪现 */
+/* B：长文本全屏态。定位用 absolute（非 fixed）：
+   fixed 元素在键盘弹起时不随页面整体上移（adjust-position 只作用页面），
+   会与输入法上边界重叠；absolute 随页面移动，键盘态可正确避让。 */
+.chat__composer.is-B { position: absolute; left: 16px; right: 16px; top: 16px; bottom: 16px; }
 .chat__composer.is-B .chat__box {
-  position: fixed; left: 16px; right: 16px; top: 16px; bottom: 16px;
+  position: absolute; left: 0; right: 0; top: 0; bottom: 0;
   border-radius: var(--r-card); padding: 12px; border: 1px solid var(--c-line);
   box-shadow: var(--c-shadow-card); z-index: 10;
 }
-.chat__composer.is-B .chat__quickrow,
 .chat__composer.is-B .chat__ai-note { display: none; }
-.chat__composer.is-B .chat__scroll { height: 100%; }
-.chat__expand { position: absolute; right: 8px; top: 6px; font-size: 12px; color: var(--c-sub); z-index: 2; padding: 8px; min-width: var(--tap); min-height: var(--tap); text-align: center; }
-/* A2 展开入口避开文本：给文本区右侧留出空间 */
-.chat__composer.is-A2 .chat__scroll { padding-right: 40px; }
+.chat__composer.is-B .chat__input { height: 100%; max-height: none; padding-right: 44px; }
+
+/* 展开/收起：48px 透明热区 + 24px 图标居中（WCAG 2.5.5 AAA / Apple HIG 44pt）
+   图标为 CSS 几何 chevron（双箭头由两条边框线构成），不用 ⤢/⤡ 罕见字形——
+   多数设备字体无对应字形，fallback 后可见尺寸与形态失真。 */
+.chat__expand {
+  position: absolute; right: 0; top: 0; width: 48px; height: 48px; z-index: 3;
+  display: flex; align-items: center; justify-content: center;
+}
+.chat__expand-icon { position: relative; width: 24px; height: 24px; }
+.chat__expand-icon::before, .chat__expand-icon::after {
+  content: ''; position: absolute; width: 10px; height: 10px;
+  border-top: 2px solid var(--c-sub); border-right: 2px solid var(--c-sub);
+}
+/* 展开：斜向双箭头朝外（右上） */
+.chat__expand.is-expand .chat__expand-icon::before { top: 4px; left: 3px; transform: rotate(45deg); }
+.chat__expand.is-expand .chat__expand-icon::after { top: 10px; left: 3px; transform: rotate(225deg); }
+/* 收起：斜向双箭头朝内（右下） */
+.chat__expand.is-collapse .chat__expand-icon::before { top: 10px; left: 11px; transform: rotate(45deg); }
+.chat__expand.is-collapse .chat__expand-icon::after { top: 4px; left: 11px; transform: rotate(225deg); }
+.chat__expand--hover { opacity: 0.6; }
+
 /* 加载期纯视图反馈（复用既有 loading 字段，不改 js） */
 .chat.is-loading .chat__composer { opacity: 0.7; }
 .chat__float-send {
   position: absolute; right: 8px; bottom: 8px; width: 40px; height: 40px; border-radius: 50%;
-  background: var(--c-send-bg); color: var(--c-send-ink); display: flex; align-items: center; justify-content: center; z-index: 2;
+  background: var(--c-send-bg); color: var(--c-send-ink); display: flex; align-items: center; justify-content: center; z-index: 3;
 }
-.chat__scrollbar { position: absolute; right: 3px; top: 10px; bottom: 10px; width: 2.5px; border-radius: 2px; background: rgba(255,255,255,.28); z-index: 1; }
 
-/* 文本区与滚动：内容不限行，>6 行内部滚动 */
-.chat__scroll { width: 100%; }
-.chat__input { width: 100%; min-height: var(--h-row); font-size: 16px; line-height: var(--h-row); color: var(--c-ink); background: transparent; padding: 0; }
+/* 文本区：内容不限行；A2 逐行增量至 6 行封顶并自身滚动；B 占满 box */
+.chat__input { width: 100%; min-height: var(--h-row); font-size: 16px; line-height: var(--h-row); color: var(--c-ink); background: transparent; padding: 0; box-sizing: border-box; }
 
 /* 工具行（A2）：左 + / 右 语音 + 发送↑ */
 .chat__toolrow { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; min-height: var(--h-tool); }
 .chat__cluster { display: flex; align-items: center; gap: 8px; }
+/* 图标可见尺寸统一 24px；热区用伪元素扩展到 48px（视觉与命中区分离） */
 .chat__plus {
-  width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.1);
-  display: flex; align-items: center; justify-content: center; color: var(--c-ink); font-size: 14px;
-  min-width: var(--tap); min-height: var(--tap);  /* 命中区 ≥48 */
+  position: relative; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.1);
+  display: flex; align-items: center; justify-content: center; color: var(--c-ink); font-size: 16px; line-height: 24px;
 }
-.chat__voice { font-size: 12px; color: var(--c-sub); min-width: 32px; text-align: center; }
+.chat__plus::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: var(--tap); height: var(--tap); }
+/* 语音图标：CSS 几何麦克风（收音头圆角矩形 + U 形弧 + 底座），
+   可见尺寸 24px 与其他图标一致；不用 ◉ 罕见字形（设备字体多无此字形，fallback 变形）。 */
+.chat__voice { position: relative; width: 24px; height: 24px; color: var(--c-sub); flex: none; }
+.chat__voice::before {
+  content: ''; position: absolute; left: 9px; top: 3px; width: 6px; height: 11px;
+  border: 2px solid var(--c-sub); border-radius: 3px; box-sizing: border-box;
+}
+.chat__voice::after {
+  content: ''; position: absolute; left: 5px; top: 8px; width: 14px; height: 8px;
+  border: 2px solid var(--c-sub); border-top: none; border-radius: 0 0 9px 9px; box-sizing: border-box;
+}
 .chat__send {
-  width: 24px; height: 24px; border-radius: 50%; background: var(--c-send-bg); color: var(--c-send-ink);
-  display: flex; align-items: center; justify-content: center; font-size: 14px;
-  position: relative;
+  position: relative; width: 24px; height: 24px; border-radius: 50%; background: var(--c-send-bg); color: var(--c-send-ink);
+  display: flex; align-items: center; justify-content: center; font-size: 14px; line-height: 24px;
 }
 .chat__send::after { content: ''; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: var(--tap); height: var(--tap); }
 .chat__send.is-hidden, .chat__float-send.is-hidden { display: none; }

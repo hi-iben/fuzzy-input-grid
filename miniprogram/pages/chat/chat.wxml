@@ -19,46 +19,44 @@
   <!-- 三档容器（方案A）：A1失焦空态 / A2聚焦态 / B长文本全屏态；纯 class 派生，不改业务逻辑 -->
   <view class="chat__composer {{expanded ? 'is-B' : ((focused || draft) ? 'is-A2' : 'is-A1')}}">
 
-    <!-- A1 专属：快捷胶囊行 + 辅助文案（A2/B 隐藏） -->
-    <view class="chat__quickrow">
-      <text class="chat__quick">▤ 新建项目</text>
-      <text class="chat__quick">◈ 3D</text>
-      <text class="chat__quick">▥ PPT</text>
-    </view>
-
     <!-- 输入卡：A1/A2 胶囊两行，B 全屏 -->
     <view class="chat__box">
-      <!-- 展开入口：A2 右上 ⤢；B 同位置复用为收起（纯视图，绑定既有 onToggleExpand） -->
-      <view class="chat__expand" wx:if="{{!expanded && (focused || draft) || expanded}}"
-            bindtap="onToggleExpand" aria-label="{{expanded ? '收起' : '展开'}}">⤢</view>
-
-      <!-- 文本区：auto-height 逐行增量；enhanced + drag 事件使滚动条仅在真实拖拽时显示 -->
-      <scroll-view scroll-y enhanced="{{true}}" class="chat__scroll"
-                   binddragstart="onScrollStart" binddragend="onScrollEnd">
-        <textarea class="chat__input" value="{{draft}}" bindinput="onInput"
-                  bindfocus="onFocus" bindblur="onBlur"
-                  placeholder="尽管问，带图也行" maxlength="{{maxLen}}" disabled="{{loading}}"
-                  auto-height />
-      </scroll-view>
-      <view class="chat__scrollbar" wx:if="{{expanded && scrolling}}"></view>
-
-      <!-- A1 单行：+/占位/语音 由 CSS absolute 叠加于 textarea 行两端（删除复制行 a1row） -->
-      <view class="chat__a1-decor" wx:if="{{!expanded && !(focused || draft)}}">
-        <text class="chat__a1-plus">+</text>
-        <text class="chat__a1-voice">·))</text>
+      <!-- 展开入口：A2 右上展开；B 同位置复用为收起（48px 热区 + 24px 图标居中）
+           图标用 CSS 几何绘制（chevron 双箭头），不用 ⤢/⤡ 等罕见字形——
+           后者在多数设备字体无对应字形，fallback 后可见尺寸与形态失真。 -->
+      <view class="chat__expand {{expanded ? 'is-collapse' : 'is-expand'}}"
+            wx:if="{{!expanded && (focused || draft) || expanded}}"
+            bindtap="onToggleExpand" hover-class="chat__expand--hover"
+            aria-label="{{expanded ? '收起' : '展开'}}" role="button">
+        <view class="chat__expand-icon"></view>
       </view>
 
-      <!-- A2 底部工具行（左 + / 右 语音 + 发送↑） -->
-      <view class="chat__toolrow" wx:if="{{focused || draft}}">
+      <!-- 文本区：直接置于 box 内（不嵌 scroll-view）
+           理由：textarea 为原生组件，嵌在 scroll-view 内时 adjust-position 不生效（键盘遮挡），
+           且原生层级高于普通 view 会遮挡展开按钮（点击无响应）。A2 由 CSS max-height 逐行增量封顶、
+           超出由 textarea 自身内部滚动；B 档关闭 auto-height 并占满 box。 -->
+      <textarea class="chat__input" value="{{draft}}" bindinput="onInput"
+                bindfocus="onFocus" bindblur="onBlur"
+                placeholder="尽管问，带图也行" maxlength="{{maxLen}}" disabled="{{loading}}"
+                adjust-position="{{true}}" cursor-spacing="16" auto-height="{{!expanded}}" />
+
+      <!-- A1 单行：+/语音 由 CSS absolute 叠加于 textarea 行两端（占位文案由 textarea 承担） -->
+      <view class="chat__a1-decor" wx:if="{{!expanded && !(focused || draft)}}">
+        <text class="chat__a1-plus">+</text>
+        <view class="chat__voice chat__voice--a1"></view>
+      </view>
+
+      <!-- A2 底部工具行（左 + / 右 语音 + 发送↑）；B 档不显示（避免与右下悬浮发送重复） -->
+      <view class="chat__toolrow" wx:if="{{!expanded && (focused || draft)}}">
         <view class="chat__plus">+</view>
         <view class="chat__cluster">
-          <text class="chat__voice">·))</text>
-          <view class="chat__send {{draft ? '' : 'is-hidden'}}" bindtap="onSubmit" aria-label="发送">↑</view>
+          <view class="chat__voice" aria-label="语音输入" role="button"></view>
+          <view class="chat__send {{draft ? '' : 'is-hidden'}}" bindtap="onSubmit" aria-label="发送" role="button">↑</view>
         </view>
       </view>
 
       <!-- B 档：右下悬浮发送键（有文本才显示） -->
-      <view class="chat__float-send {{draft ? '' : 'is-hidden'}}" wx:if="{{expanded}}" bindtap="onSubmit" aria-label="发送">↑</view>
+      <view class="chat__float-send {{draft ? '' : 'is-hidden'}}" wx:if="{{expanded}}" bindtap="onSubmit" aria-label="发送" role="button">↑</view>
     </view>
 
     <view class="chat__ai-note">内容由 AI 生成</view>
