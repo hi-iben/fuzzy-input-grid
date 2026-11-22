@@ -28,6 +28,20 @@ page {
   --sp-3: 12px;
   --sp-4: 16px;
   --sp-6: 24px;
+  --sp-8: 32px;
+
+  /* v2.0.0 视觉层次扩展（全部视图统一） */
+  --c-primary-soft: #E8F0F9;      /* 主色浅底：导航高亮/主题标签 */
+  --c-primary-soft-dark: #23394F; /* 暗色对应 */
+  --c-shadow: rgba(24, 95, 165, 0.12);
+  --c-shadow-dark: rgba(0, 0, 0, 0.4);
+  --c-nav-lv1: #B7C9DB;           /* 同组邻近灰度 */
+  --c-nav-lv1-dark: #4A5462;
+  --c-nav-lv2: #E2E6EB;           /* 跨组低灰度 */
+  --c-nav-lv2-dark: #2C3038;
+
+  --r-pill: 999px;                /* 胶囊标签 */
+  --fs-axis: 11px;                /* 纵横轴依据小字 */
 
   --tap-min: 44px;
 }
@@ -43,5 +57,9 @@ page {
     --c-border: #3A3F4A;
     --c-error: #F2B8B5;
     --c-success: #7BD0BC;
+    --c-primary-soft: #23394F;
+    --c-shadow: #000000;
+    --c-nav-lv1: #4A5462;
+    --c-nav-lv2: #2C3038;
   }
 }

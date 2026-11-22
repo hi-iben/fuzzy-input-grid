@@ -256,7 +256,7 @@ tags: [CloudBase, 微信小程序, 自动化测试, 上传, 部署, Agent执行,
 | `prod-yourproject-d.md` | JWT（aud＝envId，is_system_admin） | 业务网关 HTTP Bearer（T3/T4 已用，鉴权通过） |
 | `prod-yourproject.md` | CloudBase 环境 API Key（`AAQ9` 前缀） | 管控面 API Key，实测被 `DescribeEnvInfo` 拒绝，非模型 key |
 | `pkm_…`（32 字符） | 前缀 `pkm_` 的密钥，归属平台未确认 | **非 CloudBase 三件套之一**；网络检索无定论，不作模型 key 假定 |
-| `wechatide-skill/`（本地副本 40 文件，SKILL.md v0.3.51） | 微信开发者工具工作流技能包 | 工具链参考；与已加载的 CodeBuddy `wechatide` 技能同源，可用于编译/预览/自动化/云开发 |
+| `wechatide-skill`（外部技能包；仓内本地副本 25 文件 v0.3.11 已于 2026-11-20 移除，备份在工具临时目录） | 微信开发者工具工作流技能包 | 工具链参考；与已加载的 CodeBuddy `wechatide` 技能同源，可用于编译/预览/自动化/云开发 |
 
 **关键结论**：以上四项凭据**均非「大模型 API key」**。模型调用所需 `FIG_API_KEY`／`FIG_API_ENDPOINT` 全仓、全环境均未注入——这是 AI 会话页「真实调用」的唯一硬阻塞，且按 §9.2.1 属「ben 人工注入」动作，不由 Agent 猜测。
 

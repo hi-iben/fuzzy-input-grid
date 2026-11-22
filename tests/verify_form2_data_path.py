@@ -63,7 +63,7 @@ T('D5', function () {
   const r = cf.main({raw_input:'云函数同契约验证输入', primaryCount:3});
   if (r.code !== 0 || !r.payload) return false;
   const rows = norm.normalize(r.payload);
-  return rows.length === 3 && rows.every(function (r2) { return r2.slots.length === 3; });
+  return [2,3,4].indexOf(r.payload.grid.primary_count) >= 0 && rows.length === r.payload.grid.primary_count && rows.every(function (r2) { return r2.slots.length === 3; });
 });
 
 // D6 云函数错误语义：非法输入返回非零 code + 类型化 error
@@ -95,27 +95,21 @@ T('D9', function () {
   }
 });
 
-// D10 9 卡链路：generated 产出过 normalize 得 3x3
+// D10 机制定档链路：generated 产出过 normalize 得 N×3（N∈{2,3,4}由机制定）
 T('D10', function () {
-  const p = gen.generate({raw_input:'九卡链路验证'});
-  return norm.normalize(p).length === 3;
+  const p = gen.generate({raw_input:'机制定档链路验证'});
+  return [2,3,4].indexOf(p.grid.primary_count) >= 0 && norm.normalize(p).length === p.grid.primary_count;
 });
 
-// D12 C2 契约不变量：传 6（PC 档位）必须在 M7 与 M3 双端拒绝
+// D12 机制定档：M7 忽略手动 primaryCount（档位由 engine 定）；M3 仍拒非法契约 primary_count=6
 T('D12', function () {
-  let genRejected = false, normRejected = false;
-  try { gen.generate({raw_input:'x', primaryCount:6}); }
-  catch (e) { genRejected = true; }
+  const auto = gen.generate({raw_input:'x', primaryCount:6});
+  const ignored = auto.grid.primary_count !== 6;   // 手动档位被忽略
+  let normRejected = false;
   try {
-    norm.normalize({
-      schema_version:'gfig-ui/2.0',
-      grid:{primary_count:6, slots:['left_alt','primary','right_alt']},
-      cells:[]
-    });
+    norm.normalize({schema_version:'gfig-ui/2.0', grid:{primary_count:6, slots:['left_alt','primary','right_alt']}, cells:[]});
   } catch (e) { normRejected = true; }
-  if (!genRejected) throw new Error('M7 must reject primaryCount=6');
-  if (!normRejected) throw new Error('M3 must reject primary_count=6');
-  return true;
+  return ignored && normRejected;
 });
 
 Promise.all([p1, p2, p3, p4]).then(function () {
@@ -136,13 +130,13 @@ function ok(v){ return v === undefined ? true : v; }
 ds.load({mode:'sample'}).then(function(p){
   out.D1 = ok(function(){
     const rows = norm.normalize(p);
-    return rows.length === 3 && p.schema_version === 'gfig-ui/2.0';
+    return [2,3,4].indexOf(p.grid.primary_count) >= 0 && rows.length === p.grid.primary_count && p.schema_version === 'gfig-ui/2.0';
   }());
   return ds.load({mode:'generated', raw_input:'帮我整理周报流程', primaryCount:3});
 }).then(function(p){
   out.D2 = ok(function(){
     const rows = norm.normalize(p);
-    return rows.length === 3 && p.raw_input === '帮我整理周报流程';
+    return rows.length === p.grid.primary_count && p.raw_input === '帮我整理周报流程';
   }());
   process.stdout.write(JSON.stringify(out));
 }).catch(function(e){

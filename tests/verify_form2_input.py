@@ -64,8 +64,8 @@ PROBE = r'''
   // I1 初始态：输入态、计数 0、按钮禁用、档位静态标签
   attempt('I1', function () {
     return P_IN.data.phase === 'input' && P_IN.data.charCount === 0 &&
-           P_IN.data.submitDisabled === true &&
-           P_IN.data.tierLabel === '9 卡（3 主×3 位）';
+           P_IN.data.submitDisabled === true && P_IN.data.maxLen === 10000 &&
+           !('tierLabel' in P_IN.data);
   });
 
   // I2 空输入拒提交：空串不产生 payload
@@ -85,22 +85,25 @@ PROBE = r'''
   // I4 结果页消费 emit → navCells 项数＝cells.length（9），当前高亮
   attempt('I4', function () {
     P_IDX.onLoad({});
-    return P_IDX.data.navCells.length === 9 &&
+    return P_IDX.data.navCells.length === 3 &&
            P_IDX.data.navCells.filter(function (n) { return n.active; }).length === 1;
   });
 
   // I5 导航点选：写回双游标、高亮随之变化
   attempt('I5', function () {
-    const nav = P_IDX.data.navCells[5];
+    const nav = P_IDX.data.navCells[2];
     P_IDX.onNavTap({ currentTarget: { dataset: {
       primary: String(nav.primaryIndex), slot: String(nav.slotIndex) } } });
     return P_IDX.data.primaryIndex === nav.primaryIndex &&
            P_IDX.data.slotIndex === nav.slotIndex &&
-           P_IDX.data.navCells[5].active === true;
+           P_IDX.data.navCells[2].active === true;
   });
 
-  // I6 无本地跳转 API 调用（事件通道，REQ-07 零调用）
-  attempt('I6', function () { return netCalls.length === 0; });
+  // I6 v2.0.0（REQ-14）：input 生成成功后恰一次 redirectTo 到结果页；
+  // 除该自动跳转外无其他 wx 跳转/网络调用（结果页仍零跳转，REQ-07 只约束 index 层）。
+  attempt('I6', function () {
+    return netCalls.length === 1 && netCalls[0] === 'redirectTo';
+  });
 
   setTimeout(function () { process.stdout.write(JSON.stringify(out)); }, 60);
 })();
@@ -112,7 +115,7 @@ NAMES = {
     "I3": "四态流转：输入→loading→result，事件通道有 payload",
     "I4": "结果页消费：navCells 项数=9、当前项高亮唯一",
     "I5": "导航点选：写回双游标、高亮随动",
-    "I6": "零本地跳转 API：事件通道不触发 wx 跳转",
+    "I6": "自动跳转：input 生成后恰一次 redirectTo（REQ-14），结果页零跳转",
 }
 
 

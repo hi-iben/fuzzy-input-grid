@@ -12,6 +12,7 @@ Thumbs.db
 # 过程性资产
 wip/
 drafts/
+.dumate/
 # 云函数云端下载对比临时目录（工作包步骤 2/4/6 使用，含 node_modules，MUST NOT 入仓）
 .tmp/
 # 已归档资产内的运行时产物（pc-grid/1.0 切片夹具现位于 _archive/20261110-pc-grid-v070/）

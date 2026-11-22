@@ -2,10 +2,12 @@
   "pages": ["pages/input/input", "pages/index/index", "pages/chat/chat"],
   "window": {
     "navigationBarTitleText": "九宫格",
-    "navigationBarBackgroundColor": "#ffffff",
-    "navigationBarTextStyle": "black",
-    "backgroundColor": "#ffffff"
+    "navigationBarBackgroundColor": "@navBgColor",
+    "navigationBarTextStyle": "@navTxtStyle",
+    "backgroundColor": "@pageBgColor"
   },
+  "darkmode": true,
+  "themeLocation": "theme.json",
   "renderer": "webview",
   "style": "v2",
   "sitemapLocation": "sitemap.json"

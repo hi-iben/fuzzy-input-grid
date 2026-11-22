@@ -1,16 +1,53 @@
 @import "../../tokens.wxss";
 
-.ui-root { height: 100vh; background: var(--c-surface); }
-.ui-gesture { height: calc(100% - 60px); }
+/* 结果页视觉（v2.0.0 全面补齐） */
+.ui-root { height: 100vh; background: var(--c-surface); display: flex; flex-direction: column; }
+.ui-gesture { flex: 1; min-height: 0; }
 .ui-gesture swiper { height: 100%; }
-.ui-card { height: 100%; display: flex; flex-direction: column; box-sizing: border-box; padding: var(--sp-4); }
-.ui-card__head { flex: none; display: flex; justify-content: space-between; font-size: var(--fs-label); color: var(--c-text-sub); }
-.ui-card__foot { flex: none; }
-.ui-card__body { flex: 1; min-height: 0; }
-.ui-card__text { display: block; font-size: var(--fs-body); color: var(--c-text); word-break: break-all; }
-.ui-card__foot button { color: var(--c-surface); background: var(--c-primary); border-radius: var(--r-btn); min-height: var(--tap-min); }
 
-/* 九格缩略导航条（可点选位置指示，spec §四 4.1） */
-.ui-nav { flex: none; height: 60px; display: flex; align-items: center; justify-content: space-around; }
-.ui-nav__item { flex: 1; margin: var(--sp-1); padding: var(--sp-2) 0; text-align: center; font-size: var(--fs-hint); color: var(--c-text-sub); border-radius: var(--r-chip); min-height: var(--tap-min); }
-.ui-nav__item--active { color: var(--c-primary); background: var(--c-card); }
+.ui-card {
+  height: 100%; display: flex; flex-direction: column; box-sizing: border-box;
+  margin: var(--sp-3); padding: var(--sp-4);
+  background: var(--c-card); border: 1px solid var(--c-border);
+  border-radius: var(--r-card); box-shadow: 0 4px 16px var(--c-shadow);
+}
+
+/* 卡片标签栏：主题固定左置（胶囊），右侧纵横轴依据小字 */
+.ui-card__head {
+  flex: none; display: flex; align-items: center; justify-content: space-between;
+  gap: var(--sp-2); padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--c-border); margin-bottom: var(--sp-3);
+}
+.ui-card__theme {
+  flex: none; max-width: 60%; overflow: hidden; white-space: nowrap;
+  font-size: var(--fs-body); font-weight: 600; color: var(--c-primary);
+  background: var(--c-primary-soft); border-radius: var(--r-pill);
+  padding: var(--sp-1) var(--sp-3);
+}
+.ui-card__axis { flex: 1; text-align: right; font-size: var(--fs-axis); color: var(--c-text-sub); }
+
+.ui-card__body { flex: 1; min-height: 0; }
+.ui-card__text { display: block; font-size: var(--fs-body); line-height: 1.6; color: var(--c-text); word-break: break-all; }
+
+.ui-card__foot { flex: none; padding-top: var(--sp-3); }
+.ui-card__foot button {
+  width: 100%; color: var(--c-surface); background: var(--c-primary);
+  border-radius: var(--r-btn); min-height: var(--tap-min);
+  font-size: var(--fs-body); font-weight: 600; line-height: var(--tap-min);
+  box-shadow: 0 2px 8px var(--c-shadow);
+}
+.ui-card__foot button::after { border: none; }
+
+/* 分层联动导航条（无文字，level 0/1/2 灰度） */
+.ui-nav {
+  flex: none; height: 64px; display: flex; align-items: center; justify-content: space-around;
+  padding: 0 var(--sp-2); background: var(--c-surface); border-top: 1px solid var(--c-border);
+}
+.ui-nav__item {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  min-height: var(--tap-min); margin: 0 var(--sp-1);
+}
+.ui-nav__dot { width: 12px; height: 12px; border-radius: 50%; transition: all 180ms ease; }
+.ui-nav__item--lv0 .ui-nav__dot { width: 20px; height: 20px; background: var(--c-primary); box-shadow: 0 0 0 4px var(--c-primary-soft); }
+.ui-nav__item--lv1 .ui-nav__dot { background: var(--c-nav-lv1); }
+.ui-nav__item--lv2 .ui-nav__dot { width: 8px; height: 8px; background: var(--c-nav-lv2); }

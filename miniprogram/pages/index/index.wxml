@@ -10,12 +10,16 @@
                 bindchange="onSlotChange">
           <swiper-item wx:for="{{item.slots}}" wx:key="id" wx:for-item="cell">
             <view class="ui-card">
+              <!-- 卡片标签栏（v3）：主题固定左置；右侧主备内容+纵横轴依据；关键信息不进复制区 -->
               <view class="ui-card__head">
-                <text>{{cell.label}} · 完整原文</text>
-                <text>P{{primaryIndex + 1}} ／ {{slotIndex === 0 ? '备选左' : (slotIndex === 1 ? '主结果' : '备选右')}}</text>
+                <text class="ui-card__theme">{{cell.view_theme || cell.label}}</text>
+                <text class="ui-card__axis">{{cell.view_axis || cell.label}}</text>
               </view>
-              <scroll-view scroll-y class="ui-card__body">
-                <text user-select class="ui-card__text">{{cell.full_input}}</text>
+              <!-- 可复制内容：纯净最终处理结果，可编辑；不带流程标签/主题 -->
+              <scroll-view scroll-y class="ui-card__body" catchtouchmove="noop">
+                <textarea class="ui-card__text" value="{{cell.full_input}}"
+                          data-pi="{{primaryIndex}}" data-si="{{slotIndex}}"
+                          bindinput="onContentEdit" auto-height />
               </scroll-view>
               <view class="ui-card__foot" catchtouchmove="noop">
                 <button bindtap="onCopy">复制当前内容</button>
@@ -27,11 +31,11 @@
     </swiper>
   </view>
 
-  <!-- 九格缩略导航条：可点选的位置指示，项数＝cells.length（spec §四 4.1） -->
+  <!-- 分层联动导航条：同层3条、无文字、level 0亮/1灰 -->
   <view class="ui-nav" wx:if="{{navCells.length > 0}}">
     <view wx:for="{{navCells}}" wx:key="id" wx:for-item="nav"
-          class="ui-nav__item {{nav.active ? 'ui-nav__item--active' : ''}}"
+          class="ui-nav__item ui-nav__item--lv{{nav.level}}"
           data-primary="{{nav.primaryIndex}}" data-slot="{{nav.slotIndex}}"
-          bindtap="onNavTap">{{nav.label}}</view>
+          bindtap="onNavTap"><view class="ui-nav__dot"></view></view>
   </view>
 </view>

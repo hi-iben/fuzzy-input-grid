@@ -27,7 +27,8 @@
 import copy
 
 SCHEMA = 'gfig-ui/2.0'
-PRIMARY_COUNT = 3
+PRIMARY_COUNT_MIN = 2   # v2.0.0 9±3 弹性：2/3/4 主 → 6/9/12 卡
+PRIMARY_COUNT_MAX = 4
 SLOTS = ['left_alt', 'primary', 'right_alt']
 SLOT_NAMES = {'primary': '主结果', 'left_alt': '备选左', 'right_alt': '备选右'}
 
@@ -46,7 +47,8 @@ def _i1(payload):
 def _i2(payload):
     g = payload.get('grid') or {}
     v = g.get('primary_count')
-    return v == PRIMARY_COUNT, 'primary_count=%r' % v
+    ok = isinstance(v, int) and PRIMARY_COUNT_MIN <= v <= PRIMARY_COUNT_MAX
+    return ok, 'primary_count=%r (expect 2..4)' % v
 
 
 def _i3(payload):
@@ -56,9 +58,11 @@ def _i3(payload):
 
 
 def _i4(payload):
+    g = payload.get('grid') or {}
+    pc = g.get('primary_count') if isinstance(g.get('primary_count'), int) else 0
     cells = payload.get('cells')
     n = len(cells) if isinstance(cells, list) else -1
-    return n == PRIMARY_COUNT * 3, 'cells.length=%d (expect 9)' % n
+    return n == pc * 3, 'cells.length=%d (expect primary_count*3=%d)' % (n, pc * 3)
 
 
 def _i5(payload):
@@ -97,7 +101,7 @@ def _i7(payload):
     for i, c in enumerate(cells):
         pid, slot, si, ip = (c.get('primary_index'), c.get('slot'),
                              c.get('slot_index'), c.get('is_primary'))
-        if not isinstance(pid, int) or not (0 <= pid < PRIMARY_COUNT):
+        if not isinstance(pid, int) or not (0 <= pid < PRIMARY_COUNT_MAX):
             bad.append('cell[%d].primary_index=%r out of range' % (i, pid))
         if slot not in slots:
             bad.append('cell[%d].slot=%r not in grid.slots' % (i, slot))
@@ -115,15 +119,17 @@ def _i8(payload):
         if c.get('is_primary') is True:
             pid = c.get('primary_index')
             counts[pid] = counts.get(pid, 0) + 1
+    g = payload.get('grid') or {}
+    pc = g.get('primary_count') if isinstance(g.get('primary_count'), int) else 3
     bad = []
-    for p in range(PRIMARY_COUNT):
+    for p in range(pc):
         if counts.get(p, 0) != 1:
             bad.append('P%d has %d primaries (expect 1)' % (p + 1, counts.get(p, 0)))
     n_primary = sum(1 for c in cells if c.get('is_primary') is True)
     n_alt = len(cells) - n_primary
-    if (n_primary, n_alt) != (3, 6):
-        bad.append('primary/alt=%d/%d (expect 3/6)' % (n_primary, n_alt))
-    return (not bad), ('; '.join(bad[:3]) if bad else 'each primary has 1 primary + 2 alts; total 3/6')
+    if (n_primary, n_alt) != (pc, pc * 2):
+        bad.append('primary/alt=%d/%d (expect %d/%d)' % (n_primary, n_alt, pc, pc * 2))
+    return (not bad), ('; '.join(bad[:3]) if bad else 'each primary has 1 primary + 2 alts; total %d/%d' % (pc, pc * 2))
 
 
 def _i9(payload):
@@ -150,7 +156,7 @@ INTENTS = [
     ('I5', '§2.3① full_input 非空 + §2.1 content_kind', _i5),
     ('I6', '§2.1 cells[].id 唯一且 P{p}-{slot}', _i6),
     ('I7', '§2.1 primary_index/slot_index/is_primary 一致', _i7),
-    ('I8', '§2.3⑤ 每主 1 主位 + 2 备位（3主6备）', _i8),
+    ('I8', '§2.3⑤ 每主 1 主位 + 2 备位（N主2N备，N=2/3/4）', _i8),
     ('I9', '§2.1 与 PC 端切断（MUST NOT 混用字段）', _i9),
 ]
 
@@ -175,7 +181,7 @@ def format_achievements(achievements):
 def _compliant_fixture():
     """从规格 §2.2 样例格式推演的 9 卡合规 fixture（不读 SUT）。"""
     cells = []
-    for p in range(PRIMARY_COUNT):
+    for p in range(3):  # 合规 fixture 用默认 9 卡（3 主）
         for si, slot in enumerate(SLOTS):
             cells.append({
                 'id': 'P%d-%s' % (p + 1, slot),
@@ -191,7 +197,7 @@ def _compliant_fixture():
         'schema_version': SCHEMA,
         'raw_input': 'spec-oracle-probe',
         'generated_at': '2026-11-20T00:00:00+08:00',
-        'grid': {'primary_count': PRIMARY_COUNT, 'slots': list(SLOTS)},
+        'grid': {'primary_count': 3, 'slots': list(SLOTS)},
         'cells': cells,
     }
 
@@ -199,14 +205,13 @@ def _compliant_fixture():
 def self_test():
     """测试实例自证：合规 fixture 必全绿 + 6 类违规负例必红。"""
     good = _compliant_fixture()
-    _, ok = judge(good)
+    ach, ok = judge(good)
     if not ok:
-        _, ach = judge(good)
         return False, 'compliant fixture not all-green: ' + format_achievements(ach)
 
     negatives = [
         ('I1', lambda p: p.__setitem__('schema_version', 'pc-ui/2.0')),
-        ('I2', lambda p: p['grid'].__setitem__('primary_count', 4)),
+        ('I2', lambda p: p['grid'].__setitem__('primary_count', 5)),  # 超 {2,3,4} 域
         ('I4', lambda p: p.__setitem__('cells', p['cells'][:-1])),
         ('I5', lambda p: p['cells'][0].__setitem__('full_input', '')),
         ('I6', lambda p: p['cells'][1].__setitem__('id', p['cells'][0]['id'])),

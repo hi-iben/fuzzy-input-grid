@@ -39,6 +39,8 @@ ALLOWED_MODULE_EDGES = {
     ('M1', 'FLOW'), ('M5', 'M6'), ('M5', 'ERR'), ('M5', 'SAMPLE'),
     ('M6', 'M7'), ('M6', 'ERR'),
     ('M7', 'ERR'), ('M7', 'API'),
+    # v3 机制引擎（2026-11-20）：M7 调 engine 完整跑 Step0-3，projector 投影 9±3 卡
+    ('M7', 'ENGINE.JS'), ('M7', 'PROJECTOR.JS'),
     ('API', 'ERR'),
     ('CLOUD', 'VENDOR'),
     ('INPUT', 'M5'), ('INPUT', 'ERR'), ('INPUT', 'FLOW'),

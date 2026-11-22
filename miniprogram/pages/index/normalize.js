@@ -5,7 +5,8 @@ function normalize(payload) {
     throw new Error('SCHEMA_VERSION_MISMATCH');
   }
   const grid = payload.grid;
-  if (!grid || !Number.isInteger(grid.primary_count) || grid.primary_count !== 3) {
+  if (!grid || !Number.isInteger(grid.primary_count) ||
+      grid.primary_count < 2 || grid.primary_count > 4) {
     throw new Error('BAD_PRIMARY_COUNT');
   }
   if (!Array.isArray(grid.slots) || grid.slots.length !== 3 ||

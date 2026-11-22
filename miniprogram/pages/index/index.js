@@ -7,15 +7,24 @@ const flow = require('./flow.js');
 
 const PRIMARY_SLOT = gesture.PRIMARY_SLOT;
 
-/** 扁平导航项：cells.length 项，当前高亮，点击写回双游标（不持第二份状态）。 */
+/**
+ * 分层联动导航（v3 / 用户规范）：
+ * - 只输出【当前 primary 组的 3 条】（不是 cells.length 条）；切到 A2/B2/C2 时复用同一组 3 条；
+ * - 不带文字：只有圆点 + level（当前=0 亮，两端=1 灰）；
+ * - 左右切换同步：level 由 slotIndex 唯一决定，跨组复用同 3 条结构。
+ */
 function buildNav(cells, primaryIndex, slotIndex) {
-  return cells.map(function (c) {
+  const group = cells.filter(function (c) { return c.primary_index === primaryIndex; });
+  // 按 slot_index 排序，保证恒为「左/主/右」三条
+  group.sort(function (a, b) { return a.slot_index - b.slot_index; });
+  return group.map(function (c) {
+    const level = (c.slot_index === slotIndex) ? 0 : 1;
     return {
-      id: c.id,
-      label: c.label,
+      id: c.primary_index + '-' + c.slot_index,   // 逻辑位置 id（跨组复用结构）
       primaryIndex: c.primary_index,
       slotIndex: c.slot_index,
-      active: (c.primary_index === primaryIndex && c.slot_index === slotIndex)
+      level: level,
+      active: (level === 0)
     };
   });
 }
@@ -108,6 +117,20 @@ Page({
 
   onPrimaryChange(e) { if (e.detail.source === 'touch') return; },
   onSlotChange(e) { if (e.detail.source === 'touch') return; },
+
+  onContentEdit(e) {
+    const ds = e.currentTarget.dataset;
+    const pi = Number(ds.pi), si = Number(ds.si);
+    const v = (e.detail && e.detail.value) || '';
+    if (!Number.isInteger(pi) || !Number.isInteger(si)) return;
+    const primaries = this.data.primaries.map(function (row, i) {
+      if (i !== pi) return row;
+      return Object.assign({}, row, { slots: row.slots.map(function (c, j) {
+        return j === si ? Object.assign({}, c, { full_input: v }) : c;
+      }) });
+    });
+    this.setData({ primaries: primaries });  // 编辑写回当前卡（复制即取编辑后内容）
+  },
 
   onCopy() {
     const cell = this.currentCell();

@@ -37,7 +37,7 @@ PROBE = r'''
     if (r.code !== 0) return false;
     cloudPayload = r.payload;
     const rows = normalize.normalize(cloudPayload);
-    return rows.length === 3 && rows.every(function (x) { return x.slots.length === 3; });
+    return [2,3,4].indexOf(cloudPayload.grid.primary_count) >= 0 && rows.length === cloudPayload.grid.primary_count && rows.every(function (x) { return x.slots.length === 3; });
   });
 
   // 本地/云端同契约逐字段比对（键集一致，值形态一致）

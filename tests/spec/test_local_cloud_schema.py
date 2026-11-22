@@ -27,11 +27,12 @@ def _conforms(payload):
     if payload.get('schema_version') != 'gfig-ui/2.0':
         return False, 'schema_version != gfig-ui/2.0'
     grid = payload.get('grid') or {}
-    if grid.get('primary_count') != 3:
-        return False, 'primary_count != 3'
+    pc = grid.get('primary_count')
+    if not isinstance(pc, int) or not (2 <= pc <= 4):
+        return False, 'primary_count not in {2,3,4}: %r' % pc
     cells = payload.get('cells')
-    if not isinstance(cells, list) or len(cells) != 9:
-        return False, 'cells length != 9'
+    if not isinstance(cells, list) or len(cells) != pc * 3:
+        return False, 'cells length != primary_count*3 (%d)' % (pc * 3)
     for c in cells:
         if not isinstance(c, dict):
             return False, 'cell not object'

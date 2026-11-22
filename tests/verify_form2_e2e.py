@@ -65,7 +65,7 @@ PROBE = r'''
   const pSample = makePage();
   const pGenerated = makePage();
   await pSample.loadPayload({ mode: 'sample' });
-  await pGenerated.loadPayload({ mode: 'generated', raw_input: 'E2E 全链路验证输入', primaryCount: 3 });
+  await pGenerated.loadPayload({ mode: 'generated', raw_input: 'E2E 全链路验证输入' });
 
   attempt('E1', function () {
     return pSample.data.primaries.length === 3 &&
@@ -73,9 +73,8 @@ PROBE = r'''
            pSample.data.primaryCount === 3 && pSample.data.loadError === null;
   });
   attempt('E2', function () {
-    return pGenerated.data.primaries.length === 3 &&
+    return [2,3,4].indexOf(pGenerated.data.primaryCount) >= 0 && pGenerated.data.primaries.length === pGenerated.data.primaryCount &&
            pGenerated.data.primaries.every(function (r) { return r.slots.length === 3; }) &&
-           pGenerated.data.primaryCount === 3 &&
            pGenerated.data.loadError === null && pGenerated.data.loading === false;
   });
 
@@ -95,8 +94,8 @@ PROBE = r'''
   attempt('E4', function () {
     const wxml = fs.readFileSync('./miniprogram/pages/index/index.wxml', 'utf8');
     const wxss = fs.readFileSync('./miniprogram/pages/index/index.wxss', 'utf8');
-    return wxml.indexOf('\u5b8c\u6574\u539f\u6587') >= 0 &&
-           wxml.indexOf('scroll-y') >= 0 && wxml.indexOf('user-select') >= 0 &&
+    return wxml.indexOf('view_axis') >= 0 &&
+           wxml.indexOf('scroll-y') >= 0 && wxml.indexOf('textarea') >= 0 &&
            !/line-clamp|text-overflow|ellipsis|-webkit-line-clamp/.test(wxss);
   });
 
