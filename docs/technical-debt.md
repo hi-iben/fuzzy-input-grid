@@ -6,16 +6,16 @@ asset_class: doc
 domain: asset-governance
 status: active
 level: v1.0
-version: 1.0.3
+version: 1.0.4
 language: zh-CN
 owner: ben
-updated_at: 2026-11-12
+updated_at: 2026-11-23
 tags: [技术债务, 审计置信度, 渲染过程可复现, 契约升级, 取证快照, plan边界净化]
 ---
 
 # 技术债务台账
 
-> **结论前置**：本文是**项目侧**技术债务的唯一登记处，作用域为 B 窗口《A 窗交互输出示例》复盘审计收口（2026-11-11）产生的遗留项，并承接形态② plan 边界净化回迁的未完成项。现登记 **3 项（TD-01 / TD-02 / TD-03）**，均为**登记态 OPEN**，不阻塞 PC 端收口完成。既有「剩余清单 / 待裁定项 / Deferred」各自作用域独立，MUST NOT 合并为总台账，也 MUST NOT 在别处重复登记本台账条目（防双源漂移）。v1.0.3 新增的越界项回迁对账见 §二·补，只持指针、不复制各载体原条目。
+> **结论前置**：本文是**项目侧**技术债务的唯一登记处，作用域为 B 窗口《A 窗交互输出示例》复盘审计收口（2026-11-11）产生的遗留项，并承接形态② plan 边界净化回迁的未完成项。现登记 **3 项**：TD-01 **OPEN**；TD-02、TD-03 已于 2026-11-23 存量收口 **CLOSED**（收口证据见 §二各条目），不阻塞 PC 端收口完成。既有「剩余清单 / 待裁定项 / Deferred」各自作用域独立，MUST NOT 合并为总台账，也 MUST NOT 在别处重复登记本台账条目（防双源漂移）。v1.0.3 新增的越界项回迁对账见 §二·补，只持指针、不复制各载体原条目。
 
 ## 一、来源与判定
 
@@ -40,23 +40,26 @@ tags: [技术债务, 审计置信度, 渲染过程可复现, 契约升级, 取�
 
 | 项 | 内容 |
 |---|---|
-| 状态 | **OPEN**（登记为形态债务，刻意不「修复」） |
+| 状态 | **CLOSED**（2026-11-23 收口；形态债务刻意不「修复」，只标注保全） |
+| 形态标注 | **旧契约合规／新契约 RC=2**：该 A 窗快照在旧 `pc-ui/1.0` 契约下合规；按现行 `pc-ui/2.0` `content_form.fallback_text` 禁用词重渲染将 `RC=2` 被拒。MUST NOT 被读作「产物不合格」或「契约回退」。 |
 | 成因 | 本轮把 `content_form.fallback_text.forbidden_regex` 由 `骨架\|最小重组稿是` 收紧为 `骨架\|最小重组稿`（规格真值源与 `contract.json` 同步）后，A 窗产物 `FALLBACK_TEXT` 首行「## 待优化文本 · 最小重组稿」命中禁用词；按新契约重新渲染将 `RC=2` 被拒。 |
 | 影响 | 历史快照在旧契约下合规、在新契约下属禁止形态；二者并存，须显式标注，MUST NOT 被读作「产物不合格」或「契约回退」。 |
 | 收口条件 | 保留原样并标注「旧契约合规／新契约 RC=2」，作为审计取证快照；如需可展示的合规样本，直接用 `examples/variables-example.json` 重渲染到工作目录（现有合规锚点 `tests/evidence/pc-ui-a.html`），**勿改写历史产物**。 |
 | 建议方案 | ① 在交付说明与后续引用处加形态标注；② 不回改、不重渲染覆盖 A 窗产物（保全取证现场）；③ 契约再升级时按同法登记新旧形态差异，不追溯判旧产物失效。 |
+| 收口证据 | 仓内无该快照副本（快照在外部工作目录 `C:\Users\ben\WorkBuddy\20260328024359\frd-req-optimize-20261111.html`，未入仓、未回改、未重渲染覆盖）；形态标注已落本条目「形态标注」行；可展示合规样本锚点 `tests/evidence/pc-ui-a.html`。 |
 | 关联 | `docs/design/pc-ui-contract.md` §二·补、`contract.json` `content_form.fallback_text`、技能 `verify.py` S12 负向实证。 |
 
 ### TD-03 · 形态①验收状态漂移：D7 仍标「待补」
 
 | 项 | 内容 |
 |---|---|
-| 状态 | **OPEN**（本轮不代改规格文档） |
+| 状态 | **CLOSED**（2026-11-23 收口） |
 | 成因 | 形态② plan v0.1.0 的 S1 曾纳入「对账 D7 等存量状态漂移」。实测 `tests/INDEX.md` A11（U11）已 PASS、`tests/templates/pc-ui-variant.html` 与产物锚 `tests/evidence/pc-ui-a-variant.html` 已在场，而 `miniprogram-ui-spec.md` §9.1 裁定表仍记 D7「A4′ 双模板 A/B｜待补（不标已完成）」，两处口径不一致。 |
 | 归属 | **形态①验收**，非形态②前端 UI 落地边界；真值源为 `miniprogram-ui-spec.md` §9.1 与 `tests/INDEX.md`。 |
 | 影响 | 规格裁定表滞后于实测验收；属文档状态漂移，不影响形态①实现，也不构成形态②前置缺口。 |
 | 收口条件 | 由归属载体按各自纪律订正：回 `miniprogram-ui-spec.md` §9.1 把 D7 状态与 `tests/INDEX.md` A11 / U11 实测对齐（升版本 + 修订记录）；本文 MUST NOT 复制该裁定表。 |
 | 建议方案 | ① 先复跑 `python tests/verify_pc_ui.py` 确认 U11 PASS；② 在规格文档定向改状态并留修订记录；③ 收口后本台账把状态改 `CLOSED` 并附命令输出。 |
+| 收口证据 | ① 复跑 `python tests/verify_pc_ui.py`：**U11 PASS**（变体模板 11210 字 vs 基准 13192，输出不同、残留占位符 ∅；锚 `tests/evidence/pc-ui-a-variant.html`），轨道 U1–U14 全 PASS、RC=0（轨道 R 5 项为「判据需修订」定性留痕，不参与 RC）；② `miniprogram-ui-spec.md` §1.9.4 A4′ 行、§9.1 D7 行已对齐为 PASS（v1.1.0，2026-11-23 修订记录）；`tests/INDEX.md` A11 本已 PASS。 |
 | 关联 | `tests/verify_pc_ui.py` U11、`tests/evidence/pc-ui-a-variant.html`、`docs/design/form2-ui-implementation-plan.md` §七 v0.1.0 修订记录。 |
 
 ## 二·补、形态② plan 越界项回迁登记（v1.0.3 · 2026-11-12）
@@ -126,6 +129,7 @@ tags: [技术债务, 审计置信度, 渲染过程可复现, 契约升级, 取�
 
 | 版本 | 日期 | 变更 |
 |---|---|---|
+| 1.0.4 | 2026-11-23 | **存量收口（OQ14 方案 A，ben 裁定一次清完）**：TD-02 标注「旧契约合规／新契约 RC=2」并 CLOSED（快照保全未改，仓内无副本，合规锚点 `tests/evidence/pc-ui-a.html`）；TD-03 复跑 `verify_pc_ui.py` U11 PASS、规格 §9.1 D7 与 §1.9.4 A4′ 对齐后 CLOSED（证据见各条目收口证据行）。TD-01 仍 OPEN。§结论前置状态计数同步；`miniprogram-ui-spec.md` 升 v1.1.0。 |
 | 1.0.0 | 2026-11-11 | 初版：登记 TD-01（data JSON 留存 / 审计置信度边界）与 TD-02（A 窗产物形态与新契约不一致）；附管理层 `risks` 侧未同步的偏差声明与补录路径。 |
 | 1.0.1 | 2026-11-11 | **澄清订正（ben 裁定 `work-mgmt` 退役归档）**：§三 管理层同步由「未同步＝偏差、待补录」改判为「通道关闭、不适用」，撤销 `work-mgmt-create-task` 整条补录路径；保留 v1.0.0 原结论与作废依据不静默改写；补文件系统观测边界与历史陈述处置；§五 维护约定同步改为单通道。 |
 | 1.0.2 | 2026-11-12 | **补充订正（ben 澄清：已退役冻结、`work-mgmt` 为子仓、父仓已提交更新）**：§三 用实跑 git 证据（`f768d97` / `RETIRED.md` / `425e1ff` / `.gitignore` 子仓清单）替换 v1.0.1 的「未见归档痕迹」待办式观测；v1.0.1「退役归档」措辞标注应读作「退役冻结」，原段保留不回改；上一轮物理归档建议路径作废；§五 与 K2 索引描述同步。 |
