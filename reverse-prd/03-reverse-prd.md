@@ -311,6 +311,7 @@ tags: [reverse-prd, 功能清单, 业务规则, AS-IS, TO-BE, 验收标准, open
 | OQ13 | `cloudbaserc.json` 中 `{{env.ENV_ID}}`、`{{env.AI_DEFAULT_AGENT}}` 占位与实际环境配置的对应关系 | 配置文件为模板占位；实测 envId 已在工作包登记                                           | 部署联调时核对环境变量注入                | 【中】             |
 | OQ14 | 存量漂移回写的收口排期与归属：O2 / O3 / O8 三条旧账是否本轮一次性清完，还是分批挂账                                | 三条均为「代码 / 实测已变、文档滞后」；仓内既有 TD 台账口径                                    | **已裁定（2026-11-23）：方案 A 一次清完**；三条已回写对账关闭，见 4.2 O2/O3/O8 与台账 1.0.4 | 【高】已关闭 |
 | OQ15 | 提交闸脚本 docstring 旧称「九道门禁」，`FULL_CHECKS` 代码清单实为 11 条机检命令；计数口径以哪边为准                | `tests/precommit_gate.py` 头注 vs `FULL_CHECKS` 列表                     | 属文档注释滞后代码；下轮顺手订正注释，不影响闸行为    | 【高】漂移事实确认       |
+| OQ16 | `governance/specs.yaml` SPEC-001 描述/invariant 文字仍写 `primary_count=3`、`cells 恰好 9 张`、`length === 9`；断言脚本 `test_local_cloud_schema.py` 已放开主结果数 {2,3,4}、长度 `pc×3`，规格骨架文字滞后代码 | `governance/specs.yaml` L16/L18 vs `tests/spec/test_local_cloud_schema.py` 现行判据；机检绿是断言脚本在判，YAML 文字未同步 | 下轮按存量收口口径以代码/断言为准回写 SPEC-001 描述与 invariant 文字（升版留痕）；本轮未改受治理规格 | 【高】漂移事实确认 |
 
 ## 八、下游动作与边界
 
