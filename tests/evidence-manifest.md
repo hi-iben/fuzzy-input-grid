@@ -6,10 +6,10 @@ asset_class: doc
 domain: asset-governance
 status: active
 level: v1.0
-version: 1.0.0
+version: 1.1.0
 language: zh-CN
 owner: ben
-updated_at: 2026-11-10
+updated_at: 2026-11-23
 tags: [证据, 口径声明, M-08, 可复跑]
 ---
 
@@ -68,3 +68,16 @@ NEW: cell = re.search(r'id="C_A1"[^>]*>(.*?)</div>', o, re.S); return ("<script>
 
 - 上位：`docs/decisions/ADR-002-pc-skill-asset-placement.md` §五、`docs/design/pc-ui-contract.md`。
 - 同类互引：`tests/evidence-a1-a7.md`、`tests/evidence-pointer-audit.md`、`tests/INDEX.md`。
+
+## 五、形态①渲染留痕纪律（TD-01，2026-11-23 收口）
+
+> 本节是 TD-01 收口后生效的**站立规则**（非历史记录）；与形态① `SKILL.md` §一「渲染产物护栏」配套：产物 HTML / variables JSON 不进项目仓，但必须在会话工作目录留痕、可复核。
+
+| 项 | 规则 |
+|---|---|
+| 适用对象 | 对外形态①渲染：`render.py` 出 HTML 交付物的每次会话渲染（不含仓内验收脚本自跑的锚点生成，见下「仓内锚点」行）。 |
+| 留痕件 | ① 该次渲染的 `variables.json`（输入全量键值）；② 实际执行的 `render.py --data … --template … --output …` 命令文本。二者 MUST 一并落在当前 WorkBuddy 会话目录（**非项目仓**），不随临时文件清理。 |
+| 清单登记 | 每次外部渲染后，在本清单 §一 补一行：输入 JSON 路径 ／ 复跑命令 ／ 输出锚（HTML 路径）；缺输入或命令任一项，该行不成立为可复核证据。 |
+| 仓内锚点 | `tests/evidence/pc-ui-a.html`、`pc-ui-b.html`、`pc-ui-a-variant.html` 由 `python tests/verify_pc_ui.py` 内部 fixture（样例数据 `examples/variables-example.json` 与脚本内变体数据）生成，输入在脚本/技能样例内、仓内可复跑，不依赖外部临时 JSON。 |
+| 复核口径 | 后续审计先查该次渲染的 JSON＋命令是否在场；缺失即按**降档置信度**处理（仅核验产物与静态契约，不声称过程可复现）。 |
+| 历史注记 | A 窗 2026-11-11 那次渲染的 variables JSON 已清理、**永久不可恢复**；降档置信度仅适用该次审计，不外延到后续渲染。 |
