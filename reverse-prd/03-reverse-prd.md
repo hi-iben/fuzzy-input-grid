@@ -1,42 +1,21 @@
-***
-
+---
 title: Reverse PRD・fuzzy-input-grid 存量需求基线
-
 id: fig-reverse-prd
-
 type: spec
-
-asset\_class: doc
-
+asset_class: doc
 domain: product-management
-
 status: draft
-
 level: v1.0
-
 version: 1.0.0
-
 language: zh-CN
-
 owner: ben
-
-updated\_at: 2026-11-23
-
-tags: \[reverse-prd, 功能清单，业务规则，AS-IS, TO-BE, 验收标准，open-questions, 需求基线]
-
-
-
-***
+updated_at: 2026-11-23
+tags: [reverse-prd, 功能清单, 业务规则, AS-IS, TO-BE, 验收标准, open-questions, 需求基线]
+---
 
 # Reverse PRD・存量需求基线
 
-> **本件性质**
->
-> ：从已实现系统反向恢复的需求基线，不是从零撰写的 PRD。功能清单与业务规则以代码、schema、路由、线上只读行为为一手证据反推；每条标注置信度与证据位置；无法确认的进 Open Questions。本件跟随代码刷新；冻结的「当年意图」见 
->
-> [02 - 设计意图 - 探索笔记.md](02-设计意图-探索笔记.md)
->
-> ，二者不得互相替代。
+> **本件性质**：从已实现系统反向恢复的需求基线，不是从零撰写的 PRD。功能清单与业务规则以代码、schema、路由、线上只读行为为一手证据反推；每条标注置信度与证据位置；无法确认的进 Open Questions。本件跟随代码刷新；冻结的「当年意图」见 [02-设计意图-探索笔记.md](02-设计意图-探索笔记.md)，二者不得互相替代。
 
 ## 一、范围与方法
 
@@ -87,7 +66,7 @@ tags: \[reverse-prd, 功能清单，业务规则，AS-IS, TO-BE, 验收标准，
 | F7  | 9±3 网格与主备位         | 列恒 3（立场轴），行 N∈{2,3,4} → 6/9/12 格；主位＝列 2 全列（高亮 + 「主」标记），备位＝列 1+3；主备同一套语义；生成层只生成当前档位可见行；档位外格位有内容即拒渲染                                                        | `SKILL.md` 4.1–4.3；契约 grid 段                   | 【高】已实现（机测覆盖）              |
 | F8  | 单格互斥选项             | 格位值＝前缀段落 + `\n- ` 分隔的 2–4 条候选；同格共用一个互斥组，选中一项其余取消；跨格、跨组不互斥；有选中项复制该项，无选中项复制整格；选项数不在 2–4 之间拒渲染                                                               | `SKILL.md` 4.4；契约 `cell_options`               | 【高】已实现（机测覆盖）              |
 | F9  | 兜底选项集              | `FALLBACK_TEXT` 与 `FALLBACK_OPTIONS` 并列；两者至少一非空，皆空拒渲染；无格位命中时选项集 MUST 非空；兜底组与格位组互斥域分离                                                                      | `SKILL.md` 4.5；契约 `fallback_options`           | 【高】已实现（机测覆盖）              |
-| F10 | fail-closed 渲染校验   | `schema_version` 严格相等；非法档位、越界生成、选项数非法、兜底双空均非零退出；纯文本强制转义；`GUIDE_TABLE` 为唯一 trusted\_html 白名单，拦截 `script`/`iframe`/`on*`/`javascript:`；不注入当前时间保证确定性；残留占位符扫描 | `SKILL.md` 第五节；`render.py`；`verify.py`         | 【高】已实现（机测覆盖）              |
+| F10 | fail-closed 渲染校验   | `schema_version` 严格相等；非法档位、越界生成、选项数非法、兜底双空均非零退出；纯文本强制转义；`GUIDE_TABLE` 为唯一 trusted_html 白名单，拦截 `script`/`iframe`/`on*`/`javascript:`；不注入当前时间保证确定性；残留占位符扫描 | `SKILL.md` 第五节；`render.py`；`verify.py`         | 【高】已实现（机测覆盖）              |
 | F11 | 十项自建推理模块           | B0 基座 / B1 指代消解 / B2 形容词量化 / B3 外部事实回溯 / B4 置信路由 / B5 证据分级 / B6 硬软约束分离 / B7 跨轮槽位 / B8 超限降级 / B9 确定性机检；任一输出 `unresolved` 必须以【待确认】或已披露假设出现，不得填成确定结论         | `SKILL.md` 第六节；`scripts/`；`selftest.py`        | 【高】已实现（机测覆盖）              |
 | F12 | 路由判据（内部推进方式）       | 能查就不问；ASK 边界内的题统一降级为 best guess + 披露假设；停止条件＝unknown 为空且无「推断且不可逆」约束；`underspecified` 与 `degraded` 两因不混；审美体验类不给追问给样稿；六条反模式全部适用                              | `SKILL.md` 第七节 R-01～R-06                       | 【高】已实现（机测覆盖）              |
 | F13 | 建议 / 风险 / 兜底书写纪律   | 三段按命名解法与需求分离、无 rationale 即无约束理由、沉默不等于同意、已接受风险交代来源、不凭空造决策、残留问题标明是否阻塞六条纪律书写                                                                                 | `SKILL.md` 第八节；`references/cadrage-rules.yaml` | 【中】已实现；纪律条文在仓外 references |
@@ -103,7 +82,7 @@ tags: \[reverse-prd, 功能清单，业务规则，AS-IS, TO-BE, 验收标准，
 | F16 | 结果页单卡浏览与编辑复制      | 一次只渲染一张卡；标签栏主题固定左置，右侧主备标记 + 纵横轴依据；正文为可编辑 textarea；底部仅复制按钮，无「下一步」/ 下游按钮；复制内容与当前卡 `full_input` 逐字一致                                                                                                                             | `pages/index/index.wxml`、`index.js`；REQ-02/06/07/16            | 【高】已实现（E1–E12 机测覆盖）                           |
 | F17 | 九格缩略导航条           | 导航点数＝`cells.length`（6/9/12 随档位）；当前项高亮、同组左右灰度递减、跨组低灰度；导航条无文字；点选写回双游标并联动主内容区                                                                                                                                                    | `index.wxml` 导航段；REQ-11/15                                     | 【高】已实现（机测覆盖；待真机目视）                            |
 | F18 | 轴向手势导航            | 触控起始记录坐标；位移超 12px 锁定主轴（纵向 / 横向）；纵向只改 `primaryIndex`，横向只改 `slotIndex`；越界钳制不回绕不循环；切换主结果后 `slotIndex` 归 1（回本体位）                                                                                                                  | `gesture.js`；REQ-03/04/05                                      | 【高】已实现（mock E2E 覆盖；真机触屏待验）                    |
-| F19 | 数据边界校验（normalize） | `schema_version` 必须为 `gfig-ui/2.0`；`primary_count` ∈ \[2,4]；slots 恒为 `[left_alt, primary, right_alt]`；卡数＝primary\_count×3；逐格校验 `full_input` 非空、`content_kind=full_input`、`slot_index` 位序一致、`is_primary` 与槽位一致；任一不符抛错，非法卡不进 UI | `pages/index/normalize.js`；REQ-08                              | 【高】已实现（D 轨负例覆盖）                               |
+| F19 | 数据边界校验（normalize） | `schema_version` 必须为 `gfig-ui/2.0`；`primary_count` ∈ [2,4]；slots 恒为 `[left_alt, primary, right_alt]`；卡数＝primary_count×3；逐格校验 `full_input` 非空、`content_kind=full_input`、`slot_index` 位序一致、`is_primary` 与槽位一致；任一不符抛错，非法卡不进 UI | `pages/index/normalize.js`；REQ-08                              | 【高】已实现（D 轨负例覆盖）                               |
 | F20 | 提供者三档适配           | `local`：确定性引擎替身，跑完整管线后投影，同输入同 payload；`api`：直连模型 API，key 缺失显式报错、不静默换源；`cloud`：未授权本地调用即拒；generated 模式失败上抛，不回退样例                                                                                                                | `provider.js`、`provider-api.js`、`data-source.js`               | 【高】local/api 已实现（A1–A5 mock 覆盖）；api 真 key 待注入 |
 | F21 | 引擎管线与视图投影         | 引擎 Step0–3 全量产出五区块与模块痕迹；投影器只把卡片映射为 `gfig-ui/2.0` 载荷，其余区块不进载荷；默认不附调试字段                                                                                                                                                         | `engine/engine.js`、`engine/projector.js`                       | 【高】已实现（机测覆盖）                                  |
 | F22 | 独立 AI 会话（白名单例外）   | 消息须为非空数组；role ∈ user/assistant/system，content 为非空字符串；最多保留 30 条、单条截断 4000 字；模型候选按优先级回退；日志只记 `usage.total_tokens`，不记 prompt 与生成文本；可清空会话；页面标注「内容由 AI 生成」                                                                         | `pages/chat/chat.js`、`cloudfunctions/chat/index.js`；REQ-09 订正注 | 【高】已实现（云端只读实测同步）                              |
@@ -273,15 +252,7 @@ tags: \[reverse-prd, 功能清单，业务规则，AS-IS, TO-BE, 验收标准，
 
 ## 六、执行纪律（两阶段・偏离裁决・范式定位）
 
-> 本节为 2026-11-23 ben 发令澄清的落地口径；机制条文真源在仓内 
->
-> `docs/design/human-out-of-loop-tripartite-contract.md`
->
-> （三面契约）与 
->
-> `docs/design/human-out-of-loop-framework.md`
->
-> （FR-01～17），本节只做实例映射与归类，不复述条文、不构成第二真源。
+> 本节为 2026-11-23 ben 发令澄清的落地口径；机制条文真源在仓内 `docs/design/human-out-of-loop-tripartite-contract.md`（三面契约）与 `docs/design/human-out-of-loop-framework.md`（FR-01～17），本节只做实例映射与归类，不复述条文、不构成第二真源。
 
 ### 6.1 两阶段分清：存量收口 vs 稳态顺序锁死
 
