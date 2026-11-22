@@ -13,9 +13,9 @@
   scope: local_cloud
   description: >
     无论本地 generateLocal 还是云端 generate 云函数，返回必须是 gfig-ui/2.0：
-    code=0 且 payload 含 schema_version=carrier、grid.primary_count=3、cells 恰好 9 张、
-    每格 id/label/full_input 非空；任一缺口即违反规格。
-  invariant: normalized_cells.length === 9 AND schema_version === 'gfig-ui/2.0'
+    code=0 且 payload 含 schema_version=carrier、grid.primary_count ∈ {2,3,4}、
+    cells 长度 ＝ primary_count×3（6/9/12 卡）、每格 id/label/full_input 非空；任一缺口即违反规格。
+  invariant: normalized_cells.length === primary_count*3 AND schema_version === 'gfig-ui/2.0'
   assertion: tests/spec/test_local_cloud_schema.py::test_schema
   mutation_case: tests/spec/mutations/cloud_schema_violation.py
   status: active
@@ -124,7 +124,7 @@
   description: >
     用 tests/spec/spec_oracle.py 从 miniprogram-ui-spec.md §2.1 字段契约与 §2.3
     六条不变量推演的 9 条意图（schema/primary_count/slots/长度/full_input/id规则/
-    索引一致性/3主6备/PC切断）判定本地与云端 payload。此 oracle 为规格推演规则
+    索引一致性/N主2N备（N∈{2,3,4}）/PC切断）判定本地与云端 payload。此 oracle 为规格推演规则
     （spec/rule-derived），非 golden master（不冻结 SUT 行为）。oracle 必须先自证
     （合规 fixture 全绿+违规负例必红）方可用于测 SUT；禁止 require miniprogram/
     运行时模块，禁止从现有实现反推期望。达成度矩阵写入 status.json detail。
