@@ -310,7 +310,7 @@ tags: [reverse-prd, 功能清单, 业务规则, AS-IS, TO-BE, 验收标准, open
 | OQ12 | 终端用户的真实痛点、使用场景与认领路径                                                             | 画像由产品形态反推，无访谈记录                                                      | 用户访谈 / 内测观察后回填画像第 2、3 节      | 【低】             |
 | OQ13 | `cloudbaserc.json` 中 `{{env.ENV_ID}}`、`{{env.AI_DEFAULT_AGENT}}` 占位与实际环境配置的对应关系 | 配置文件为模板占位；实测 envId 已在工作包登记                                           | 部署联调时核对环境变量注入                | 【中】             |
 | OQ14 | 存量漂移回写的收口排期与归属：O2 / O3 / O8 三条旧账是否本轮一次性清完，还是分批挂账                                | 三条均为「代码 / 实测已变、文档滞后」；仓内既有 TD 台账口径                                    | **已裁定（2026-11-23）：方案 A 一次清完**；三条已回写对账关闭，见 4.2 O2/O3/O8 与台账 1.0.4 | 【高】已关闭 |
-| OQ15 | 提交闸脚本计数注释滞后：旧称「九道门禁」，`FULL_CHECKS` 代码清单实为 11 条机检命令 | `tests/precommit_gate.py` 头注/输出文案 vs `FULL_CHECKS` 列表 | **已关闭（2026-11-23）**：闸脚本注释/输出、CONTRIBUTING 门禁枚举与计数、chat.js 头注释订正为 11 道；plan 文档带日期的历史版本记录保留不回改 | 【高】已关闭       |
+| OQ15 | 提交闸脚本计数注释滞后：旧称「九道门禁」，`FULL_CHECKS` 代码清单实为 11 条机检命令 | `tests/precommit_gate.py` 头注/输出文案 vs `FULL_CHECKS` 列表 | **已关闭（2026-11-23）**：闸脚本注释/输出、CONTRIBUTING 门禁枚举与计数、chat.js/INDEX 头注释、两份 plan 现行表行订正为 11 道；ADR、审计报告与 plan 带日期的版本记录/接入序数叙述保留不回改 | 【高】已关闭       |
 | OQ16 | `governance/specs.yaml` SPEC-001 描述/invariant 文字仍写 `primary_count=3`、`cells 恰好 9 张`、`length === 9`；断言脚本 `test_local_cloud_schema.py` 已放开主结果数 {2,3,4}、长度 `pc×3`，规格骨架文字滞后代码 | `governance/specs.yaml` L16/L18 vs `tests/spec/test_local_cloud_schema.py` 现行判据；机检绿是断言脚本在判，YAML 文字未同步 | **已关闭（2026-11-23）**：SPEC-001 描述/invariant 对齐 `primary_count ∈ {2,3,4}`、长度 `pc×3`；SPEC-008 描述「3主6备」同步为「N主2N备（N∈{2,3,4}）」 | 【高】已关闭 |
 
 ## 八、下游动作与边界

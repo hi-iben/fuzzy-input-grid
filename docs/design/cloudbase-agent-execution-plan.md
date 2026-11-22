@@ -192,7 +192,7 @@ tags: [CloudBase, 微信小程序, 自动化测试, 上传, 部署, Agent执行,
 ### 8.3 测试对象（本地闸＋云端回归）
 | # | 对象 | 命令/入口 | 判据 |
 |---|---|---|---|
-| T1 | 全门禁（九道） | `python tests/precommit_gate.py --mode full` | `EXIT=0`，含云函数自包含闸（BUNDLE-FAIL=0） |
+| T1 | 全门禁（11 道） | `python tests/precommit_gate.py --mode full` | `EXIT=0`，含云函数自包含闸（BUNDLE-FAIL=0） |
 | T2 | 云函数自包含一致性 | `python tests/verify_cloudfunction_bundle.py` | vendor 与真源 sha256 一致；Node 直调返回 `gfig-ui/2.0` 9 卡 |
 | T3 | 云端函数回归 | HTTP `POST https://{envId}.api.tcloudbasegateway.com/v1/functions/generate`，Bearer＝JWT，body `{"raw_input":"..."}` | 云端返回与本地同契约（`verify_upload_e2e.py` U1/U2 比对）；鉴权失败为 401 `INVALID_CREDENTIALS`，函数缺失为 404 `FUNCTIONS_NOT_FOUND`（部署未生效） |
 | T4 | 数据库只读回归 | `POST /v1/database/instances/(default)/databases/(default)/commands` + `{"commands":[{"listCollections":1,"nameOnly":true}]}` | HTTP 200，集合 `sys_department`／`relation_data_depart`／`sys_user`（已实测基线） |
@@ -223,7 +223,7 @@ tags: [CloudBase, 微信小程序, 自动化测试, 上传, 部署, Agent执行,
 | 只读实测（数据库） | ✅ | 业务网关 `listCollections` HTTP 200，3 集合 `sys_department`／`relation_data_depart`／`sys_user`，与基线一致 |
 | 只读实测（存储） | ⚠ 未列 | 业务网关无文档化存储只读路径（标准路径全 404）；遵文档「不试探未列明接口」，未强行探测 |
 | 依赖同步 | ✅ | `sync-cloudfunction-deps.js` 同步 3 依赖，vendor 3 文件 sha 与真源一致 |
-| T1 九道门禁 | ✅ | `precommit_gate.py --mode full` EXIT=0（须设 `PYTHONUTF8=1`，否则 Windows 默认 GBK 令子进程 print 中文抛异常 rc=1，非代码缺陷） |
+| T1 11 道门禁 | ✅ | `precommit_gate.py --mode full` EXIT=0（须设 `PYTHONUTF8=1`，否则 Windows 默认 GBK 令子进程 print 中文抛异常 rc=1，非代码缺陷） |
 | T2 自包含闸 | ✅ | `verify_cloudfunction_bundle.py` BUNDLE-FAIL=0，Node 直调 9 卡 `gfig-ui/2.0` |
 | 管控面打通 | ✅ | tcb CLI 设备码扫码后 envId 可见（Active，到期 2027-05-12），API Key 通道仍受限 |
 | U1 云函数部署 | ✅ | `tcb fn deploy generate --install-dependency false --force`，action=create，Nodejs20.19／index.main／代码 7921 B |
@@ -306,7 +306,7 @@ tags: [CloudBase, 微信小程序, 自动化测试, 上传, 部署, Agent执行,
 - 结论：DescribeAIModels 列表为空是「展示层未列」，实际 `cloudbase` 组 `deepseek-v4.1-flash` 可调用——由云函数运行时实际探测确认，故**不硬编码单一模型名**，保留候选回退。
 
 ### 11.4 门禁与边界
-- 九道门禁（halting gate）：新增 chat 页/云函数后 **FULL EXIT=0 全绿**（目录发现 G1 把新页纳入 REQ-07/REQ-09 扫描亦通过）。
+- 11 道门禁（halting gate）：新增 chat 页/云函数后 **FULL EXIT=0 全绿**（目录发现 G1 把新页纳入 REQ-07/REQ-09 扫描亦通过）。
 - 隔离验证：未改 `pages/index/*` 与结果页数据流；D11 固定扫 5 个 index 运行时文件，app.js 的 `wx.cloud.init` 不触发；REQ-07/E10 只约束 index.wxml，chat 入口用 `<navigator>` 不触发 I6。
 - 前端包上传：v1.1.0，63,672 B；预览二维码指向 chat 页（`%TEMP%/fig-chat-qr.png`）。
 
@@ -346,7 +346,7 @@ tags: [CloudBase, 微信小程序, 自动化测试, 上传, 部署, Agent执行,
 | 依赖链 | ✅ 有 | 架构真源 §五跨层接口方向；`form2-module-organization.md` 依赖 DAG |
 | 工具链 | ✅ 有 | 本 plan §二（tcb／CLI／MCP／wechatide 分层） |
 | 实现流程 | ✅ 有 | 本 plan §四/§七/§8.4/§九/§十一；form2 plan §9.5 |
-| 验收门禁 | ✅ 有 | 九道门禁 `tests/precommit_gate.py`；本 plan §8.3 |
+| 验收门禁 | ✅ 有 | 11 道门禁 `tests/precommit_gate.py`；本 plan §8.3 |
 | 回滚方案 | ⚠ 简 | 本 plan §四.7「重部署上一版产物」——缺具体版本号与步骤 |
 | 风险清单 | ⚠ 散 | 架构真源 §七漂移表、form2 plan §五；本 plan 无独立汇总 |
 
@@ -405,7 +405,7 @@ tags: [CloudBase, 微信小程序, 自动化测试, 上传, 部署, Agent执行,
 ### 13.5 真值源归属裁决（防二主）
 - `gfig-ui/2.0` 字段定义 owner 仍为 `miniprogram-ui-spec.md §二`（架构真源 §四第 5 行不变）。
 - `specs.yaml` owner＝**应然约束与断言登记**（invariant + assertion + mutation），不重定义字段、不替代契约真源。
-- 九道门禁 owner＝执行判据；第 10 道 spec-gate 消费 specs.yaml，不另立契约。
+- 11 道门禁 owner＝执行判据；spec-gate（其中一道）消费 specs.yaml，不另立契约。
 - 已在 `form2-runtime-architecture.md` §四真值源矩阵补登记行，消除二主风险。
 
 > 版本记录：v1.7.0（2026-11-19）新增第十三章规格驱动契约治理正向设计；7 条规格断言合规＋变异必红，状态真源 CI 生成、diff 报告就绪。

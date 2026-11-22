@@ -424,7 +424,7 @@ M1.onLoad → M5.load({mode})
 | T3 发令 | ✅ 已发令（2026-11-18 ben） | §9 标题 | §8.2 第 3 项「⏳ 待发令」为旧值 |
 | S4 本地实现 | ✅ 全口径完成（旧口径确定性替身 PASS；**新口径直连 API＋key 注入＋契约符合性比对已实现**，`verify_form2_api.py` A-FAIL=0） | §9.7（旧）／§9.2.1（新）／A1–A5 | 原「新口径未启动」为旧值；真 key 现场联调属闸2 后动作 |
 | S5 本地 SUT 与对标 | ✅ 完成（PASS，含 E2E 机器可证层） | §9.7／§9.10 | §8.2 第 6 项为旧值；§3.3「S3 设备侧 4 项待验」仅指人工物理层 |
-| 门禁 | ✅ 全绿（**九道**，真值源 `CONTRIBUTING.md`；新增 `verify_cloudfunction_bundle.py`（云函数自包含一致性）；派生/源分离机检已入钩子） | `CONTRIBUTING.md` 门禁条款＋`tests/precommit_gate.py` `FULL_CHECKS`＋闸账（`full/PASS`） | 历史「三道/五道/六道/七道/八道」为旧值 |
+| 门禁 | ✅ 全绿（**11 道**，真值源 `CONTRIBUTING.md`；新增 `verify_cloudfunction_bundle.py`（云函数自包含一致性）；派生/源分离机检已入钩子） | `CONTRIBUTING.md` 门禁条款＋`tests/precommit_gate.py` `FULL_CHECKS`＋闸账（`full/PASS`） | 历史「三道/五道/六道/七道/八道/九道」为旧值 |
 | 提交 | ✅ 七条完成（`1e80942`／`10df76c`／`d22cf28`／`4c87858`／`771b929`／`9b406e2`／`aa31dc0`） | `git log` | §8.2 第 8 项「待发令（本轮未提交）」为旧值 |
 | FR-16 异步审批承重墙 | ✅ 已实现（`governance/approval-store.js` 六块＋`verify_fr16.py` F1–F7 PASS，验收五条全覆盖） | `人退出执行链路的 MVP 方案.md`／F1–F7 | 原「零代码实现」为旧值 |
 | S6 上传（可执行部分） | ✅ 已实现（云端同契约回归＋FR-16 审批链＋可回滚机检 U1–U6 PASS）；**云函数上传/部署 Agent 可经 CloudBase MCP 直做**（账号授权后，见 `cloudbase-agent-execution-plan.md`）；仅小程序前端包上传/提审需 IDE GUI | §9.12／`tests/verify_upload_e2e.py`／`docs/design/cloudbase-agent-execution-plan.md` | 原「物理上传按钮＝人工验收」为过时判断，已修正 |
