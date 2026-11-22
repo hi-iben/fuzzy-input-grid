@@ -83,7 +83,7 @@ tags: [验证资产, A1-A7, 证据锚, 单向派生, 口径声明]
 | 仓内验收（形态②） | `verify_form2_ui.py`：F2-FAIL=0、RC=0（REQ-01～REQ-10 可机检项；设备侧 4 项属 S3 待验，MUST NOT 冒充全量通过） |
 | 提交前硬闸（FIG-001） | `precommit_gate.py --mode full`（add 前预跑）→ `--hook`（钩子只读）→ `--post`（提交后自检）；负向实证 2026-11-12 通过 |
 
-三者口径不同，MUST NOT 混称「全仓 0 WARN」；形态①／形态② 契约不同，MUST NOT 互相代判；闸三形态不替代三道门禁。
+三者口径不同，MUST NOT 混称「全仓 0 WARN」；形态①／形态② 契约不同，MUST NOT 互相代判；闸三形态不替代 11 道门禁。
 
 ## 四、复跑命令
 

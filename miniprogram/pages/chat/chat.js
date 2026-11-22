@@ -2,7 +2,7 @@
  * chat.js — 独立 AI 会话页（新增功能域，与九宫格结果页隔离）
  *
  * 通道：wx.cloud.callFunction('chat') → 云函数 app.ai()（鉴权随环境，前端零 key）。
- * 不改结果页/输入页既有逻辑，九道门禁（E10/REQ-07 等）只约束 index/input，不受影响。
+ * 不改结果页/输入页既有逻辑，11 道门禁（E10/REQ-07 等）只约束 index/input，不受影响。
  * 多轮 messages 本地维护；空输入拒提交；错误态保留输入、不渲染半成品。
  */
 'use strict';

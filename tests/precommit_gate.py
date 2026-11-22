@@ -4,10 +4,10 @@
 
 真源：`local-git-toolchain/references/tools/toolchain-spec.md` v1.4.0
 §一（钩子三要求：薄壳／防自净成环／fail-loud）／§二（双闸序列＋预跑强制）／§四（留痕分流）。
-本文件是**实例**，持有本仓绑定字段（三道门禁命令、日志落点），MUST NOT 复制契约条文为第二真源。
+本文件是**实例**，持有本仓绑定字段（11 道门禁命令、日志落点），MUST NOT 复制契约条文为第二真源。
 
 形态：
-  --mode full   add 前主动调用：跑九道门禁（含快照刷新写盘）→ 写全功能闸账（预跑凭据）
+  --mode full   add 前主动调用：跑 11 道门禁（含快照刷新写盘）→ 写全功能闸账（预跑凭据）
   --hook        pre-commit 钩子调用：只读。校验预跑凭据 + staged 快照陈旧 + 形态②只读回归
   --post        提交后自检：最近一条提交信息 Conventional + 暂存清空
 
@@ -104,7 +104,7 @@ def full_mode():
     if not ok:
         sys.stderr.write("[BLOCK] 全功能闸未通过，MUST 修复后重跑至 EXIT=0 再提交\n")
         return 1
-    print("[OK] 全功能闸通过：九道门禁全绿，预跑凭据已写入闸账")
+    print("[OK] 全功能闸通过：11 道门禁全绿，预跑凭据已写入闸账")
     return 0
 
 
