@@ -153,3 +153,22 @@
   status: active
   mutation_verified: true
   last_pass_commit: null
+
+# ---- 生成机制完整性 oracle：从 skill foggy-requirement-disambiguator 真源推演 ----
+# 验证机制流程全执行（五区块+B0-B9+Step0-3），视图层只投影 9±3 卡（其余运行不显示）。
+- id: SPEC-010
+  title: 生成机制须完整执行（独立 meal oracle）
+  source: system_property
+  scope: mechanism_intent
+  description: >
+    用 tests/spec/meal_oracle.py 从 foggy-requirement-disambiguator skill 的
+    SKILL.md §三 Step0-3 + §四 9±3 + §六 B0-B9 推演 9 条机制完整性意图
+    （meal 形状/五区块/十模块/四步骤/N由5维评估定/无编造/不提问/格位命名）。
+    oracle 不 import engine.js；meal 由断言脚本从 engine.runPipeline 取得后喂给
+    judge 比对。机制在 engine 内全执行，projector 只投影 9±3 卡，其余区块运行不显示。
+  invariant: oracle self_test green THEN all 9 mechanism intents PASS on engine meal
+  assertion: tests/spec/test_meal_integrity.py::test_meal_integrity
+  mutation_case: tests/spec/mutations/meal_module_missing.py
+  status: active
+  mutation_verified: true
+  last_pass_commit: null
