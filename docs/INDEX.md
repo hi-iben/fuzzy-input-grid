@@ -67,11 +67,15 @@ tags: [索引, K2, 资产台账, docs]
 | 44 | `decisions/ADR-003-form2-ui-view-decision.md` | **形态② UI 改造决策 v1.0.0**（轻量 ADR）：单卡＋九格导航／独立输入视图／补齐视觉层的「为什么」——七维评估矩阵、四替代方案比选、分端差异化理由、三条门槛自证；「是什么」以 `design/miniprogram-ui-spec.md` §四 4.1／§八为唯一真源（2026-11-19 C1 订正） | decision / accepted |
 | 45 | `design/cloudbase-agent-execution-plan.md` | **CloudBase 全链路 Agent 执行方案 v1.0.0（工具参考）**：修正「物理上传 Agent 无法执行」——云函数上传/部署经 MCP 可做；账号授权是前置依赖非闸；工具分层表＋执行顺序＋FR-16 审批约束；实测 `queryEnv`→`user not exist` 阻塞如实登记 | spec / active |
 | 46 | `handoff/cloudbase-generate-work-package.md` | **CloudBase generate 最小部署工作包 v1.0.0**：把聊天回执升级为可交接执行物；含范围边界、前置条件、幂等判定、仅 generate 部署命令、只读复测、失败处理与证据模板；当前状态快照为 2026-11-20 已同步 | runbook / active |
+| 47 | `design/微信小程序 + CloudBase 后台 · AI 构建规范.md` | **微信小程序 + CloudBase 后台 · AI 构建规范 v3.2.0（active）**：面向 AI 编码 Agent 的构建规范；T1–T5 触发条件全真方激活、I1–I11 前置输入、S1–S5 范围内／O1–O8 范围外、C1–C13 强制条款、R1–R14 硬约束、D1–D4 数据层约束、G1–G20 验收门禁、B1–B5 回退策略、E1–E13 异常判定、K1–K6 冲突登记、X1–X4 边界外、SRC-01–SRC-11 来源登记；P0–P8 阶段五元组；§16.5 记录表头定义（gate_log 十二列／blocker_register 十二列）。**当前仅绑定电商域与微信小程序平台域，未绑定本项目**（B 窗实测 grep 解耦关键词 0 命中） | spec / active |
+| 48 | `audit/b-window-review-v32-decoupling-20261123.md` | **B 窗独立复核报告 v1.0.0**：对 A 窗 v3.2 解耦通用化与专家包平替评估输出的逐条磁盘实测复核；11 项声明判定为 8 证实／3 证伪，列出 8 项未完成必备事项与对应正向设计方案；审计件，不改变任何资产状态 | audit / active |
 
 ## 二、计数与覆盖
 
-- 登记条目：**46**；`docs/` 下 `.md` 资产：**46**（含本索引）。
-- 判据：`find docs -type f -name "*.md" | wc -l` = 46，索引条目数 ≥ 46，K2 通过；机检见 `tests/lint_docs.py` L03 与 `tests/verify_pc_ui.py`（A1–A7 双轨）。
+- 登记条目：**48**；`docs/` 下 `.md` 资产：**48**（含本索引）。
+- 判据：`find docs -type f -name "*.md" | wc -l` = 48，索引条目数 ≥ 48，K2 通过；机检见 `tests/lint_docs.py` L03 与 `tests/verify_pc_ui.py`（A1–A7 双轨）。
+- 第 47 项为 **2026-11-23 B 窗复核补登**：`design/微信小程序 + CloudBase 后台 · AI 构建规范.md`（v3.2.0，spec / active）为独立成篇的构建规范资产，此前未登记导致 L03 计数不一致（声明 46 / 实测 47），已补登；登记后计数 46→47。
+- 第 48 项为 **2026-11-23 B 窗复核补登**：`audit/b-window-review-v32-decoupling-20261123.md` 为审计件，只记录核查结论与证据，不改变设计真源与任何实现；登记后计数 47→48。
 - `pc-grid/1.0` 规格与 12 键切片资产已整体移入 `_archive/20261110-pc-grid-v070/`（标 `superseded`），**不属于本索引管辖范围**；`tests/` 下验证与证据资产由 `tests/INDEX.md` 独立登记。第 21 项为替换登记，非新增计数。
 - 第 19 项为 2026-11-10 UI 规范新增补登；K0 准入闸对目标目录 `design/` 报「无索引归属」属启发式误报（仅扫同级目录，未识别上级本索引），按单一事实源纪律**补登本台账，MUST NOT 新建 `design/INDEX.md` 造成双源**。
 - 第 6–9 项为 **P2 触发的 K2 增量补登**（四份合规文档）；第 18 项为 P0 复核阶段新增资产的补登，均非回改错误。
