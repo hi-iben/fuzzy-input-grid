@@ -4,7 +4,7 @@ id: fig-wechat-mp-cloudbase-ai-build-spec
 type: spec
 asset_class: doc
 domain: engineering
-status: active
+status: superseded
 level: v3.2
 version: 3.2.0
 language: zh-CN
@@ -14,6 +14,8 @@ tags: [小程序, CloudBase, AI 构建规范, 门禁, 数据契约, 阶段门禁
 ---
 
 # 微信小程序 + CloudBase 后台 · AI 构建规范 v3.2（合并版 · 一致性修订）
+
+> **superseded 订正注（2026-11-23，ben 三项裁决：① 平台级托管 ② 纯度门禁入骨架 ③ 吸收合并）**：本件自 v4.0.0 起被解耦重构取代——电商域内容整体迁出至平台级技能 `~/.workbuddy/skills/mp-cloudbase-build-spec/references/instances/ecommerce.md`；通用本体升 v4.0（同技能 `references/spec-v4.md`，含 P-1 立项前置段、INST 实例化声明、C5 扫描域修复、实例槽位机制）；解耦纯度机检 `scripts/decoupling_purity_gate.py`。本件正文保留不回改（append-only），仅 status 转 superseded；新实例化与修订一律在平台级技能进行，MUST NOT 回改本件。
 
 > **元数据摘要**：面向 AI 编码 Agent 的小程序 + CloudBase 后台构建规范。触发条件摘要：个人主体 AppID、微信开发者工具云开发、单环境、原生开发、不发布。五条触发条件 T1–T5 全真方激活；任一为假输出 trigger_mismatch 并终止。baseline v3.1.2；supersedes [v1.0, v1.1, v2.0]；effective_scope：单环境开发与体验版交付，不含审核、发布、生产部署。
 
