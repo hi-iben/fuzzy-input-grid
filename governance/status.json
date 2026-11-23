@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-11-23T14:58:53+08:00",
+  "generated_at": "2026-11-23T15:26:57+08:00",
   "generated_by": "CI:tests/spec/spec_gate.py",
-  "head_commit": "6b2582d",
+  "head_commit": "be27d0c",
   "specs": {
     "SPEC-001": {
       "assertion": "tests/spec/test_local_cloud_schema.py::test_schema",
-      "last_pass_commit": "6b2582d",
+      "last_pass_commit": "be27d0c",
       "status": "pass",
       "delta": null,
       "mutation_verified": true,
@@ -13,7 +13,7 @@
     },
     "SPEC-002": {
       "assertion": "tests/spec/test_cross_page_data.py::test_no_loss_no_mismatch",
-      "last_pass_commit": "6b2582d",
+      "last_pass_commit": "be27d0c",
       "status": "pass",
       "delta": null,
       "mutation_verified": true,
@@ -21,7 +21,7 @@
     },
     "SPEC-003": {
       "assertion": "tests/spec/test_default_state.py::test_generated_not_sample",
-      "last_pass_commit": "6b2582d",
+      "last_pass_commit": "be27d0c",
       "status": "pass",
       "delta": null,
       "mutation_verified": true,
@@ -29,7 +29,7 @@
     },
     "SPEC-005": {
       "assertion": "tests/spec/test_page_reachability.py::test_all_pages_reachable",
-      "last_pass_commit": "6b2582d",
+      "last_pass_commit": "be27d0c",
       "status": "pass",
       "delta": null,
       "mutation_verified": true,
@@ -37,7 +37,7 @@
     },
     "SPEC-006": {
       "assertion": "tests/spec/test_chat_contract.py::test_chat_contract",
-      "last_pass_commit": "6b2582d",
+      "last_pass_commit": "be27d0c",
       "status": "pass",
       "delta": null,
       "mutation_verified": true,
@@ -45,7 +45,7 @@
     },
     "SPEC-007": {
       "assertion": "tests/spec/test_chat_no_false_success.py::test_no_false_success",
-      "last_pass_commit": "6b2582d",
+      "last_pass_commit": "be27d0c",
       "status": "pass",
       "delta": null,
       "mutation_verified": true,
@@ -53,7 +53,7 @@
     },
     "SPEC-004": {
       "assertion": "tests/spec/test_first_screen_input.py::test_first_screen_editable",
-      "last_pass_commit": "6b2582d",
+      "last_pass_commit": "be27d0c",
       "status": "pass",
       "delta": null,
       "mutation_verified": true,
@@ -61,7 +61,7 @@
     },
     "SPEC-008": {
       "assertion": "tests/spec/test_golden_intent.py::test_intent_achievement",
-      "last_pass_commit": "6b2582d",
+      "last_pass_commit": "be27d0c",
       "status": "pass",
       "delta": null,
       "mutation_verified": true,
@@ -69,7 +69,7 @@
     },
     "SPEC-009": {
       "assertion": "tests/spec/test_architecture_intent.py::test_arch_intent",
-      "last_pass_commit": "6b2582d",
+      "last_pass_commit": "be27d0c",
       "status": "pass",
       "delta": null,
       "mutation_verified": true,
@@ -77,7 +77,7 @@
     },
     "SPEC-010": {
       "assertion": "tests/spec/test_meal_integrity.py::test_meal_integrity",
-      "last_pass_commit": "6b2582d",
+      "last_pass_commit": "be27d0c",
       "status": "pass",
       "delta": null,
       "mutation_verified": true,
