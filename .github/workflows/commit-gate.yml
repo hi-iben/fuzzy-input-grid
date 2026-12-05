@@ -5,6 +5,11 @@ name: commit-gate
 # 边界：第 2 道 verify_pc_ui 验证的是仓外平台 Skill 目录，CI 必然不可达，
 # 故显式置 FIG_PCUI_SKILL_OPTIONAL=1 使其输出 SKIP（RC=3）而非放行；
 # 含 SKIP 的闸账不会被本机 pre-commit 认作预跑凭据。
+#
+# 远端门禁边界（2026-12-06）：本仓为免费个人私有仓，GitHub branch
+# protection / rulesets 均返回 403（需 Pro 或公开仓），无法配置平台级
+# 保护。`ci_soft_gate` 是 CI 层补偿：PR 标题 Conventional 校验（阻断）、
+# 门禁关键路径变更告警、直接 push 在 job summary 留痕。不替代分支保护。
 
 on:
   push:
@@ -33,6 +38,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # 软门禁需 diff 基线（PR base / push before）
 
       - name: Setup Python 3.13
         uses: actions/setup-python@v5
@@ -46,6 +53,15 @@ jobs:
 
       - name: 11 道提交闸
         run: python tests/precommit_gate.py --mode full
+
+      - name: CI 软门禁（分支保护缺位补偿层）
+        env:
+          FIG_CI_EVENT: ${{ github.event_name }}
+          FIG_PR_TITLE: ${{ github.event.pull_request.title }}
+          FIG_PR_BASE: ${{ github.base_ref }}
+          FIG_PUSH_BEFORE: ${{ github.event.before }}
+          FIG_PUSH_AFTER: ${{ github.event.after }}
+        run: python tests/ci_soft_gate.py
 
       - name: 跑闸不得留下脏文件（快照/派生件幂等）
         run: |
