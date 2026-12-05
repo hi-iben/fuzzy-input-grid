@@ -7,6 +7,7 @@
 
 设计纪律：
 - status.json 由本脚本生成，人 MUST NOT 手改；报告只读它，只输出 diff。
+- **幂等**：规格状态与断言明细均无变化时 MUST NOT 写盘（含时间戳）。否则「跑闸」本身会制造脏文件，与派生/源分离闸互相拉扯。因此 `generated_at`／`head_commit` 表示「最后一次状态快照的时刻与提交」，不随每次跑闸刷新。
 - specs.yaml 首版零 defect_id；每条 active 规格 MUST 有可执行断言＋变异用例。
 - 同类缺陷第二次：由 defects.yaml 计数，>=2 输出「机制缺失工单」提示（流程 C）。
 - 报告约束（流程 E）：无新增时明确输出「状态不变，无动作」，禁止全量复盘。
@@ -138,8 +139,13 @@ def load_prev_status():
 
 
 def step_status_gen(specs, spec_results, mut_results, commit):
-    """生成 status.json（唯一由 CI 写）；delta 只标变化。"""
-    prev = load_prev_status().get('specs', {})
+    """生成 status.json（唯一由 CI 写）；幂等：状态与明细无变化则不落盘。
+
+    last_pass_commit 只在「本次 pass 且上次非 pass」时前移到当前 commit，
+    状态不变时保留旧值 —— 否则每次跑闸都因 commit 变化而重写文件。
+    """
+    prev_doc = load_prev_status()
+    prev = prev_doc.get('specs', {})
     rows = {}
     for s in specs:
         sid = s['id']
@@ -152,19 +158,26 @@ def step_status_gen(specs, spec_results, mut_results, commit):
             delta = 'new'
         elif old.get('status') != status:
             delta = status
+        if status == 'pass':
+            last_pass = commit if old.get('status') != 'pass' else (
+                old.get('last_pass_commit') or commit)
+        else:
+            last_pass = old.get('last_pass_commit')
         rows[sid] = {
             'assertion': s['assertion'],
-            'last_pass_commit': commit if status == 'pass' else old.get('last_pass_commit'),
+            'last_pass_commit': last_pass,
             'status': status,
             'delta': delta,
             'mutation_verified': bool(mr.get('red')),
             'detail': ar.get('detail', '')
         }
+    if prev == rows:
+        return prev_doc
     doc = {
         'generated_at': datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
         'generated_by': 'CI:tests/spec/spec_gate.py',
         'head_commit': commit,
-        'specs': rows
+        'specs': rows,
     }
     os.makedirs(os.path.dirname(STATUS), exist_ok=True)
     with open(STATUS, 'w', encoding='utf-8') as f:
