@@ -1,11 +1,11 @@
 # fuzzy-input-grid
 
-> **结论前置（一句话定位）**：承载模糊输入澄清协议（{{GFICP_FULL_NAME_TBD}}）规格、回归资产与多载体实例化（Skill / 微信小程序）的 Docs-as-Code 开发项目仓；当前为私有、未授予许可、本地单仓（无远程）阶段。
+> **结论前置（一句话定位）**：承载模糊输入澄清协议（{{GFICP_FULL_NAME_TBD}}）规格、回归资产与多载体实例化（Skill / 微信小程序）的 Docs-as-Code 开发项目仓；当前为**公开可见**、未授予许可、远程单仓（`origin` 指向 GitHub）阶段。公开仅为启用分支保护，不改变许可姿态（见 §License）。
 > 缩写全称待 ben 裁定，此处为占位；裁定后本行与 [CHANGELOG.md](CHANGELOG.md) 同步更新（单一事实源）。
 
 ## Status
 
-私有 / 未授予许可阶段。形态① 运行时资产位于**技能目录域** `~/.workbuddy/skills/foggy-requirement-disambiguator/`（D6 已裁定留壳换芯、原位重建），本仓 [engine/](engine/) 只持指针、不承载实现。PC 端唯一现行契约 **`pc-ui/2.0`**（33 键、`FALLBACK_OPTIONS`、单格互斥、fail-closed），**字段真源在运行时 `contract.json`**；仓内 [docs/design/pc-ui-contract.md](docs/design/pc-ui-contract.md) 是规格镜像/决策记录（D1 选 A 已收口，2026-11-18）。落点与换版决策见 [ADR-002](docs/decisions/ADR-002-pc-skill-asset-placement.md) §五，指针清单见 [docs/design/asset-pointer-inventory.md](docs/design/asset-pointer-inventory.md)，验收与证据见 [tests/INDEX.md](tests/INDEX.md)。本仓为本地单仓、**无远程**（`git remote -v` 空输出）；闭口状态见 [INSTANCE.md](INSTANCE.md) §五。
+公开可见 / 未授予许可阶段（2026-12-06 仓库转 public 以启用 `main` 分支保护；许可姿态不变，见 §License）。形态① 运行时资产位于**技能目录域** `~/.workbuddy/skills/foggy-requirement-disambiguator/`（D6 已裁定留壳换芯、原位重建），本仓 [engine/](engine/) 只持指针、不承载实现。PC 端唯一现行契约 **`pc-ui/2.0`**（33 键、`FALLBACK_OPTIONS`、单格互斥、fail-closed），**字段真源在运行时 `contract.json`**；仓内 [docs/design/pc-ui-contract.md](docs/design/pc-ui-contract.md) 是规格镜像/决策记录（D1 选 A 已收口，2026-11-18）。落点与换版决策见 [ADR-002](docs/decisions/ADR-002-pc-skill-asset-placement.md) §五，指针清单见 [docs/design/asset-pointer-inventory.md](docs/design/asset-pointer-inventory.md)，验收与证据见 [tests/INDEX.md](tests/INDEX.md)。本仓为远程单仓，`origin` 指向 `https://github.com/hi-iben/fuzzy-input-grid.git`；闭口状态见 [INSTANCE.md](INSTANCE.md) §五。
 
 ## Quick start
 
@@ -56,4 +56,4 @@ fuzzy-input-grid/
 ## License
 
 当前**未授予任何开源许可**，保留全部权利（All rights reserved）；这是有意暂缓的许可决策，不是遗漏。详见 [NOTICE](NOTICE) 与 [docs/decisions/ADR-001-license-posture.md](docs/decisions/ADR-001-license-posture.md)。
-未来公开时许可条款将在此段声明并补 `LICENSE` 文件；本仓结构、文档与配置已按「公开预备」预留，切换无需大规模返工。切换步骤见 [ADR-001](docs/decisions/ADR-001-license-posture.md) §公开切换 runbook（仓内唯一权威源）。
+仓库于 2026-12-06 转为 GitHub public 可见（目的：启用 `main` 分支保护与 CI 门禁），**这不等于授予开源许可**——公开可见与许可授予是两个独立决策，后者仍按 ADR-001 暂缓。未来若授予许可，条款将在此段声明并补 `LICENSE` 文件，另立 ADR-002；本仓结构、文档与配置已按「公开预备」预留，切换无需大规模返工。切换步骤见 [ADR-001](docs/decisions/ADR-001-license-posture.md) §公开切换 runbook（仓内唯一权威源）。
