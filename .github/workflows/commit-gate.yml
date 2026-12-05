@@ -1,0 +1,58 @@
+name: commit-gate
+
+# 远端复刻 FIG-001 提交闸（11 道）。本机钩子依赖 .git/config 的 core.hooksPath，
+# 换机/新克隆会静默失去；本工作流是那条链路的远端兜底。
+# 边界：第 2 道 verify_pc_ui 验证的是仓外平台 Skill 目录，CI 必然不可达，
+# 故显式置 FIG_PCUI_SKILL_OPTIONAL=1 使其输出 SKIP（RC=3）而非放行；
+# 含 SKIP 的闸账不会被本机 pre-commit 认作预跑凭据。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: commit-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+      FIG_PCUI_SKILL_OPTIONAL: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 11 道提交闸
+        run: python tests/precommit_gate.py --mode full
+
+      - name: 跑闸不得留下脏文件（快照/派生件幂等）
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::跑闸后工作区出现脏文件：快照或派生件不可复现"
+            git status --porcelain
+            git --no-pager diff
+            exit 1
+          fi
+          echo "工作区干净：lint 快照与 governance/status.json 均未被改写。"

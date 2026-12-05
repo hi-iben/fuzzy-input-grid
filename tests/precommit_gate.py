@@ -14,7 +14,8 @@
                     （仅豁免 git 自动生成的 "Merge " 合并提交）
   --post            post-commit 钩子调用：提交后自检 Conventional + 暂存清空
 
-退出码：0 放行／1 拦截／2 环境错（fail-loud，MUST NOT 静默放行）。
+退出码：0 放行／1 拦截／2 环境错（fail-loud，MUST NOT 静默放行）／3 仅子闸使用（SKIP）。
+含 SKIP 的闸账只用于 CI，MUST NOT 作为本机预跑凭据（见 prerun_ok）。
 闸账与钩子留痕均落 `.workbuddy/audit/`（`.gitignore` 已排除，不进版本控制）。
 """
 import argparse
@@ -94,20 +95,28 @@ def full_mode():
     for cmd in FULL_CHECKS:
         r = run(cmd)
         results.append({"cmd": " ".join(cmd), "rc": r.returncode})
-        if r.returncode != 0:
+        if r.returncode not in (0, 3):
             sys.stderr.write("[BLOCK] %s rc=%d\n%s\n" % (
                 " ".join(cmd), r.returncode, (r.stdout or "")[-600:]))
-    ok = all(x["rc"] == 0 for x in results)
+    ok = all(x["rc"] in (0, 3) for x in results)
+    skipped = [x["cmd"] for x in results if x["rc"] == 3]
     epoch, iso = now()
-    append_log(GATE_LOG, {
+    record = {
         "ts": iso, "epoch": epoch, "mode": "full",
         "result": "PASS" if ok else "FAIL", "exit": 0 if ok else 1,
         "head_ts": head_ts(), "checks": results,
-    })
+    }
+    if skipped:
+        record["skipped"] = skipped
+    append_log(GATE_LOG, record)
     if not ok:
         sys.stderr.write("[BLOCK] 全功能闸未通过，MUST 修复后重跑至 EXIT=0 再提交\n")
         return 1
-    print("[OK] 全功能闸通过：11 道门禁全绿，预跑凭据已写入闸账")
+    if skipped:
+        print("[OK] 全功能闸通过：%d 道执行、%d 道 SKIP；含 SKIP 的闸账不作本机预跑凭据"
+              % (len(results) - len(skipped), len(skipped)))
+    else:
+        print("[OK] 全功能闸通过：11 道门禁全绿，预跑凭据已写入闸账")
     return 0
 
 
@@ -129,6 +138,7 @@ def prerun_ok():
         return None
     valid = [r for r in rows
              if r.get("mode") == "full" and r.get("result") == "PASS"
+             and not r.get("skipped")
              and isinstance(r.get("epoch"), int) and r["epoch"] > ht]
     if not valid:
         sys.stderr.write("[BLOCK] 预跑强制未满足：闸账中无晚于 HEAD 的 "

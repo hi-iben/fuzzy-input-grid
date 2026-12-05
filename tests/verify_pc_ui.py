@@ -20,6 +20,7 @@ RC=0 条件：轨道 U（2.0）全过；轨道 R 仅历史留痕、不参与 RC�
 import argparse
 import html
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -70,6 +71,12 @@ def main(skill_dir):
     present = [p.name for p in files if p.exists()]
 
     if not contract_p.exists():
+        # 该轨道验证的是仓外平台 Skill 目录，CI/新克隆必然不可达。
+        # 仅当显式置 FIG_PCUI_SKILL_OPTIONAL=1 时降级为 SKIP（RC=3），
+        # 且 SKIP 记录不得作为本机预跑凭据（见 tests/precommit_gate.py 的 prerun_ok）。
+        if os.environ.get("FIG_PCUI_SKILL_OPTIONAL") == "1":
+            print("[SKIP] 平台 Skill 目录不可达，按显式可选模式跳过 U 轨：%s" % d)
+            return 3
         print("[FATAL] Skill 目录不可达或 contract.json 缺失: %s" % d)
         return 2
 
