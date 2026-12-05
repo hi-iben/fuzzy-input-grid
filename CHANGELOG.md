@@ -5,6 +5,7 @@ Format based on Keep a Changelog; this project adheres to SemVer.
 
 ## [Unreleased]
 ### Added
+- **2026-12-06**: Repository switched to GitHub public visibility (to enable branch protection; licensing posture unchanged — still `UNLICENSED`). `main` branch protection configured: required `gate` status check, strict mode, linear history, no force push/deletion. Added `tests/ci_soft_gate.py` CI compensation layer (PR title CC validation / gate-critical path warnings / direct-push trace) and wired into `commit-gate.yml`. Merged via PR #1.
 - Repository skeleton, asset migration and concept/compliance docs.
 - Publishing-ready reserves (structure/docs/config) for a deferred license decision.
 - INSTANCE blueprint, docs/INDEX.md (K2), P0 closeout evidence pack, ADR-001 publishing runbook.

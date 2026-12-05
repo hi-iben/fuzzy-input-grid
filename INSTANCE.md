@@ -26,7 +26,7 @@ tags: [实例化, PFA, 实例边界, 真值源, fuzzy-input-grid]
 | 当前阶段 | P0 已建仓并提交 `7fffd02`；P2 / P3 未启动 | `git log`、根 `README.md` §Status |
 | 许可姿态 | `UNLICENSED` + `private: true`，无 `LICENSE` 文件 | `docs/decisions/ADR-001-license-posture.md`（唯一决策源） |
 | 全称 | `{{GFICP_FULL_NAME_TBD}}` 占位，待 ben 裁定 | 根 `README.md` 第 3–4 行、`CHANGELOG.md` |
-| 协作边界 | 本地单仓、**无远程**、不接远程、不 push（既定事实，非待办） | `git remote -v` 空输出 |
+| 协作边界 | 远程单仓，`origin` 指向 GitHub（2026-12-06 由私有转 public 以启用分支保护）；push 仍属人工闸须与 commit 分离 | `git remote -v`；`CONTRIBUTING.md` §纪律 |
 
 **约束**：全称钉死后 MUST 同步替换 README 与 CHANGELOG 中的占位符（单一事实源）；MUST NOT 在第三处另立全称副本。
 
