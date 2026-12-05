@@ -1,0 +1,4 @@
+#!/bin/sh
+# FIG-001 · post-commit 钩子（薄壳：无判定逻辑，只调闸脚本并透传退出码）
+# 提交已落盘，本钩子不回收提交，但 MUST 以 [FAIL]/非零码显性暴露问题
+exec python tests/precommit_gate.py --post

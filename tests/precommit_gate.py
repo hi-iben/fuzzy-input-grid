@@ -7,9 +7,12 @@
 本文件是**实例**，持有本仓绑定字段（11 道门禁命令、日志落点），MUST NOT 复制契约条文为第二真源。
 
 形态：
-  --mode full   add 前主动调用：跑 11 道门禁（含快照刷新写盘）→ 写全功能闸账（预跑凭据）
-  --hook        pre-commit 钩子调用：只读。校验预跑凭据 + staged 快照陈旧 + 形态②只读回归
-  --post        提交后自检：最近一条提交信息 Conventional + 暂存清空
+  --mode full       add 前主动调用：跑 11 道门禁（含快照刷新写盘）→ 写全功能闸账（预跑凭据）
+  --hook            pre-commit 钩子调用：只读。校验预跑凭据 + staged 快照陈旧
+                    + 派生/源分离 + 形态②只读回归
+  --commit-msg FILE commit-msg 钩子调用：只读。校验提交信息为 Conventional Commits
+                    （仅豁免 git 自动生成的 "Merge " 合并提交）
+  --post            post-commit 钩子调用：提交后自检 Conventional + 暂存清空
 
 退出码：0 放行／1 拦截／2 环境错（fail-loud，MUST NOT 静默放行）。
 闸账与钩子留痕均落 `.workbuddy/audit/`（`.gitignore` 已排除，不进版本控制）。
@@ -206,6 +209,27 @@ def hook_mode():
     return 0
 
 
+def commit_msg_mode(path):
+    """commit-msg：只读校验提交信息首行。不合法即拒绝，不做自动改写。"""
+    try:
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            subject = handle.readline().strip()
+    except OSError as exc:
+        sys.stderr.write("[ENV] 提交信息文件不可读: %s\n" % exc)
+        return 2
+    if not subject:
+        sys.stderr.write("[BLOCK] 提交信息为空\n")
+        return 1
+    if subject.startswith("Merge "):  # git 自动生成的合并提交，无人工正文
+        print("[OK] commit-msg 放行（git 合并提交）")
+        return 0
+    if not CC_RE.match(subject):
+        sys.stderr.write("[BLOCK] 提交信息不符 Conventional Commits: %s\n" % subject)
+        return 1
+    print("[OK] commit-msg 通过：%s" % subject)
+    return 0
+
+
 def post_mode():
     r = run(["git", "log", "-1", "--format=%s"])
     if r.returncode != 0:
@@ -231,6 +255,7 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--mode", choices=["full"], help="add 前全功能闸")
     group.add_argument("--hook", action="store_true", help="pre-commit 只读闸")
+    group.add_argument("--commit-msg", metavar="FILE", help="commit-msg 钩子：提交信息校验")
     group.add_argument("--post", action="store_true", help="提交后自检")
     args = parser.parse_args()
     try:
@@ -238,6 +263,8 @@ def main():
             return full_mode()
         if args.hook:
             return hook_mode()
+        if args.commit_msg:
+            return commit_msg_mode(args.commit_msg)
         return post_mode()
     except Exception as exc:  # fail-loud：异常一律非零码阻断
         sys.stderr.write("[ENV] 闸异常（fail-loud）: %r\n" % exc)

@@ -1,0 +1,4 @@
+#!/bin/sh
+# FIG-001 · commit-msg 钩子（薄壳：无判定逻辑，只调闸脚本并透传退出码）
+# fail-loud：python 不可达或闸异常 ⇒ 非零码拒绝提交，MUST NOT 静默放行
+exec python tests/precommit_gate.py --commit-msg "$1"
