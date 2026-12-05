@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>两形态流程对照 · 探索视图</title>
+<style>
+  :root{
+    --bg:#17181c; --card:#22242a; --ink:#eceef1; --muted:#9aa0aa; --line:#34373f;
+    --hi:#4ecf7a; --hi-bg:rgba(78,207,122,.14); --mid:#e8a33d; --mid-bg:rgba(232,163,61,.14); --lo:#e08a8a; --lo-bg:rgba(224,138,138,.14);
+    --warn:#f08a4b; --warn-bg:rgba(240,138,75,.15); --accent:#6b95ff; --accent-bg:rgba(107,149,255,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.6}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px 80px}
+  header.top{background:var(--card);border-bottom:1px solid var(--line);padding:28px 0 20px;margin-bottom:24px}
+  h1{font-size:22px;margin-bottom:8px}
+  .sub{color:var(--muted);font-size:14px}
+  .badges{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+  .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px}
+  .b-as-is{background:var(--accent-bg);color:var(--accent)}
+  .b-warn{background:var(--warn-bg);color:var(--warn)}
+  .b-note{background:rgba(255,255,255,.08);color:var(--muted)}
+  nav.toc{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:20;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+  nav.toc a{font-size:13px;color:var(--accent);text-decoration:none;padding:5px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+  section{margin-bottom:36px}
+  h2{font-size:18px;margin-bottom:14px;padding-left:10px;border-left:4px solid var(--accent)}
+  h3{font-size:15px;margin:18px 0 10px}
+  .note{background:var(--accent-bg);border:1px solid rgba(107,149,255,.3);border-radius:10px;padding:12px 14px;font-size:13px}
+  .note.warn-note{background:var(--warn-bg);border-color:rgba(240,138,75,.35)}
+
+  /* ===== SVG 流程图示（范式参考：角色配色节点 + 标题/附注 + 实线虚线箭头） ===== */
+  .diagram{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0}
+  .diagram svg{width:100%;height:auto;display:block}
+  .diagram .th{font-size:14px;font-weight:600}
+  .diagram .ts{font-size:11.5px}
+  .node-amber{fill:rgba(232,163,61,.16);stroke:#e8a33d;stroke-width:.5}
+  .node-green{fill:rgba(78,207,122,.13);stroke:#4ecf7a;stroke-width:.5}
+  .node-blue{fill:rgba(107,149,255,.13);stroke:#6b95ff;stroke-width:.5}
+  .node-gray{fill:#26282e;stroke:#555963;stroke-width:.5}
+  .node-red{fill:rgba(224,138,138,.1);stroke:#e08a8a;stroke-width:.5;stroke-dasharray:4 3}
+  .t-amber{fill:#f0c88a}.t-green{fill:#9be8b8}.t-blue{fill:#b9cffc}.t-gray{fill:#d6d9de}.t-red{fill:#e08a8a}
+  .ts-green{fill:#4ecf7a}.ts-blue{fill:#6b95ff}.ts-gray{fill:#9aa0aa}.ts-amber{fill:#c99a55}.ts-red{fill:#e08a8a}
+  .cluster{fill:none;stroke:#34373f;stroke-width:1;stroke-dasharray:6 4}
+  .cluster-label{fill:#9aa0aa;font-size:12px}
+  .edge{fill:none;stroke-width:1.5}
+  .edge-dash{stroke-dasharray:4 3}
+  .elabel{fill:#9aa0aa;font-size:11px}
+  .shared-band{margin-top:14px;border:1px dashed var(--hi);border-radius:10px;padding:12px 14px;font-size:13px;background:var(--hi-bg)}
+
+  table.cmp{width:100%;border-collapse:collapse;font-size:13px}
+  table.cmp th,table.cmp td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+  table.cmp th{background:#1c1e23}
+
+  /* 折叠下钻 */
+  details.archive{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 16px}
+  details.archive summary{cursor:pointer;padding:16px 0;font-size:15px;font-weight:700;list-style:none}
+  details.archive summary::before{content:"▸ ";color:var(--accent)}
+  details.archive[open] summary::before{content:"▾ "}
+  details.archive .archive-body{padding:0 0 16px}
+
+  .toolbar{display:flex;gap:10px;align-items:center;margin:10px 0 14px;flex-wrap:wrap}
+  .toolbar input{flex:1;min-width:200px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#1c1e23;color:var(--ink)}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .filters button{border:1px solid var(--line);background:#1c1e23;color:var(--ink);border-radius:10px;padding:6px 12px;font-size:13px;cursor:pointer}
+  .filters button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .item-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .item{background:#1c1e23;border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;transition:border-color .15s}
+  .item:hover{border-color:var(--accent)}
+  .item .id{font-weight:700;font-size:14px;margin-bottom:4px}
+  .item .title{font-size:13px;color:var(--muted)}
+  .item .chips{margin-top:8px}
+  .chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;margin-right:6px}
+  .hi{background:var(--hi-bg);color:var(--hi)}
+  .mid{background:var(--mid-bg);color:var(--mid)}
+  .lo{background:var(--lo-bg);color:var(--lo)}
+  .warn{background:var(--warn-bg);color:var(--warn)}
+  .modal-mask{position:fixed;inset:0;background:rgba(20,22,26,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .modal-mask.show{display:flex}
+  .modal{background:var(--card);border-radius:14px;max-width:640px;width:100%;max-height:80vh;overflow:auto;padding:24px}
+  .modal h3{margin-top:0}
+  .modal .row{margin-bottom:12px;font-size:14px}
+  .modal .row .k{font-size:12px;color:var(--muted);margin-bottom:3px}
+  .modal .close{margin-top:16px;width:100%;padding:10px;border:1px solid var(--line);background:#2a2d34;color:var(--ink);border-radius:10px;cursor:pointer;font-size:14px}
+  .warn-list .item{border-left:3px solid var(--warn)}
+  footer{margin-top:40px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:16px}
+  code{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>两形态流程对照 · 探索视图</h1>
+    <div class="sub">来源：<code>reverse-prd/02-设计意图-探索笔记.md</code>（冻结快照，取证截止 2026-11-22）＋ 小程序端现状代码 ｜ 现状翻译：只换表述，不改内容、不裁决、不派生任务</div>
+    <div class="badges">
+      <span class="badge b-as-is">现状快照翻译（非目标态）</span>
+      <span class="badge b-warn">探索中 · 多轮澄清后定稿</span>
+      <span class="badge b-note">过程产物 · 不进项目仓</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <a href="#what">这是什么</a>
+  <a href="#flow">流程示意</a>
+  <a href="#cmp">异同对照</a>
+  <a href="#archive">条目档案</a>
+  <a href="#warns">⚠ 标注</a>
+</nav>
+
+<!-- ===== 这是什么 ===== -->
+<section id="what">
+  <h2>一、这是什么（一句话）</h2>
+  <div class="note">你丢一句要素不全的模糊需求进来，系统内部把能铺开的备选方案全部跑完，再挑出可见的卡片给你自己挑；不替你定死，产物只供浏览、选择、复制，不接下游执行。</div>
+
+  <h3>用户旅程主线</h3>
+  <div class="diagram">
+    <svg viewBox="0 0 1000 360" role="img" aria-label="用户旅程主线：需求原话经内部处理与校验后两端分叉产出">
+      <defs>
+        <marker id="arr-j" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <rect class="node-amber" x="390" y="24" width="220" height="46" rx="8"/>
+      <text class="th t-amber" x="500" y="47" text-anchor="middle" dominant-baseline="central">需求原话输入</text>
+
+      <rect class="node-green" x="300" y="110" width="400" height="64" rx="12"/>
+      <text class="th t-green" x="500" y="134" text-anchor="middle" dominant-baseline="central">内部五区块全跑</text>
+      <text class="ts ts-green" x="500" y="156" text-anchor="middle" dominant-baseline="central">诊断 / 矩阵 / 建议 / 兜底 / 风险</text>
+
+      <rect class="node-gray" x="350" y="206" width="300" height="46" rx="8"/>
+      <text class="th t-gray" x="500" y="229" text-anchor="middle" dominant-baseline="central">校验不过即停（失败即拒）</text>
+
+      <rect class="node-blue" x="110" y="292" width="340" height="56" rx="8"/>
+      <text class="th t-blue" x="280" y="314" text-anchor="middle" dominant-baseline="central">形态① PC 端 Skill 产物</text>
+      <text class="ts ts-blue" x="280" y="334" text-anchor="middle" dominant-baseline="central">一次出 HTML · 零交互不追问</text>
+
+      <rect class="node-blue" x="550" y="292" width="340" height="56" rx="8"/>
+      <text class="th t-blue" x="720" y="314" text-anchor="middle" dominant-baseline="central">形态② 小程序卡片结果页</text>
+      <text class="ts ts-blue" x="720" y="334" text-anchor="middle" dominant-baseline="central">输入页四态 · 卡片组 6 / 9 / 12 张</text>
+
+      <line class="edge" x1="500" y1="70" x2="500" y2="110" stroke="#e8a33d" marker-end="url(#arr-j)"/>
+      <line class="edge" x1="500" y1="174" x2="500" y2="206" stroke="#4ecf7a" marker-end="url(#arr-j)"/>
+      <path class="edge" d="M500 252 C500 272 320 272 280 292" stroke="#6b95ff" marker-end="url(#arr-j)"/>
+      <path class="edge" d="M500 252 C500 272 680 272 720 292" stroke="#6b95ff" marker-end="url(#arr-j)"/>
+    </svg>
+  </div>
+  <div class="note">两端共享左半段（方法、引擎、校验纪律、出处原则、产物边界），只在最后产物形态上分叉。</div>
+</section>
+
+<!-- ===== 流程示意 ===== -->
+<section id="flow">
+  <h2>二、两形态流程示意图（不实跑，仅流程）</h2>
+  <div class="diagram">
+    <svg viewBox="0 0 1000 440" role="img" aria-label="两形态流程对照：PC Skill 与小程序各自的处理链路">
+      <defs>
+        <marker id="arr-f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <rect class="cluster" x="20" y="16" width="460" height="408" rx="12"/>
+      <text class="cluster-label" x="40" y="40">形态① PC 端 Skill（技能）</text>
+      <rect class="cluster" x="520" y="16" width="460" height="408" rx="12"/>
+      <text class="cluster-label" x="540" y="40">形态② 小程序</text>
+
+      <!-- 左列：PC Skill -->
+      <rect class="node-gray" x="100" y="64" width="300" height="46" rx="8"/>
+      <text class="th t-gray" x="250" y="87" text-anchor="middle" dominant-baseline="central">需求原话输入</text>
+
+      <rect class="node-green" x="100" y="138" width="300" height="58" rx="8"/>
+      <text class="th t-green" x="250" y="160" text-anchor="middle" dominant-baseline="central">引擎五区块全部跑完</text>
+      <text class="ts ts-green" x="250" y="180" text-anchor="middle" dominant-baseline="central">诊断 · 矩阵 · 建议 · 兜底 · 风险</text>
+
+      <rect class="node-gray" x="100" y="224" width="300" height="46" rx="8"/>
+      <text class="th t-gray" x="250" y="247" text-anchor="middle" dominant-baseline="central">失败即停校验（不放行半成品）</text>
+
+      <rect class="node-blue" x="100" y="304" width="300" height="62" rx="8"/>
+      <text class="th t-blue" x="250" y="328" text-anchor="middle" dominant-baseline="central">一次出 HTML 产物</text>
+      <text class="ts ts-blue" x="250" y="348" text-anchor="middle" dominant-baseline="central">零交互 · 中途不追问</text>
+
+      <line class="edge" x1="250" y1="110" x2="250" y2="138" stroke="#555963" marker-end="url(#arr-f)"/>
+      <line class="edge" x1="250" y1="196" x2="250" y2="224" stroke="#4ecf7a" marker-end="url(#arr-f)"/>
+      <line class="edge" x1="250" y1="270" x2="250" y2="304" stroke="#555963" marker-end="url(#arr-f)"/>
+
+      <!-- 右列：小程序 -->
+      <rect class="node-gray" x="600" y="64" width="300" height="58" rx="8"/>
+      <text class="th t-gray" x="750" y="86" text-anchor="middle" dominant-baseline="central">输入页编辑原话</text>
+      <text class="ts ts-gray" x="750" y="106" text-anchor="middle" dominant-baseline="central">上限 10000 字</text>
+
+      <rect class="node-gray" x="600" y="138" width="300" height="46" rx="8"/>
+      <text class="th t-gray" x="750" y="161" text-anchor="middle" dominant-baseline="central">提交 → 生成中</text>
+
+      <rect class="node-blue" x="600" y="224" width="300" height="58" rx="8"/>
+      <text class="th t-blue" x="750" y="246" text-anchor="middle" dominant-baseline="central">成功 → 结果页卡片组</text>
+      <text class="ts ts-blue" x="750" y="266" text-anchor="middle" dominant-baseline="central">6 / 9 / 12 张卡</text>
+
+      <rect class="node-red" x="600" y="304" width="300" height="58" rx="8"/>
+      <text class="th t-red" x="750" y="326" text-anchor="middle" dominant-baseline="central">失败 → 错误页</text>
+      <text class="ts ts-red" x="750" y="346" text-anchor="middle" dominant-baseline="central">提示原因 · 可重试</text>
+
+      <line class="edge" x1="750" y1="122" x2="750" y2="138" stroke="#555963" marker-end="url(#arr-f)"/>
+      <line class="edge" x1="750" y1="184" x2="750" y2="224" stroke="#6b95ff" marker-end="url(#arr-f)"/>
+      <text class="elabel" x="766" y="208">成功</text>
+      <path class="edge edge-dash" d="M750 184 C850 184 850 304 750 304" stroke="#e08a8a" marker-end="url(#arr-f)"/>
+      <text class="elabel" x="856" y="248" fill="#e08a8a">失败</text>
+    </svg>
+  </div>
+  <div class="note" style="margin-bottom:10px">PC 成品页已有现成样例（本平台已打开：<code>C:/Users/ben/WorkBuddy/20260328024359/frd-disambiguation-20261111.html</code>），本页不重复渲染。</div>
+  <div class="note">校验不过不放半成品、不静默换回样例；卡片张数由引擎五维评估判定，输入页无手动档位选择。卡片仿真见独立页面。</div>
+  <div class="shared-band">两端相同的核心：同一套方法内核 · 同一套引擎机制 · 同一种确定性与校验纪律 · 同一个出处原则 · 产物边界一致（只供浏览 / 选择 / 复制）。</div>
+</section>
+
+<!-- ===== 异同对照 ===== -->
+<section id="cmp">
+  <h2>三、两形态核心异同对照</h2>
+  <div class="note" style="margin-bottom:12px">口径：处理流程 / 输出机制等价或同构的算相同；非真差异（等价流程只是不显示、九宫格与九页之类）不列入；chat（AI 会话页）不参与本对比。</div>
+
+  <h3>核心相同（同构部分）</h3>
+  <table class="cmp">
+    <tr><th style="width:160px">相同点</th><th>口径</th></tr>
+    <tr><td>方法内核</td><td>同一套方法：模糊输入 → 澄清 → 方案矩阵（网格 / 卡片）→ 多角度发散</td></tr>
+    <tr><td>引擎机制</td><td>五区块＋十个自检模块（B0–B9）全部执行完毕，再由投影层挑出可见卡片；其余区块是「没投影」不是「没生成」</td></tr>
+    <tr><td>校验纪律</td><td>同一套失败即停（fail-closed，校验不过就拒）校验、确定性优先；本地确定性替身（local）先跑机测，密钥（key）后置注入</td></tr>
+    <tr><td>出处原则</td><td>每个字段集只有一个负责人（owner）；规格 → 运行时单向派生，不设第二份出处</td></tr>
+    <tr><td>产物边界</td><td>产物只供浏览 / 选择 / 复制，不挂下游触发按钮、不做下游执行</td></tr>
+  </table>
+
+  <h3>真实差异（核心层）</h3>
+  <table class="cmp">
+    <tr><th style="width:160px">差异点</th><th>形态① PC 端 Skill</th><th>形态② 小程序</th></tr>
+    <tr><td>载体产出</td><td>PC 端 HTML 产物</td><td>小程序卡片界面</td></tr>
+    <tr><td>字段格式约定</td><td><code>pc-ui/2.0</code>（版本号），33 个字段</td><td><code>gfig-ui/2.0</code>（版本号），9±3 张卡；字段集隔离，验收互不代判</td></tr>
+    <tr><td>字段出处位置</td><td>运行时 <code>contract.json</code>（运行时字段定义文件）</td><td>规格文档</td></tr>
+    <tr><td>交互形态</td><td>零交互：一次出产物；信息不足给最佳猜测（best guess）＋披露假设</td><td>输入页四个状态：输入 / 生成中 / 结果 / 错误</td></tr>
+  </table>
+</section>
+
+<!-- ===== 条目档案（折叠下钻） ===== -->
+<section id="archive">
+  <h2>四、条目档案</h2>
+  <details class="archive">
+    <summary>明细清单（点卡片看 ID 详情）· 默认折叠，共 26 条</summary>
+    <div class="archive-body">
+      <div class="toolbar">
+        <input id="search" type="text" placeholder="搜 ID 或关键词，如 R13、兜底、密钥…">
+        <div class="filters" id="filters">
+          <button data-cat="all" class="active">全部</button>
+          <button data-cat="intent">架构意图</button>
+          <button data-cat="constraint">约束 C</button>
+          <button data-cat="rejected">否决 R</button>
+          <button data-cat="assumption">假设 H</button>
+          <button data-cat="excluded">不承载</button>
+        </div>
+      </div>
+      <div class="item-grid" id="itemGrid"></div>
+    </div>
+  </details>
+</section>
+
+<!-- ===== ⚠ ===== -->
+<section id="warns">
+  <h2>五、⚠ 待对齐标注（只标不改不裁）</h2>
+  <div class="item-grid warn-list" id="warnGrid"></div>
+</section>
+
+<footer>
+  本页是过程性翻译产物，按护栏不提交进项目仓；对齐结论与后续基线建立属阶段 2/3，本页不派生任务清单。<br>
+  本页为阶段 1 可读形态，后续需多轮澄清、小程序 UI 视图详细设计等探索后才定稿；条目与对比口径可能随对齐调整。<br>
+  证据指针、置信度编号均沿用 02 原文；若某条与你脑子里想的对不上，记下 ID 进入阶段 2 澄清订正。
+</footer>
+</div>
+
+<div class="modal-mask" id="mask">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+// ===== 条目档案（逐条译自 02 原文，ID/置信度/出处保留；仅两形态产品/机制相关） =====
+var ITEMS = [
+  {cat:"intent", id:"1.2", title:"四层解耦与单向派生", conf:"hi", evidence:"miniprogram-ui-spec.md 四层解耦段、ADR-002 D1、pc-ui-contract.md 基准层级表", plain:"数据模型 / 界面模板 / 渲染器 / 流程四层职责分离；规格 → 运行时字段约定是单向派生，不是两份出处各改各的。形态①字段唯一出处在运行时 contract.json（运行时字段定义文件），仓内文档降为规格镜像，不一致以运行时为准并登记 D1 复发；形态② gfig-ui/2.0 出处在规格文档，校验函数（normalize）只校验不定义字段，样例文件（sample.js）只作样例。"},
+  {cat:"intent", id:"1.3", title:"机制全量执行、视图选择性投影", conf:"hi", evidence:"engine/projector.js 头注、provider.js 本地替身注释", plain:"引擎内五区块（诊断 / 矩阵 / 建议 / 兜底 / 风险）与十个自检模块（B0–B9）全部执行完毕；视图层只挑出 9±3 张卡片，其余区块是「不投影」而非「没生成」。投影层默认严格，不往载荷数据（payload）塞调试用等非约定字段；调试开关（keepDebug）仅调试用。"},
+  {cat:"intent", id:"1.5", title:"提供者三档与确定性优先", conf:"hi", evidence:"pages/index/provider.js、provider-api.js、data-source.js", plain:"本地档（local）＝确定性模板 / 引擎替身，无网络、同输入同输出，供端到端测试（E2E）与机测；接口档（api）＝直连完整模型，密钥（key）服务端注入，缺失显式报错不静默换源；云端档（cloud）＝云端函数入口，本地未授权不得调用。机测先行、密钥后置：端到端测试全绿之后才注入真实密钥。"},
+
+  {cat:"constraint", id:"C1", title:"形态① 仅用标准库、零第三方依赖", conf:"hi", evidence:"形态① SKILL.md 第六节", plain:"运行时只用标准库；十个自建模块只做内部推理，不改输出形态。"},
+  {cat:"constraint", id:"C2", title:"运行时自包含；前端不持密钥", conf:"hi", evidence:"sync-cloudfunction-deps.js、bundle 闸、provider-api.js", plain:"前端不持有模型密钥；云端函数的第三方依赖目录（vendor）由同步脚本从出处生成，禁手工维护。"},
+  {cat:"constraint", id:"C3", title:"单一出处", conf:"hi", evidence:"真值源矩阵（runtime-architecture 第四节）", plain:"每个字段集只有一个负责人（owner）；新增第二份字段表 / 第二套算法即违规。"},
+  {cat:"constraint", id:"C5", title:"失败即停（fail-closed，失败即拒）", conf:"hi", evidence:"形态① SKILL.md 第五节 fail-closed 清单、normalize.js 抛错", plain:"约定版本不符、非法档位、越界生成、选项数非法、兜底双空，一律拒绝而非放行降级。"},
+  {cat:"constraint", id:"C6", title:"渲染确定性", conf:"hi", evidence:"形态① render.py 说明、B9 机检模块", plain:"不注入当前时间；同输入两次运行逐字节一致。"},
+
+  {cat:"rejected", id:"R1", title:"pc-grid/1.0 12 键自建夹具契约", conf:"hi", evidence:"ADR-002 §五 A.2", plain:"该约定是上一轮自建夹具，非从基准 PC 界面逆向得出；裁定以当前仓 PC 端界面为基准逆向提炼，整体归档为作废（superseded）。"},
+  {cat:"rejected", id:"R2", title:"旧 gficp-grid 技能 v0.1.0 全量保留", conf:"hi", evidence:"ADR-002 §五 A.1、补充条款 B", plain:"硬删重建后原位落新技能；旧版归档 _archive/，仅作回滚副本与溯源，不参与装载。"},
+  {cat:"rejected", id:"R3", title:"改造复用旧 template.html", conf:"hi", evidence:"ADR-002 D4", plain:"去掉旧五区块＋按新版九宫格重写实质接近重写；复用会携带旧 38 键残留风险，并把形态①绑定在身份裁定上；故新写模板。"},
+  {cat:"rejected", id:"R4", title:"形态①完成后才推进形态②（串行定稿）", conf:"hi", evidence:"ADR-002 D3", plain:"两形态约定显式禁止混用、无共享运行时依赖；串行是资源聚焦约束，不是技术依赖；改为 P1 / P2 优先级。"},
+  {cat:"rejected", id:"R5", title:"PC 端强制单卡视图", conf:"hi", evidence:"ADR-003 决策 4、七维评估", plain:"PC 单卡会冲击 pc-ui/2.0 宫格样式与失败即停校验轨，属约定变更；PC 保留宫格总览为默认，单卡详情仅可选视图增强。"},
+  {cat:"rejected", id:"R6", title:"小程序沿用双层滑动（swiper）九宫格同屏", conf:"hi", evidence:"ADR-003 决策 1、替代方案 1", plain:"小屏一次多卡外在认知负荷高；改为单卡聚焦，同屏对比价值由缩略导航条补偿（导航条不是装饰）。"},
+  {cat:"rejected", id:"R7", title:"技能内设追问分支（提问—等待）", conf:"hi", evidence:"形态① SKILL.md 第七节 R-01/R-02/R-05", plain:"零交互约束：能查就不问；偏好类不可追问的题也不追问，统一替换为最佳猜测（best guess）＋产物内披露假设；出口永远是产物而不是问句。"},
+  {cat:"rejected", id:"R10", title:"形态②明确不做视觉美化", conf:"hi", evidence:"ADR-003、规格 v1.0.0 订正注", plain:"2026-11-18 派活要求补齐颜色 / 字号 / 圆角；范围扩张被接受，视觉样式集中定义、双端各自映射；原「不做视觉」作废。"},
+  {cat:"rejected", id:"R11", title:"实跑档（generated）失败时静默回退本地样例", conf:"hi", evidence:"data-source.js 头注", plain:"静默换源会造成伪成功；仅显式样例档（sample）返回样例，实跑档失败一律上抛。"},
+  {cat:"rejected", id:"R13", title:"固定主结果数 = 3（仅 9 卡）", conf:"hi", evidence:"provider.js v2.0.0 订正注、normalize.js、.workbuddy/memory/2026-11-19.md C2 条", plain:"2026-11-19 C2 曾收紧为固定 3；2026-11-20 v2.0.0 推翻该收紧，重开 6/9/12 弹性（2–4 主结果），档位由引擎五维评估判定。注意：被否决的是「固定 3」，现行是弹性档位。"},
+
+  {cat:"assumption", id:"H1", title:"本地替身产出的机制形状与真实模型等价", conf:"lo", evidence:"机测只校验约定形状与确定性，不校验语义质量", plain:"假设本地确定性替身产出的三类成品与真实模型产出等价。缺口：需真实接口联调后比对同类输入产出质量；当前接口档未注入真实密钥。"},
+  {cat:"assumption", id:"H2", title:"单卡＋缩略导航足以补偿同屏对比价值", conf:"lo", evidence:"ADR-003 七维评估推断；导航条承担对比择优入口", plain:"假设单卡＋缩略导航条足以补偿九宫格同屏对比的原始价值。缺口：需真机可用性观察用户能否靠导航完成多方案比较。"},
+  {cat:"assumption", id:"H3", title:"6/9/12 弹性档位真机可读可导航", conf:"lo", evidence:"约定与校验函数已放行 2–4 主结果；导航条按卡片数渲染", plain:"假设弹性档位在真机小屏上导航与可读性均可接受。缺口：真机目视＋不同档位用例；设备侧 4 项目前未机检。"},
+  {cat:"assumption", id:"H5", title:"五维阈值选出的档位匹配用户心智", conf:"lo", evidence:"阈值写在形态①诊断区约定措辞中", plain:"阈值口径：均分 ≤4 → 6 格；4<均分≤6 → 9 格；>6 或任一维 ≥8 → 12 格。缺口：需真实输入样本回归＋用户认领分布数据；当前仅 5 条真实输入样本。"},
+  {cat:"assumption", id:"H8", title:"B0–B9 判据覆盖真实歧义类型", conf:"mid", evidence:"自检正例 / 反例 / 边界全绿；D3-real 5 条样本", plain:"假设十个自建模块判据覆盖真实推理中会出现的歧义类型。缺口：样本量小；新歧义类型出现时需补模块判据与用例。"},
+
+  {cat:"excluded", id:"X1", title:"字段级定义、界面规则、验收口径", conf:"", evidence:"两份约定与 miniprogram-ui-spec.md", plain:"本件不承载；分别归两份约定与规格文档，本件只持指针。"},
+  {cat:"excluded", id:"X2", title:"现状功能清单与现状 / 目标差异", conf:"", evidence:"03-reverse-prd.md", plain:"见 03 反向产品需求文档（Reverse PRD）。"},
+  {cat:"excluded", id:"X4", title:"终端用户业务指标定义", conf:"", evidence:"画像第 5.2 节与 PRD 开放问题", plain:"当前缺失；见画像 5.2 与开放问题。"}
+];
+
+var WARNS = [
+  {id:"全件", cat:"取证截止边界", plain:"快照截止 2026-11-22；2026-11-23 的收口事项（TD-01/02/03 关闭、OQ2/8/14/15/16 关闭）不在本快照内，现状以 03 为准。"},
+  {id:"五·形态②界面行", cat:"快照滞后（已被后续收口覆盖）", plain:"原文记录「规格文本待同步，见 PRD 开放问题」；该漂移已于 2026-11-23 O3 收口（spec v1.1.0 对齐代码 10000 字 / 无档位选择器 / 引擎定档）。02 按冻结纪律不改，现状以 03 / 规格为准。"},
+  {id:"H1", cat:"待验证假设（快照时点状态）", plain:"「接口档未注入真实密钥」是 2026-11-22 时点状态；真机 / 真密钥状态至今未验，归开放项，不在本阶段下结论。"},
+  {id:"R13", cat:"翻译易错点（非偏差）", plain:"被否决的是「固定 3 卡」；现行口径是弹性 2–4 主结果（6/9/12 卡），勿把否决记录读成现行约束。"}
+];
+
+var CONF = {hi:["hi","【高】"], mid:["mid","【中】"], lo:["lo","【低】"]};
+var CATNAME = {intent:"架构意图", constraint:"约束 C", rejected:"否决 R", assumption:"假设 H", excluded:"不承载"};
+
+var grid = document.getElementById("itemGrid");
+var warnGrid = document.getElementById("warnGrid");
+var mask = document.getElementById("mask");
+var modal = document.getElementById("modal");
+var currentCat = "all";
+var keyword = "";
+
+function confChip(c){ if(!c) return ""; var m=CONF[c]; return '<span class="chip '+m[0]+'">'+m[1]+'</span>'; }
+
+function render(){
+  var list = ITEMS.filter(function(it){
+    var okCat = currentCat==="all" || it.cat===currentCat;
+    var kw = keyword.trim().toLowerCase();
+    var okKw = !kw || (it.id+" "+it.title+" "+it.plain).toLowerCase().indexOf(kw)>=0;
+    return okCat && okKw;
+  });
+  grid.innerHTML = list.map(function(it){
+    return '<div class="item" data-id="'+it.id+'">'+
+      '<div class="id">'+it.id+' <span class="chip b-note">'+CATNAME[it.cat]+'</span></div>'+
+      '<div class="title">'+it.title+'</div>'+
+      '<div class="chips">'+confChip(it.conf)+'</div></div>';
+  }).join("") || '<div class="item">无匹配条目</div>';
+
+  warnGrid.innerHTML = WARNS.map(function(w){
+    return '<div class="item" data-warn="1">'+
+      '<div class="id">⚠ '+w.id+'</div>'+
+      '<div class="chips"><span class="chip warn">'+w.cat+'</span></div>'+
+      '<div class="title">'+w.plain+'</div></div>';
+  }).join("");
+
+  Array.prototype.forEach.call(grid.querySelectorAll(".item"), function(el){
+    el.onclick = function(){ openModal(el.getAttribute("data-id")); };
+  });
+  Array.prototype.forEach.call(warnGrid.querySelectorAll(".item"), function(el){
+    el.onclick = function(){ openWarn(el.querySelector(".id").innerText.replace("⚠ ","")); };
+  });
+}
+
+function openModal(id){
+  var it = ITEMS.filter(function(x){return x.id===id;})[0];
+  if(!it) return;
+  modal.innerHTML =
+    '<h3>'+it.id+' · '+it.title+'</h3>'+
+    '<div class="row"><div class="k">分类</div>'+CATNAME[it.cat]+' '+confChip(it.conf)+'</div>'+
+    '<div class="row"><div class="k">人话译文</div>'+it.plain+'</div>'+
+    '<div class="row"><div class="k">出处 / 证据</div><code>'+it.evidence+'</code></div>'+
+    '<button class="close" onclick="closeModal()">关闭</button>';
+  mask.classList.add("show");
+}
+function openWarn(id){
+  var w = WARNS.filter(function(x){return x.id===id;})[0];
+  if(!w) return;
+  modal.innerHTML =
+    '<h3>⚠ '+w.id+'</h3>'+
+    '<div class="row"><div class="k">分类</div><span class="chip warn">'+w.cat+'</span></div>'+
+    '<div class="row"><div class="k">标注内容</div>'+w.plain+'</div>'+
+    '<button class="close" onclick="closeModal()">关闭</button>';
+  mask.classList.add("show");
+}
+function closeModal(){ mask.classList.remove("show"); }
+mask.onclick = function(e){ if(e.target===mask) closeModal(); };
+
+document.getElementById("search").oninput = function(e){ keyword=e.target.value; render(); };
+Array.prototype.forEach.call(document.querySelectorAll("#filters button"), function(b){
+  b.onclick = function(){
+    Array.prototype.forEach.call(document.querySelectorAll("#filters button"), function(x){x.classList.remove("active");});
+    b.classList.add("active");
+    currentCat = b.getAttribute("data-cat"); render();
+  };
+});
+
+render();
+</script>
+</body>
+</html>

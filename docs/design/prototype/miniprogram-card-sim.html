@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小程序卡片仿真 · 探索视图</title>
+<style>
+  :root{
+    --bg:#17181c; --card:#22242a; --ink:#eceef1; --muted:#9aa0aa; --line:#34373f;
+    --hi:#4ecf7a; --hi-bg:rgba(78,207,122,.14); --warn:#f08a4b; --warn-bg:rgba(240,138,75,.15);
+    --accent:#6b95ff; --accent-bg:rgba(107,149,255,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.6}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px 80px}
+  header.top{background:var(--card);border-bottom:1px solid var(--line);padding:28px 0 20px;margin-bottom:24px}
+  h1{font-size:22px;margin-bottom:8px}
+  .sub{color:var(--muted);font-size:14px}
+  .badges{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+  .badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:12px}
+  .b-as-is{background:var(--accent-bg);color:var(--accent)}
+  .b-warn{background:var(--warn-bg);color:var(--warn)}
+  .b-note{background:rgba(255,255,255,.08);color:var(--muted)}
+  section{margin-bottom:32px}
+  h2{font-size:18px;margin-bottom:14px;padding-left:10px;border-left:4px solid var(--accent)}
+  .note{background:var(--accent-bg);border:1px solid rgba(107,149,255,.3);border-radius:10px;padding:12px 14px;font-size:13px}
+  .note.warn-note{background:var(--warn-bg);border-color:rgba(240,138,75,.35)}
+
+  .main{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start}
+  /* 手机框 */
+  .phone{border:1px solid var(--line);border-radius:24px;padding:14px;background:#1c1e23;max-width:320px}
+  .phone__status{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 6px 10px}
+  .mock-card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);display:flex;flex-direction:column;min-height:420px}
+  .mock-card__head{display:flex;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .mock-card__head .theme{color:var(--ink);font-weight:600}
+  .mock-card__body{padding:14px;flex:1}
+  .mock-card__body textarea{width:100%;min-height:260px;background:transparent;border:none;color:var(--ink);font-size:13px;line-height:1.7;resize:vertical;font-family:inherit}
+  .mock-card__body textarea:focus{outline:none}
+  .mock-card__foot{padding:12px 14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .mock-card__foot button{font-size:12px;padding:7px 14px;border:1px solid var(--line);background:#2a2d34;color:var(--ink);border-radius:8px;cursor:pointer}
+  .copy-ok{font-size:12px;color:var(--hi)}
+  .dots{display:flex;gap:8px;justify-content:center;padding:12px 0 4px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#555963;border:none;cursor:pointer;padding:0}
+  .dot.on{background:var(--accent)}
+
+  /* 控制面板 */
+  .panel{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}
+  .panel h3{font-size:14px;margin-bottom:10px}
+  .pos{font-size:15px;margin-bottom:14px}
+  .pos b{color:var(--accent)}
+  .ctrl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .ctrl button{padding:10px;border:1px solid var(--line);background:#1c1e23;color:var(--ink);border-radius:10px;font-size:13px;cursor:pointer}
+  .ctrl button:disabled{opacity:.35;cursor:not-allowed}
+  .ctrl button:hover:not(:disabled){border-color:var(--accent)}
+  .slot-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .slot-tag{font-size:12px;padding:4px 10px;border:1px solid var(--line);border-radius:10px;color:var(--muted)}
+  .slot-tag.on{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+  .anno{font-size:13px}
+  .anno li{margin:10px 0;list-style:none;padding-left:24px;position:relative}
+  .anno li::before{content:attr(data-n);position:absolute;left:0;top:2px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#fff;font-size:11px;text-align:center;line-height:18px}
+
+  .model-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  .model-cell{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:13px;background:var(--card)}
+  .model-cell b{display:block;margin-bottom:4px}
+  footer{margin-top:40px;color:var(--muted);font-size:12px;border-top:1px solid var(--line);padding-top:16px}
+  code{color:var(--accent)}
+  @media(max-width:760px){.main{grid-template-columns:1fr}.phone{max-width:100%}.model-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>小程序卡片仿真 · 探索视图</h1>
+    <div class="sub">小程序结果页卡片的结构与排布仿真 · 数据取自仓内 <code>pages/index/sample.js</code> 静态样例，非实跑 ｜ 后续 UI 视图详细设计可复用本页骨架</div>
+    <div class="badges">
+      <span class="badge b-as-is">现状快照翻译（非目标态）</span>
+      <span class="badge b-warn">探索中 · 多轮澄清后定稿</span>
+      <span class="badge b-note">过程产物 · 不进项目仓</span>
+      <span class="badge b-note">本阶段：结构仿真，非 UI 视图详细设计</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<section>
+  <h2>一、仿真口径</h2>
+  <div class="note">
+    同一时刻只显示<strong>一张卡</strong>：上下滑动切换主结果组，左右滑动切换组内槽位；不是同屏铺开的九宫格。真机用滑动手势操作，本仿真用按钮与圆点模拟。
+  </div>
+</section>
+
+<section>
+  <h2>二、卡片仿真</h2>
+  <div class="main">
+    <!-- 手机框 -->
+    <div class="phone">
+      <div class="phone__status"><span>结果页</span><span id="groupCount"></span></div>
+      <div class="mock-card">
+        <div class="mock-card__head">
+          <span class="theme" id="cardTheme"></span>
+          <span id="cardAxis"></span>
+        </div>
+        <div class="mock-card__body">
+          <textarea id="cardBody" spellcheck="false"></textarea>
+        </div>
+        <div class="mock-card__foot">
+          <button id="copyBtn">复制当前内容</button>
+          <span class="copy-ok" id="copyOk"></span>
+        </div>
+      </div>
+      <div class="dots" id="dots"></div>
+    </div>
+
+    <!-- 控制面板 -->
+    <div class="panel">
+      <h3>当前位置</h3>
+      <div class="pos" id="posText"></div>
+
+      <h3>切换操作（模拟滑动手势）</h3>
+      <div class="ctrl">
+        <button id="prevGroup">↑ 上一组</button>
+        <button id="nextGroup">↓ 下一组</button>
+        <button id="prevSlot">← 左一张</button>
+        <button id="nextSlot">右一张 →</button>
+      </div>
+
+      <div class="slot-row" id="slotRow"></div>
+
+      <h3>卡片部位</h3>
+      <ul class="anno">
+        <li data-n="1"><b>标签栏</b>：左侧主题、右侧立场 / 轴依据；关键信息不进复制区。</li>
+        <li data-n="2"><b>正文区</b>：多行输入框（textarea），可编辑；改动写回当前卡，复制时取编辑后的内容。</li>
+        <li data-n="3"><b>复制按钮</b>：复制当前卡正文；产物只供复制浏览，不挂下游触发动作。</li>
+        <li data-n="4"><b>导航圆点</b>：对应本组三个槽位，与左右滑动联动；点圆点直达对应槽位。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>三、结构模型</h2>
+  <div class="model-grid">
+    <div class="model-cell"><b>主结果组（2–4 组）</b>上下滑动切换上一组 / 下一组；组数由引擎五维评估判定，对应 6 / 9 / 12 张卡。本样例为 3 组。</div>
+    <div class="model-cell"><b>每组 3 个槽位</b>左备选 ｜ 主结果 ｜ 右备选；组内左右滑动切换槽位，顺序固定。</div>
+    <div class="model-cell"><b>圆点导航条</b>只显示当前这一组的 3 个点；当前点亮、两端灰；点圆点可直达对应槽位。</div>
+  </div>
+  <div class="note warn-note" style="margin-top:14px">边界：本页只到卡片结构、分组与排布仿真；颜色、字号、圆角、间距、动效等 UI 视图详细设计属后续任务，本阶段不展开。</div>
+</section>
+
+<footer>
+  本页是过程性仿真产物，按护栏不提交进项目仓；不派生任务清单。<br>
+  样例数据为静态展示，不代表真实模型产出；后续小程序 UI 视图详细设计阶段可在本骨架上继续细化。
+</footer>
+</div>
+
+<script>
+// ===== 静态样例（取自 sample.js，非实跑） =====
+var SLOTS = ['left_alt','primary','right_alt'];
+var SLOT_NAME = {left_alt:'左备选', primary:'主结果', right_alt:'右备选'};
+var SAMPLE = [
+  {primary:1, slot:'left_alt', label:'P1 · 备选左', text:'帮我整理一套可复用的周报协作流程。重点在汇总速度：要求周五下午四点前完成全员收集、五点前产出合并稿，避免反复催填；请给出以固定字段与自动拼接为核心的完整实施方案，包含字段定义、超时提醒的替代做法、以及合并稿的复核顺序与异常回退路径。'},
+  {primary:1, slot:'primary', label:'P1 · 主结果', text:'帮我整理一套可复用的周报协作流程。当前团队每周五各自用文档写周报，格式不统一、汇总耗时约两小时；目标是从零搭建一套轻量模板与提交顺序，覆盖本周完成事项、阻塞事项、下周计划三类内容，要求单人填写不超过十分钟，并给出可直接执行的落地步骤、负责人分工与首轮试跑的验收口径。'},
+  {primary:1, slot:'right_alt', label:'P1 · 备选右', text:'帮我整理一套可复用的周报协作流程。重点在过程留痕与可追溯：每份周报须保留提交时间、修改记录与确认人，汇总稿须能回溯到原始条目；请给出以版本记录与责任划分为核心的完整实施方案，包含留存位置、归档周期、以及抽查核对时的逐项比对口径。'},
+  {primary:2, slot:'left_alt', label:'P2 · 备选左', text:'帮我整理一套可复用的周报协作流程。团队分布在两个时区，无法安排固定同步会议；请给出以异步提交与轮流复核为核心的完整实施方案，包含提交窗口、复核人轮换规则、跨时区延迟的处理办法，以及需要升级到同步沟通时的触发条件与记录格式。'},
+  {primary:2, slot:'primary', label:'P2 · 主结果', text:'帮我整理一套可复用的周报协作流程。当前三个小组各自汇总后再由项目负责人拼接，口径经常冲突、重复内容多；目标是建立跨组统一的输入口径与合并规则，覆盖进度、依赖、阻塞三类信息，要求不增加额外会议，并给出可直接使用的字段表、合并顺序与冲突裁决口径。'},
+  {primary:2, slot:'right_alt', label:'P2 · 备选右', text:'帮我整理一套可复用的周报协作流程。现有工具链包含文档表格与即时消息两类入口，信息常分散；请给出以单一入口收敛、其余入口只作提醒为核心的完整实施方案，包含入口选择判据、历史数据迁移顺序、以及过渡期内双轨并行的停启条件与验收标准。'},
+  {primary:3, slot:'left_alt', label:'P3 · 备选左', text:'帮我整理一套可复用的周报协作流程。成员反馈现有周报重复填写同一事项、耗时偏高；请给出以一处填写多处复用为核心的完整实施方案，包含信息归属判据、重复条目的合并规则、以及在不丢失上下文前提下缩短篇幅的具体做法与验收标准。'},
+  {primary:3, slot:'primary', label:'P3 · 主结果', text:'帮我整理一套可复用的周报协作流程。希望通过周报持续观察交付节奏，而不是只留存档；目标是定义三类可复算的度量项与采集方式，覆盖按期完成率、阻塞时长与外部依赖数量，要求口径稳定、不依赖主观评价，并给出首月基线测算步骤与复盘时的解读边界。'},
+  {primary:3, slot:'right_alt', label:'P3 · 备选右', text:'帮我整理一套可复用的周报协作流程。希望阻塞事项能在周内被看见，而不是周五汇总时才暴露；请给出以途中更新与周五确认两段式为核心的完整实施方案，包含触发更新的条件、责任人分工、以及汇总时如何保留途中记录与最终结论的对应关系。'}
+];
+
+// 按组归并
+var groups = [1,2,3].map(function(p){
+  return SLOTS.map(function(slot){
+    return SAMPLE.filter(function(c){return c.primary===p && c.slot===slot;})[0];
+  });
+});
+
+var pi = 0, si = 1; // 默认第 1 组、主结果位
+
+var el = {
+  theme: document.getElementById('cardTheme'),
+  axis: document.getElementById('cardAxis'),
+  body: document.getElementById('cardBody'),
+  pos: document.getElementById('posText'),
+  dots: document.getElementById('dots'),
+  slotRow: document.getElementById('slotRow'),
+  groupCount: document.getElementById('groupCount'),
+  copyOk: document.getElementById('copyOk'),
+  prevGroup: document.getElementById('prevGroup'),
+  nextGroup: document.getElementById('nextGroup'),
+  prevSlot: document.getElementById('prevSlot'),
+  nextSlot: document.getElementById('nextSlot')
+};
+
+function current(){ return groups[pi][si]; }
+
+function render(){
+  var c = current();
+  el.theme.textContent = c.label;
+  el.axis.textContent = SLOT_NAME[c.slot];
+  el.body.value = c.text;
+  el.pos.innerHTML = '第 <b>P'+(pi+1)+'</b> 组 · <b>'+SLOT_NAME[c.slot]+'</b>（'+c.slot+'）';
+  el.groupCount.textContent = '共 '+groups.length+' 组 × 3 槽位';
+
+  // 圆点：当前组 3 个槽位
+  el.dots.innerHTML = SLOTS.map(function(s, i){
+    return '<button class="dot'+(i===si?' on':'')+'" data-slot="'+i+'" aria-label="'+SLOT_NAME[s]+'"></button>';
+  }).join("");
+  Array.prototype.forEach.call(el.dots.querySelectorAll('.dot'), function(d){
+    d.onclick = function(){ si = Number(d.getAttribute('data-slot')); render(); };
+  });
+
+  // 槽位标签
+  el.slotRow.innerHTML = SLOTS.map(function(s, i){
+    return '<span class="slot-tag'+(i===si?' on':'')+'">'+SLOT_NAME[s]+'</span>';
+  }).join("");
+
+  // 边界按钮
+  el.prevGroup.disabled = pi===0;
+  el.nextGroup.disabled = pi===groups.length-1;
+  el.prevSlot.disabled = si===0;
+  el.nextSlot.disabled = si===SLOTS.length-1;
+  el.copyOk.textContent = '';
+}
+
+el.body.oninput = function(){ current().text = el.body.value; };
+
+el.prevGroup.onclick = function(){ if(pi>0){ pi--; render(); } };
+el.nextGroup.onclick = function(){ if(pi<groups.length-1){ pi++; render(); } };
+el.prevSlot.onclick = function(){ if(si>0){ si--; render(); } };
+el.nextSlot.onclick = function(){ if(si<SLOTS.length-1){ si++; render(); } };
+
+document.getElementById('copyBtn').onclick = function(){
+  var text = current().text;
+  if(navigator.clipboard){ navigator.clipboard.writeText(text).catch(function(){}); }
+  el.copyOk.textContent = '已复制当前卡内容';
+};
+
+render();
+</script>
+</body>
+</html>
